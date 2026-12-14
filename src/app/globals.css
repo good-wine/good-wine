@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 @import '@buonvino/tokens/tokens.css';
-@import '@buonvino/tokens/fonts.css';
+@import './fonts.css';
 @import '@buonvino/tokens/animations.css';
 @import '@buonvino/tokens/utilities.css';
 @import 'tw-animate-css';
