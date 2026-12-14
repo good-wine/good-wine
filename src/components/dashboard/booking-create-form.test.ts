@@ -2,12 +2,14 @@
 import { createElement } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { services } from '@/config/catalog'
+import { getServices } from '@/config/catalog'
+
+const itServices = getServices('it')
 import { BookingCreateForm } from './booking-create-form'
 
 vi.mock('next/link', () => ({ default: 'a' }))
 
-const appointment = services.find((service) => service.slug === 'chat-conoscitiva')
+const appointment = itServices.find((service) => service.slug === 'chat-conoscitiva')
 
 if (!appointment) throw new Error('The chat-conoscitiva service fixture is missing.')
 

@@ -241,7 +241,7 @@
 
   p {
     line-height: 1.65;
-    text-wrap: pretty;
+    text-wrap: balance;
   }
 
   label {
@@ -389,7 +389,7 @@
   }
 
   .link-arrow {
-    @apply inline-flex min-h-8 items-center gap-1.5 font-semibold text-primary;
+    @apply inline-flex min-h-10 items-center gap-1.5 font-semibold text-primary;
   }
 
   .link-arrow svg {

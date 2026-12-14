@@ -1,15 +1,13 @@
+'use client'
+
 import Link from 'next/link'
 import { ArrowUpRight, CheckCircle2, Clock3, Mail } from 'lucide-react'
 import { Button, Card, CardContent } from '@buonvino/react'
 import { site } from '@/config/site'
+import { useT } from '@/i18n/TProvider'
 
-export function CtaBand({
-  title = 'Si ha un progetto da sviluppare?',
-  description = 'Si prega di registrarsi per accedere all’area personale e avviare una conversazione in chat. Si riceverà una prima valutazione entro un giorno lavorativo.',
-}: {
-  title?: string
-  description?: string
-}) {
+export function CtaBand({ title, description }: { title?: string; description?: string }) {
+  const { t, locale } = useT()
   return (
     <Card className="relative overflow-hidden border-primary/30 bg-primary text-primary-foreground shadow-[0_32px_64px_-32px_rgba(107,45,60,0.55)]">
       <div className="noise absolute inset-0" aria-hidden />
@@ -56,7 +54,7 @@ export function CtaBand({
             size="lg"
             className="touch-target w-full bg-background text-foreground shadow-lg hover:bg-background/90 sm:w-auto"
           >
-            <Link href="/contatti">
+            <Link href={`/${locale}/contatti`}>
               Creare il proprio account
               <ArrowUpRight className="size-4" aria-hidden />
             </Link>

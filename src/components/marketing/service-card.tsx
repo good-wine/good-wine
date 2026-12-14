@@ -1,14 +1,17 @@
+'use client'
+
 import Link from 'next/link'
 import { ArrowRight, CalendarClock, Clock3, MapPin, Package } from 'lucide-react'
 import { Badge, Card, CardContent, CardFooter, CardHeader } from '@buonvino/react'
 import { cn } from '@/lib/cn'
 import { formatPrice, priceFor, type Service } from '@/config/catalog'
+import { useT } from '@/i18n/TProvider'
 
-const kindLabel: Record<Service['kind'], string> = {
-  appointment: 'Appuntamento',
-  hourly: 'A ore',
-  project: 'Progetto',
-  package: 'Pacchetto',
+const kindLabelKeys: Record<Service['kind'], string> = {
+  appointment: 'kind-appointment',
+  hourly: 'kind-hourly',
+  project: 'kind-project',
+  package: 'kind-package',
 }
 
 const kindIcon: Record<Service['kind'], typeof Clock3> = {
@@ -27,6 +30,14 @@ export function ServiceCard({
   accountType?: 'b2c' | 'b2b'
   className?: string
 }) {
+  const { t } = useT()
+  const safeT = (ns: string, key: string) => {
+    try {
+      return t(ns, key)
+    } catch {
+      return key
+    }
+  }
   const Icon = kindIcon[service.kind]
   const price = priceFor(service, accountType)
   const b2bPrice = service.b2bPriceCents
@@ -56,7 +67,9 @@ export function ServiceCard({
                 : 'border-border/50 bg-muted/40 text-muted-foreground',
             )}
           >
-            {service.featured ? '★ In evidenza' : kindLabel[service.kind]}
+            {service.featured
+              ? safeT('servizio', '★-in-evidenza')
+              : safeT('servizio', kindLabelKeys[service.kind])}
           </Badge>
         </div>
         <div className="space-y-2">
@@ -89,7 +102,7 @@ export function ServiceCard({
                 service.featured ? 'text-primary' : 'text-foreground',
               )}
             >
-              {price === 0 ? 'Gratuita' : formatPrice(price)}
+              {price === 0 ? safeT('servizio', 'gratuita') : formatPrice(price)}
             </span>
             {price > 0 && service.kind !== 'appointment' && (
               <span className="text-xs text-muted-foreground">/ {service.unitLabel}</span>
@@ -123,7 +136,9 @@ export function ServiceCard({
             service.featured ? 'text-primary' : 'text-foreground',
           )}
         >
-          {service.featured ? 'Prenota questo servizio' : 'Dettagli e prenotazione'}
+          {service.featured
+            ? safeT('servizio', 'prenota-servizio')
+            : safeT('servizio', 'dettagli-prenotazione')}
           <ArrowRight className="size-4" aria-hidden />
         </Link>
       </CardFooter>

@@ -17,6 +17,12 @@ import {
 } from '@buonvino/react'
 import { site } from '@/config/site'
 import { ThemeToggle } from './theme-toggle'
+import { LanguageSwitcher } from './language-switcher'
+import { locales, defaultLocale, type Locale } from '@/i18n/routing'
+
+function isProduction() {
+  return process.env.NODE_ENV === 'production'
+}
 
 const navigation = [
   { href: '/servizi', label: 'Servizi', group: 'primary' },
@@ -24,7 +30,7 @@ const navigation = [
   { href: '/chi-sono', label: 'Chi sono', group: 'info' },
   { href: '/blog', label: 'Blog', group: 'info' },
   { href: '/contatti', label: 'Contatti', group: 'info' },
-  { href: '/accedi', label: 'Area clienti', group: 'action' },
+  ...(isProduction() ? [] : [{ href: '/accedi', label: 'Area clienti', group: 'action' }]),
 ]
 
 export function SiteHeader() {
@@ -33,6 +39,14 @@ export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false)
 
   const closeSheet = useCallback(() => setOpen(false), [])
+
+  // Extract locale from pathname without useMemo to avoid Turbopack issues
+  const segments = pathname.split('/').filter(Boolean)
+  const currentLocale: Locale = (segments.length > 0 && locales.includes(segments[0] as Locale))
+    ? (segments[0] as Locale)
+    : defaultLocale
+
+  const withLocale = (href: string) => `/${currentLocale}${href}`
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -54,7 +68,10 @@ export function SiteHeader() {
     return () => document.removeEventListener('keydown', handleEscape)
   }, [closeSheet])
 
-  const isActive = (href: string) => pathname.startsWith(href)
+  const isActive = (href: string) => {
+    const localizedHref = withLocale(href)
+    return pathname === localizedHref || pathname.startsWith(localizedHref + '/')
+  }
 
   return (
     <header
@@ -68,7 +85,7 @@ export function SiteHeader() {
       <div className="container-responsive flex h-16 items-center justify-between gap-4">
         {/* Logo + nome */}
         <Link
-          href="/"
+          href={withLocale('/')}
           className="group flex items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <span className="relative grid size-10 place-items-center overflow-hidden rounded-xl bg-primary font-display text-sm font-bold text-primary-foreground shadow-sm shadow-primary/25 ring-1 ring-primary/20 transition-all duration-500 group-hover:scale-105 group-hover:ring-primary/30">
@@ -88,12 +105,13 @@ export function SiteHeader() {
         {/* Navigazione desktop */}
         <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Navigazione principale">
           {navigation.map((item) => {
-            const active = isActive(item.href)
+            const href = withLocale(item.href)
+            const active = pathname.startsWith(href)
             const isAction = item.group === 'action'
             return (
               <Link
                 key={item.href}
-                href={item.href}
+                href={href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
                   'relative inline-flex h-9 items-center px-3 text-sm font-medium whitespace-nowrap transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1',
@@ -128,22 +146,26 @@ export function SiteHeader() {
             Disponibile
           </span>
 
+          {!isProduction() && <LanguageSwitcher />}
+
           <ThemeToggle />
 
           {/* CTA account */}
-          <Button
-            asChild
-            size="sm"
-            className="group touch-target hidden bg-primary text-primary-foreground shadow-sm shadow-primary/20 transition-all duration-300 hover:shadow-primary/30 hover:shadow-lg sm:inline-flex"
-          >
-            <Link href="/contatti">
-              Creare il proprio account
-              <ArrowUpRight
-                className="size-4 transition-transform duration-300 group-hover:translate-x-0.5"
-                aria-hidden
-              />
-            </Link>
-          </Button>
+          {!isProduction() && (
+            <Button
+              asChild
+              size="sm"
+              className="group touch-target hidden bg-primary text-primary-foreground shadow-sm shadow-primary/20 transition-all duration-300 hover:shadow-primary/30 hover:shadow-lg sm:inline-flex"
+            >
+              <Link href={withLocale('/contatti')}>
+                Creare il proprio account
+                <ArrowUpRight
+                  className="size-4 transition-transform duration-300 group-hover:translate-x-0.5"
+                  aria-hidden
+                />
+              </Link>
+            </Button>
+          )}
 
           {/* Menu mobile */}
           <Sheet open={open} onOpenChange={setOpen}>
@@ -190,13 +212,15 @@ export function SiteHeader() {
               <nav aria-label="Navigazione mobile" className="flex-1 overflow-y-auto py-4">
                 <ul className="space-y-0.5">
                   {navigation.map((item, index) => {
-                    const active = isActive(item.href)
+                    const href = withLocale(item.href)
+                    const active = pathname === href || pathname.startsWith(href + '/')
                     const isAction = item.group === 'action'
+                    if (isProduction() && isAction) return null
                     return (
                       <li key={item.href}>
                         <SheetClose asChild>
                           <Link
-                            href={item.href}
+                            href={href}
                             aria-current={active ? 'page' : undefined}
                             className={cn(
                               'group flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 transition-all duration-300',
@@ -242,36 +266,40 @@ export function SiteHeader() {
                   {site.availability.label} · {site.availability.note}
                 </p>
 
-                <div className="grid grid-cols-2 gap-2">
-                  <SheetClose asChild>
-                    <Button asChild variant="outline" className="w-full justify-between text-sm">
-                      <Link href={`mailto:${site.email}`}>
-                        Scrivimi
-                        <ArrowUpRight className="size-3.5 ml-1" aria-hidden />
-                      </Link>
-                    </Button>
-                  </SheetClose>
-                  <SheetClose asChild>
-                    <Button asChild variant="outline" className="w-full justify-between text-sm">
-                      <Link href="/contatti">
-                        Contatti
-                        <ArrowUpRight className="size-3.5 ml-1" aria-hidden />
-                      </Link>
-                    </Button>
-                  </SheetClose>
-                </div>
+                {!isProduction() && (
+                  <div className="grid grid-cols-2 gap-2">
+                    <SheetClose asChild>
+                      <Button asChild variant="outline" className="w-full justify-between text-sm">
+                        <Link href={`mailto:${site.email}`}>
+                          Scrivimi
+                          <ArrowUpRight className="size-3.5 ml-1" aria-hidden />
+                        </Link>
+                      </Button>
+                    </SheetClose>
+                    <SheetClose asChild>
+                      <Button asChild variant="outline" className="w-full justify-between text-sm">
+                        <Link href={withLocale('/contatti')}>
+                          Contatti
+                          <ArrowUpRight className="size-3.5 ml-1" aria-hidden />
+                        </Link>
+                      </Button>
+                    </SheetClose>
+                  </div>
+                )}
 
-                <SheetClose asChild>
-                  <Button
-                    asChild
-                    className="w-full justify-between bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm shadow-primary/20 transition-all duration-300"
-                  >
-                    <Link href="/contatti">
-                      Creare il proprio account
-                      <ArrowUpRight className="size-4" aria-hidden />
-                    </Link>
-                  </Button>
-                </SheetClose>
+                {!isProduction() && (
+                  <SheetClose asChild>
+                    <Button
+                      asChild
+                      className="w-full justify-between bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm shadow-primary/20 transition-all duration-300"
+                    >
+                      <Link href={withLocale('/contatti')}>
+                        Creare il proprio account
+                        <ArrowUpRight className="size-4" aria-hidden />
+                      </Link>
+                    </Button>
+                  </SheetClose>
+                )}
 
                 <div className="flex items-center justify-between gap-3 pt-1">
                   <a

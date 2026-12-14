@@ -39,15 +39,26 @@ export const site = {
     timezone: 'Europe/Rome',
   },
   seo: {
-    keywords: [
-      'full stack developer',
-      'sviluppatore web freelance',
-      'realizzazione applicazioni web',
-      'consulenza sviluppo software',
-      'dashboard prenotazioni',
-      'Next.js',
-      'TypeScript',
-    ],
+    keywords: {
+      it: [
+        'full stack developer',
+        'sviluppatore web freelance',
+        'realizzazione applicazioni web',
+        'consulenza sviluppo software',
+        'dashboard prenotazioni',
+        'Next.js',
+        'TypeScript',
+      ],
+      en: [
+        'full stack developer',
+        'freelance web developer',
+        'web application development',
+        'software development consulting',
+        'booking dashboard',
+        'Next.js',
+        'TypeScript',
+      ],
+    },
   },
 } as const
 

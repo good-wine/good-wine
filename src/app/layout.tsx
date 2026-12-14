@@ -9,7 +9,6 @@ import { ServiceWorkerRegistration } from '@/components/site/service-worker-regi
 import { Toaster } from '@/components/ui/toaster'
 import { BackToTop } from '@/components/ui/back-to-top'
 import { PageTransition } from '@/components/ui/page-transition'
-import { SpeedInsights } from '@vercel/speed-insights/next'
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.domain),
@@ -22,11 +21,11 @@ export const metadata: Metadata = {
   authors: [{ name: site.name, url: site.domain }],
   creator: site.name,
   publisher: site.legalName,
-  keywords: [...site.seo.keywords],
   alternates: { canonical: '/' },
   openGraph: {
     type: 'website',
     locale: 'it_IT',
+    alternateLocale: ['en_US'],
     url: site.domain,
     siteName: site.name,
     title: `${site.name} — ${site.role}`,
@@ -80,7 +79,7 @@ const personJsonLd = {
   },
   sameAs: [site.socials.github, site.socials.linkedin].filter(Boolean),
   knowsAbout: [
-    'Sviluppo web full stack',
+    'Full stack web development',
     'Next.js',
     'React',
     'TypeScript',
@@ -106,11 +105,44 @@ const websiteJsonLd = {
   },
 }
 
+const organizationJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: site.legalName,
+  url: site.domain,
+  logo: `${site.domain}${site.logo}`,
+  sameAs: [site.socials.github, site.socials.linkedin].filter(Boolean),
+  email: site.email,
+  contactPoint: {
+    '@type': 'ContactPoint',
+    telephone: site.phone || '',
+    contactType: 'customer service',
+    availableLanguage: ['Italian', 'English'],
+  },
+  ...(!hasPlaceholderPhone() ? { telephone: site.phone } : {}),
+}
+
+const professionalServiceJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  name: site.name,
+  description: site.description,
+  url: site.domain,
+  provider: {
+    '@type': 'Person',
+    name: site.name,
+  },
+  areaServed: 'IT',
+  availableLanguage: ['Italian', 'English'],
+  serviceType: 'Software development, consulting, and digital solutions',
+}
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="it" suppressHydrationWarning data-scroll-behavior="smooth">
       <body
         id="top"
+        suppressHydrationWarning
         className={`
           min-h-dvh bg-background text-foreground
           ${atkinson.className} ${lexend.className}
@@ -123,11 +155,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <CookieConsent />
             <JsonLd id="person" data={personJsonLd} />
             <JsonLd id="website" data={websiteJsonLd} />
+            <JsonLd id="organization" data={organizationJsonLd} />
+            <JsonLd id="professionalService" data={professionalServiceJsonLd} />
             <link rel="manifest" href="/manifest.json" />
             <ServiceWorkerRegistration />
             <Toaster />
             <BackToTop threshold={300} />
-            <SpeedInsights />
           </Providers>
         </PageTransition>
       </body>
