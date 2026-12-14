@@ -4,7 +4,7 @@
   "buildCommand": "pnpm build",
   "devCommand": "pnpm dev",
   "installCommand": "pnpm install --frozen-lockfile",
-  "regions": ["auto"],
+  "regions": ["all"],
   "headers": [
     {
       "source": "/:path*",
