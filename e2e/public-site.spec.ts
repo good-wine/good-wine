@@ -1,0 +1,269 @@
+import { expect, test } from '@playwright/test'
+
+test('homepage metadata and primary navigation work', async ({ page }) => {
+  await page.goto('/')
+  await page.waitForLoadState('networkidle')
+
+  await expect(page).toHaveTitle(/Giuliano Buonvino/)
+  await expect(page.locator('h1')).toBeVisible()
+  await page.getByRole('link', { name: 'Servizi', exact: true }).first().click()
+  await page.waitForURL(/\/servizi$/)
+  await expect(page.locator('h1')).toContainText('Un percorso chiaro')
+})
+
+test('registration form has accessible required fields', async ({ page }) => {
+  await page.goto('/contatti')
+
+  await expect(page.getByRole('textbox', { name: /Nome e cognome/ })).toBeVisible()
+  await expect(page.getByRole('textbox', { name: /Email/ })).toBeVisible()
+  await expect(page.getByRole('textbox', { name: /Password/ })).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: /privacy/i })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Crea il mio account/ })).toBeVisible()
+
+  await page.goto('/contatti?servizio=chat-conoscitiva')
+  await expect(page.getByRole('heading', { name: /Crea il tuo account/ })).toBeVisible()
+})
+
+test('authentication entry points are usable and protected pages redirect', async ({ page }) => {
+  await page.goto('/accedi', { waitUntil: 'domcontentloaded' })
+  await expect(page.getByRole('heading', { name: 'Bentornato' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Accedi' })).toBeVisible()
+  const password = page.getByLabel('Password', { exact: true })
+  await expect(password).toHaveAttribute('type', 'password')
+  await page.getByRole('button', { name: 'Mostra password' }).click()
+  await expect(password).toHaveAttribute('type', 'text')
+  await page.getByRole('button', { name: 'Nascondi password' }).click()
+  await expect(password).toHaveAttribute('type', 'password')
+
+  await page.goto('/registrati', { waitUntil: 'domcontentloaded' })
+  await page.waitForURL(/\/contatti/)
+  await expect(page.getByRole('heading', { name: /Crea il tuo account/ })).toBeVisible()
+  await expect(page.getByRole('textbox', { name: /Nome e cognome/ })).toBeVisible()
+  await expect(page.getByRole('textbox', { name: /Email/ })).toBeVisible()
+  await expect(page.getByRole('textbox', { name: /Password/ })).toBeVisible()
+
+  await page.goto('/dashboard', { waitUntil: 'domcontentloaded' })
+  await page.waitForURL(/\/accedi\?next=/)
+
+  await page.goto('/admin', { waitUntil: 'domcontentloaded' })
+  await page.waitForURL(/\/accedi\?next=%2Fadmin/)
+})
+
+test('mobile pages avoid horizontal overflow and keep the cookie banner compact', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.goto('/accedi')
+  await page.waitForLoadState('networkidle')
+
+  const consent = page.getByRole('dialog', { name: 'Cookie e privacy' })
+  await expect(consent).toBeVisible()
+  const bannerHeight = await consent.evaluate((element) => element.getBoundingClientRect().height)
+  expect(bannerHeight).toBeLessThan(250)
+
+  for (const route of ['/', '/servizi', '/accedi', '/registrati']) {
+    await page.goto(route, { waitUntil: 'domcontentloaded' })
+    await page.waitForLoadState('networkidle')
+    const widths = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+    }))
+    expect(widths.content).toBeLessThanOrEqual(widths.viewport)
+
+    if (route === '/') {
+      await expect(page.getByText('Riepilogo attività')).toBeHidden()
+      const primaryCtaBottom = await page
+        .getByRole('link', { name: 'Raccontami il progetto' })
+        .evaluate((element) => element.getBoundingClientRect().bottom)
+      const consentTop = await consent.evaluate((element) => element.getBoundingClientRect().top)
+      expect(primaryCtaBottom).toBeLessThanOrEqual(consentTop)
+    }
+  }
+})
+
+test('widescreen layouts expand while preserving card contrast and avoiding overflow', async ({
+  page,
+}) => {
+  for (const width of [1440, 1920, 2560, 3440]) {
+    await page.setViewportSize({ width, height: 1440 })
+    await page.goto('/portfolio', { waitUntil: 'domcontentloaded' })
+    await page.waitForLoadState('networkidle')
+
+    const layout = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+      container: document.querySelector('[data-slot="container"]')?.getBoundingClientRect().width,
+    }))
+
+    expect(layout.content).toBeLessThanOrEqual(layout.viewport)
+    expect(layout.container).toBeGreaterThan(1280)
+
+    const cardBackground = await page
+      .locator('[class*="aspect-[16/10]"]')
+      .first()
+      .evaluate((element) => getComputedStyle(element).backgroundImage)
+    expect(cardBackground).toContain('linear-gradient')
+  }
+})
+
+test('TV-sized layouts remain readable, balanced, and free of horizontal overflow', async ({
+  page,
+}) => {
+  for (const width of [3840, 5120]) {
+    await page.setViewportSize({ width, height: 2160 })
+
+    for (const route of ['/', '/servizi', '/portfolio', '/contatti', '/blog']) {
+      await page.goto(route, { waitUntil: 'domcontentloaded' })
+
+      const layout = await page.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        content: document.documentElement.scrollWidth,
+        container: document.querySelector('.container-responsive')?.getBoundingClientRect().width,
+        rootFontSize: Number.parseFloat(getComputedStyle(document.documentElement).fontSize),
+      }))
+
+      expect(layout.content).toBeLessThanOrEqual(layout.viewport)
+      expect(layout.container).toBeGreaterThan(2000)
+      expect(layout.rootFontSize).toBeGreaterThanOrEqual(19)
+
+      if (route === '/servizi' || route === '/portfolio') {
+        const columns = await page
+          .locator('.tv-grid-4')
+          .evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(' ').length)
+        expect(columns).toBe(4)
+      }
+    }
+  }
+})
+
+test('public legal pages do not expose configured placeholder fiscal details', async ({ page }) => {
+  for (const route of ['/note-legali', '/privacy']) {
+    await page.goto(route)
+    const text = await page.locator('#contenuto').innerText()
+    expect(text).not.toContain('00000000000')
+    expect(text).not.toContain('pec@example.it')
+    expect(text).not.toContain('non applicabile')
+    expect(text).not.toContain('Segnaposto')
+    expect(text).toContain('02818810398')
+    expect(text).toContain('giulianobuonvino@spidmail.it')
+  }
+})
+
+test('sitemap contains generated content detail pages', async ({ request }) => {
+  const response = await request.get('/sitemap.xml')
+
+  expect(response.ok()).toBeTruthy()
+  const sitemap = await response.text()
+  expect(sitemap).toContain('/blog/come-scelgo-lo-stack')
+  expect(sitemap).toContain('/blog/web-accessibile-dal-primo-giorno')
+  expect(sitemap).toContain('/blog/sqlite-per-la-produzione')
+  expect(sitemap).toContain('/portfolio/urlcleansebot')
+  expect(sitemap).toContain('/servizi/chat-conoscitiva')
+})
+
+test('blog RSS feed is valid and lists posts', async ({ request }) => {
+  const response = await request.get('/blog/feed')
+
+  expect(response.ok()).toBeTruthy()
+  expect(response.headers()['content-type']).toContain('application/rss+xml')
+  const feed = await response.text()
+  expect(feed).toContain('<rss')
+  expect(feed).toContain('<channel>')
+  expect(feed).toContain('Come scelgo lo stack')
+  expect(feed).toContain('Web accessibile dal primo giorno')
+  expect(feed).toContain('SQLite in produzione')
+})
+
+test('blog post pages have dynamic Open Graph images', async ({ page }) => {
+  await page.goto('/blog/come-scelgo-lo-stack')
+
+  const ogImage = page.locator('meta[property="og:image"]')
+  await expect(ogImage).toHaveAttribute('content', /\/blog\/come-scelgo-lo-stack\/opengraph-image/)
+
+  const ogImageResp = await page.request.fetch('/blog/come-scelgo-lo-stack/opengraph-image')
+  expect(ogImageResp.ok()).toBeTruthy()
+  expect(ogImageResp.headers()['content-type']).toContain('image/svg+xml')
+})
+
+test('service detail pages have dynamic Open Graph images', async ({ page }) => {
+  await page.goto('/servizi/chat-conoscitiva')
+
+  const ogImage = page.locator('meta[property="og:image"]')
+  await expect(ogImage).toHaveAttribute('content', /\/servizi\/chat-conoscitiva\/opengraph-image/)
+})
+
+test('portfolio case studies credit their public sources and project status', async ({ page }) => {
+  await page.goto('/portfolio')
+
+  await expect(page.getByRole('heading', { name: 'URLCleanseBot' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'NFC Remote Smartcard' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Imperial' })).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: 'Kingdom Obscura — skin del forum' }),
+  ).toBeVisible()
+
+  await page.goto('/portfolio/imperial-media-provenance')
+  await expect(page.getByText('Alpha · pre-release · non pronto per uso operativo')).toBeVisible()
+  await expect(
+    page.getByRole('link', { name: 'Repository, documentazione e stato' }),
+  ).toHaveAttribute('href', 'https://github.com/good-wine/imperial')
+
+  await page.goto('/portfolio/kingdom-obscura-skin')
+  await expect(page.getByText(/crediti del forum attribuiscono il design a Goodwine/)).toBeVisible()
+})
+
+test('the published book is presented on the about and portfolio pages', async ({ page }) => {
+  for (const route of ['/chi-sono', '/portfolio']) {
+    await page.goto(route)
+    const bookHeadings = page.getByRole('heading', { name: 'Trappole di Pixel', exact: true })
+    await expect(bookHeadings.first()).toBeVisible()
+    if (route === '/portfolio') await expect(bookHeadings.last()).toBeVisible()
+    await expect(page.getByText('Ebook EPUB accessibile')).toBeVisible()
+    await expect(page.getByText(/ISBN 9791224732600/)).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Scheda e acquisto' })).toHaveAttribute(
+      'href',
+      'https://link.goodwine.click/book',
+    )
+  }
+})
+
+test('health endpoint checks application readiness', async ({ request }) => {
+  const response = await request.get('/api/health')
+
+  expect(response.status()).toBe(200)
+  expect(await response.json()).toEqual({ status: 'ok' })
+  expect(response.headers()['cache-control']).toContain('no-store')
+})
+
+test('cookie consent is available after hydration and persists a choice', async ({ page }) => {
+  const hydrationErrors: string[] = []
+  page.on('console', (message) => {
+    if (/hydration/i.test(message.text())) hydrationErrors.push(message.text())
+  })
+  await page.goto('/')
+
+  const dialog = page.getByRole('dialog', { name: 'Cookie e privacy' })
+  await expect(dialog).toBeVisible()
+  await page.getByRole('button', { name: 'Solo necessari' }).click()
+  await expect(dialog).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('dialog', { name: 'Cookie e privacy' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Impostazioni cookie' }).click()
+  await expect(page.getByRole('dialog', { name: 'Cookie e privacy' })).toBeVisible()
+  await expect(page.getByText('Misurazione', { exact: true })).toBeVisible()
+  expect(hydrationErrors).toEqual([])
+})
+
+test('reduced-motion preference disables animated decoration', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+
+  const animationName = await page
+    .locator('.marquee-track')
+    .first()
+    .evaluate((element) => {
+      return getComputedStyle(element).animationName
+    })
+
+  expect(animationName).toBe('none')
+})

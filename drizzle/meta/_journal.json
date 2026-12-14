@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1795629430106,
+      "tag": "0000_empty_sister_grimm",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1796145053056,
+      "tag": "0001_flat_payback",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797174650344,
+      "tag": "0002_foamy_wiccan",
+      "breakpoints": true
+    }
+  ]
+}

@@ -1,0 +1,193 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { Mail, MapPin, MessagesSquare, Phone, ShieldCheck, UserPlus } from 'lucide-react'
+import { Button, Card, CardContent, CardHeader, Section, StatusBadge } from '@buonvino/react'
+import { CardTitle } from '@/components/ui/card-title'
+import { WideContainer as Container } from '@/components/site/wide-container'
+import { hasPlaceholderPhone, hasPlaceholderVat, site } from '@/config/site'
+import { RegistrationForm } from '@/components/forms/registration-form'
+import { GithubIcon, LinkedinIcon } from '@/components/site/brand-icons'
+import { Breadcrumb } from '@/components/marketing/breadcrumb'
+import { PageHero } from '@/components/marketing/page-hero'
+
+export const metadata: Metadata = {
+  title: 'Creazione di un account',
+  description:
+    'Registrati per accedere all’area personale, prenotare servizi e contattarmi direttamente tramite chat. Risposta entro un giorno lavorativo.',
+  alternates: { canonical: '/contatti' },
+}
+
+export default async function ContactPage() {
+  return (
+    <>
+      <PageHero
+        eyebrow="Registrazione richiesta"
+        title="Creare un account per richiedere un preventivo"
+        description="Per richiedere un preventivo o avviare una conversazione devi prima creare un account gratuito. Dopo l’attivazione dell’email potrai accedere all’area personale, prenotare servizi e contattarmi direttamente tramite chat."
+        breadcrumb={<Breadcrumb />}
+      >
+        <Button asChild size="lg">
+          <Link href="/accedi">Si dispone già di un account? Accedere</Link>
+        </Button>
+      </PageHero>
+
+      <Section spacing="lg">
+        <Container className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
+          <div className="space-y-5">
+            <Card className="border-border/80 bg-card/80">
+              <CardHeader>
+                <CardTitle level={2} className="text-2xl flex items-center gap-2">
+                  <UserPlus className="size-4" aria-hidden />
+                  Registrazione
+                </CardTitle>
+                <p className="text-sm text-muted-foreground">
+                  Compilare nome, indirizzo email e password. Sarà inviata un’email di verifica per
+                  attivare l’account. I campi contrassegnati da * sono obbligatori.
+                </p>
+              </CardHeader>
+              <CardContent>
+                <RegistrationForm />
+              </CardContent>
+            </Card>
+
+            <Card className="border-primary/20 bg-primary/5">
+              <CardHeader className="flex items-start gap-3">
+                <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-primary/20 bg-primary text-primary-foreground text-sm font-medium">
+                  <MapPin className="size-3.5" aria-hidden />
+                </span>
+                <div>
+                  <CardTitle level={2} className="text-lg">
+                    Motivazione della registrazione
+                  </CardTitle>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    La registrazione consente di ricevere un preventivo personalizzato, monitorare
+                    lo stato delle proprie richieste e conversare in modo sicuro e riservato tramite
+                    l’area personale.
+                  </p>
+                </div>
+              </CardHeader>
+            </Card>
+          </div>
+
+          <aside className="space-y-4 lg:sticky lg:top-24">
+            <Card className="border-primary/20 bg-card/80">
+              <CardHeader className="gap-3">
+                <StatusBadge
+                  status="success"
+                  label={site.availability.label}
+                  showDot
+                  className="border-emerald-700/25 bg-emerald-600/10 text-emerald-900 dark:border-emerald-300/25 dark:bg-emerald-400/10 dark:text-emerald-100"
+                />
+                <CardTitle level={2} className="text-lg">
+                  Riferimenti professionali
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4 text-sm">
+                <a
+                  href={`mailto:${site.email}`}
+                  className="flex items-start gap-3 transition-colors hover:text-primary"
+                >
+                  <Mail className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                  <span>
+                    <span className="block font-semibold">Email</span>
+                    {site.email}
+                  </span>
+                </a>
+                <div className="flex items-start gap-3">
+                  <MapPin className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                  <span>
+                    <span className="block font-semibold">Sede</span>
+                    {site.address}, {site.postalCode} {site.city} · {site.country}
+                  </span>
+                </div>
+                {!hasPlaceholderPhone() && (
+                  <a
+                    href={`tel:${site.phone.replace(/\s/g, '')}`}
+                    className="flex items-start gap-3 transition-colors hover:text-primary"
+                  >
+                    <Phone className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                    <span>
+                      <span className="block font-semibold">Telefono</span>
+                      {site.phoneDisplay}
+                    </span>
+                  </a>
+                )}
+                {!hasPlaceholderVat() && (
+                  <div className="flex items-start gap-3 border-t pt-4">
+                    <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                    <span>
+                      <span className="block font-semibold">Dati fiscali</span>
+                      P. IVA {site.vatNumber}
+                    </span>
+                  </div>
+                )}
+                <div className="flex items-center gap-2 border-t pt-4">
+                  <a
+                    href={site.socials.github}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="GitHub"
+                    className="flex size-9 items-center justify-center rounded-lg border transition-colors hover:border-primary/30 hover:text-primary"
+                  >
+                    <GithubIcon className="size-4" />
+                  </a>
+                  <a
+                    href={site.socials.linkedin}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="LinkedIn"
+                    className="flex size-9 items-center justify-center rounded-lg border transition-colors hover:border-primary/30 hover:text-primary"
+                  >
+                    <LinkedinIcon className="size-4" />
+                  </a>
+                  <span className="ml-1 text-xs text-muted-foreground">
+                    Codice e aggiornamenti pubblici
+                  </span>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-muted/30">
+              <CardHeader>
+                <CardTitle level={2} className="flex items-center gap-2 text-lg">
+                  <MessagesSquare className="size-4 text-primary" aria-hidden />
+                  Dopo la registrazione
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ol className="space-y-3 text-sm text-muted-foreground">
+                  <li className="flex gap-3">
+                    <span className="font-display text-xs font-semibold text-primary">01</span>
+                    Ricevere l’email di verifica e attivare l’account.
+                  </li>
+                  <li className="flex gap-3">
+                    <span className="font-display text-xs font-semibold text-primary">02</span>
+                    Accedere all’area personale e avviare una conversazione in chat.
+                  </li>
+                  <li className="flex gap-3">
+                    <span className="font-display text-xs font-semibold text-primary">03</span>
+                    Esposi il progetto: si riceverà una prima valutazione entro un giorno
+                    lavorativo.
+                  </li>
+                </ol>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardContent className="space-y-3 p-5 text-sm text-muted-foreground">
+                <p className="flex items-start gap-2">
+                  <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />I dati
+                  sono trattati in conformità al GDPR. Si prega di leggere l’{' '}
+                  <Link href="/privacy" className="text-primary underline underline-offset-4">
+                    informativa sulla privacy
+                  </Link>
+                  .
+                </p>
+              </CardContent>
+            </Card>
+          </aside>
+        </Container>
+      </Section>
+    </>
+  )
+}

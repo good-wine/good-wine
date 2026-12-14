@@ -1,0 +1,9 @@
+# security.txt - Giuliano Buonvino
+# Vedi https://securitytxt.org/
+
+Contact: mailto:security@goodwine.click
+Encryption: https://www.goodwine.click/pgp-key.asc
+Policy: https://www.goodwine.click/note-legali
+Acknowledgments: https://www.goodwine.click/contatti
+Hiring: https://www.goodwine.click/contatti
+Expires: 2027-12-31T23:59:59.000Z
