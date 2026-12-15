@@ -39,7 +39,13 @@ function applyTheme(theme: ResolvedTheme) {
 }
 
 export function useTheme() {
-  const [preference, setPreference] = useState<Preference>(getStoredPreference)
+  const [preference, setPreference] = useState<Preference>('auto')
+
+  // Legge la preferenza salvata solo dopo l'idratazione: sul server e sul
+  // client durante l'idratazione il valore è sempre 'auto', evitando mismatch.
+  useEffect(() => {
+    setPreference(getStoredPreference()) // eslint-disable-line react-hooks/set-state-in-effect
+  }, [])
 
   function setTheme(next: Preference) {
     setPreference(next)
