@@ -80,6 +80,7 @@
   },
   "theme-toggle": {
     "caricamento-tema": "Caricamento tema",
+    "usa-tema-sistema": "Usa tema di sistema",
     "passa-tema-chiaro": "Passa al tema chiaro",
     "passa-tema-scuro": "Passa al tema scuro"
   },

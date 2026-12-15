@@ -1,13 +1,18 @@
 'use client'
 
+import type React from 'react'
 import { useTheme } from 'next-themes'
 import { useEffect, useState } from 'react'
-import { Moon, Sun } from 'lucide-react'
+import { Moon, Monitor, Sun } from 'lucide-react'
 import { Button } from '@buonvino/react'
 import { useT } from '@/i18n/TProvider'
 
+type Theme = 'system' | 'light' | 'dark'
+
+const THEMES: readonly Theme[] = ['system', 'light', 'dark']
+
 export function ThemeToggle() {
-  const { resolvedTheme, setTheme } = useTheme()
+  const { theme, setTheme } = useTheme()
   const { t } = useT()
   const [mounted, setMounted] = useState(false)
 
@@ -30,7 +35,22 @@ export function ThemeToggle() {
     )
   }
 
-  const dark = resolvedTheme === 'dark'
+  const resolved: Theme =
+    theme === 'system' || theme === 'light' || theme === 'dark' ? theme : 'system'
+  const nextIndex = (THEMES.indexOf(resolved) + 1) % THEMES.length
+  const next: Theme = THEMES[nextIndex]!
+
+  const labels: Record<Theme, string> = {
+    system: t('theme-toggle', 'usa-tema-sistema'),
+    light: t('theme-toggle', 'passa-tema-chiaro'),
+    dark: t('theme-toggle', 'passa-tema-scuro'),
+  }
+
+  const icons: Record<Theme, React.ReactElement> = {
+    system: <Monitor className="size-5" />,
+    light: <Sun className="size-5" />,
+    dark: <Moon className="size-5" />,
+  }
 
   return (
     <Button
@@ -38,10 +58,10 @@ export function ThemeToggle() {
       size="icon"
       className="touch-target"
       suppressHydrationWarning
-      aria-label={t('theme-toggle', dark ? 'passa-tema-chiaro' : 'passa-tema-scuro')}
-      onClick={() => setTheme(dark ? 'light' : 'dark')}
+      aria-label={labels[next]}
+      onClick={() => setTheme(next)}
     >
-      {dark ? <Sun className="size-5" /> : <Moon className="size-5" />}
+      {icons[next]}
     </Button>
   )
 }

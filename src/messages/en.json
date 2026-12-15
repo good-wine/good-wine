@@ -80,6 +80,7 @@
   },
   "theme-toggle": {
     "caricamento-tema": "Loading theme",
+    "usa-tema-sistema": "Use system theme",
     "passa-tema-chiaro": "Switch to light theme",
     "passa-tema-scuro": "Switch to dark theme"
   },
