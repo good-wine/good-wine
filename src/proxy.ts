@@ -4,6 +4,8 @@ import { env } from '@/lib/env'
 
 const SITE_DOMAIN = 'www.goodwine.click'
 const SITE_URL = `https://${SITE_DOMAIN}`
+const LOCALES = ['it', 'en'] as const
+const DEFAULT_LOCALE = 'it'
 
 export function proxy(request: NextRequest) {
   const { nextUrl, headers } = request
@@ -16,6 +18,27 @@ export function proxy(request: NextRequest) {
   if (!isDevelopment && (host !== SITE_DOMAIN || !isHttps)) {
     const target = `${SITE_URL}${nextUrl.pathname}${nextUrl.search}`
     return NextResponse.redirect(target, 308)
+  }
+
+  const { pathname } = nextUrl
+
+  // Lascia passare API, asset interni e file con estensione
+  if (
+    pathname.startsWith('/api/') ||
+    pathname.startsWith('/_next/') ||
+    /\.[a-zA-Z0-9]+$/.test(pathname)
+  ) {
+    return NextResponse.next()
+  }
+
+  // Redirect alla lingua di default per richieste senza prefisso di locale
+  const hasLocale = LOCALES.some(
+    (locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`),
+  )
+  if (!hasLocale) {
+    const url = nextUrl.clone()
+    url.pathname = `/${DEFAULT_LOCALE}${pathname === '/' ? '' : pathname}`
+    return NextResponse.redirect(url, 307)
   }
 
   return NextResponse.next()
