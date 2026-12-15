@@ -1,8 +1,7 @@
 'use client'
 
 import type React from 'react'
-import { useEffect, useState } from 'react'
-import { Moon, Monitor, Sun } from 'lucide-react'
+import { useState } from 'react'
 import { Button } from '@buonvino/react'
 import { useT } from '@/i18n/TProvider'
 
@@ -11,16 +10,6 @@ type ResolvedTheme = 'light' | 'dark'
 
 const PREFERENCES: readonly Preference[] = ['auto', 'light', 'dark']
 const PREF_KEY = 'buonvino-theme-preference'
-
-function getStoredPreference(): Preference {
-  if (typeof window === 'undefined') return 'auto'
-  try {
-    const value = localStorage.getItem(PREF_KEY)
-    return value === 'auto' || value === 'light' || value === 'dark' ? value : 'auto'
-  } catch {
-    return 'auto'
-  }
-}
 
 function resolveTheme(preference: Preference): ResolvedTheme {
   if (preference === 'light') return 'light'
@@ -38,14 +27,73 @@ function applyTheme(theme: ResolvedTheme) {
   }
 }
 
+const ICON_AUTO = (
+  <svg
+    className="size-5"
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+  </svg>
+)
+
+const ICON_LIGHT = (
+  <svg
+    className="size-5"
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <circle cx="12" cy="12" r="5" />
+    <line x1="12" y1="1" x2="12" y2="3" />
+    <line x1="12" y1="21" x2="12" y2="23" />
+    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+    <line x1="1" y1="12" x2="3" y2="12" />
+    <line x1="21" y1="12" x2="23" y2="12" />
+    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+  </svg>
+)
+
+const ICON_DARK = (
+  <svg
+    className="size-5"
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+  </svg>
+)
+
+function getIcon(preference: Preference): React.ReactElement {
+  if (preference === 'auto') return ICON_AUTO
+  if (preference === 'light') return ICON_LIGHT
+  return ICON_DARK
+}
+
 export function useTheme() {
   const [preference, setPreference] = useState<Preference>('auto')
-
-  // Applica il tema salvato (o il default giorno/notte) al DOM solo dopo
-  // l'idratazione, senza modificare lo stato React: evita mismatch di hydrazione.
-  useEffect(() => {
-    applyTheme(resolveTheme(getStoredPreference()))
-  }, [])
 
   function setTheme(next: Preference) {
     setPreference(next)
@@ -71,7 +119,7 @@ export function ThemeToggle() {
         aria-label={t('theme-toggle', 'caricamento-tema')}
         disabled
       >
-        <Moon className="size-5" />
+        {ICON_DARK}
       </Button>
     )
   }
@@ -85,12 +133,6 @@ export function ThemeToggle() {
     dark: t('theme-toggle', 'passa-tema-scuro'),
   }
 
-  const icons: Record<Preference, React.ReactElement> = {
-    auto: <Monitor className="size-5" />,
-    light: <Sun className="size-5" />,
-    dark: <Moon className="size-5" />,
-  }
-
   return (
     <Button
       variant="ghost"
@@ -100,7 +142,7 @@ export function ThemeToggle() {
       aria-label={labels[nextPreference]}
       onClick={() => setTheme(nextPreference)}
     >
-      {icons[preference]}
+      {getIcon(preference)}
     </Button>
   )
 }
