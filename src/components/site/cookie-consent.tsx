@@ -4,6 +4,8 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { Button, Card, CardContent, Checkbox, Label } from '@buonvino/react'
 import { Cookie } from 'lucide-react'
+import { localizedPath } from '@/i18n/routing'
+import { useT } from '@/i18n/TProvider'
 
 const STORAGE_KEY = '_buonvino_consent'
 
@@ -34,6 +36,7 @@ function parseConsent(stored: string | null | undefined): Consent {
 }
 
 export function CookieConsent() {
+  const { locale, t } = useT()
   const storedConsent = useSyncExternalStore(subscribeConsent, getStoredConsent, () => undefined)
   const [reopened, setReopened] = useState(false)
   const [dismissed, setDismissed] = useState(false)
@@ -68,6 +71,8 @@ export function CookieConsent() {
 
   if (!visible) return null
 
+  const tc = (key: string) => t('cookie-consent', key)
+
   return (
     <div
       role="dialog"
@@ -83,16 +88,15 @@ export function CookieConsent() {
             </span>
             <div className="min-w-0 space-y-0.5">
               <h2 id="cookie-title" className="font-display text-base font-bold">
-                Cookie e privacy
+                {tc('title')}
               </h2>
               <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                I cookie tecnici sono necessari; la misurazione anonima viene attivata solo previo
-                consenso.{' '}
+                {tc('description')}{' '}
                 <Link
-                  href="/cookie-policy"
+                  href={localizedPath(locale, '/cookie-policy')}
                   className="inline-flex min-h-8 items-center font-medium text-primary underline underline-offset-4"
                 >
-                  Dettagli
+                  {tc('dettagli')}
                 </Link>
                 {' · '}
                 <button
@@ -102,7 +106,7 @@ export function CookieConsent() {
                   onClick={() => setExpanded((value) => !value)}
                   className="inline-flex min-h-8 items-center font-medium text-primary underline underline-offset-4"
                 >
-                  {expanded ? 'Nascondere preferenze' : 'Personalizzare'}
+                  {expanded ? tc('nascondere-preferenze') : tc('personalizzare')}
                 </button>
                 .
               </p>
@@ -116,15 +120,15 @@ export function CookieConsent() {
             >
               <ConsentOption
                 id="consent-necessary"
-                label="Necessari"
-                description="Sessione, sicurezza e preferenze. Sempre attivi."
+                label={tc('necessari')}
+                description={tc('necessari-desc')}
                 checked
                 disabled
               />
               <ConsentOption
                 id="consent-analytics"
-                label="Misurazione"
-                description="Statistiche aggregate e anonime."
+                label={tc('misurazione')}
+                description={tc('misurazione-desc')}
                 checked={consent.analytics}
                 onChange={(value) =>
                   setDraftConsent((current) => ({
@@ -142,18 +146,18 @@ export function CookieConsent() {
               className="min-h-11 px-3 text-xs sm:text-sm"
               onClick={() => save({ analytics: false, ads: false, functional: true })}
             >
-              Solo necessari
+              {tc('solo-necessari')}
             </Button>
             {expanded ? (
               <Button className="min-h-11 px-3 text-xs sm:text-sm" onClick={() => save(consent)}>
-                Salvare preferenze
+                {tc('salvare-preferenze')}
               </Button>
             ) : (
               <Button
                 className="min-h-11 px-3 text-xs sm:text-sm"
                 onClick={() => save({ analytics: true, ads: false, functional: true })}
               >
-                Accettare misurazione
+                {tc('accettare-misurazione')}
               </Button>
             )}
           </div>

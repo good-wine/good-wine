@@ -12,49 +12,57 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/cn'
+import { useT } from '@/i18n/TProvider'
+import { localizedPath } from '@/i18n/routing'
 
 type PortalLink = {
   href: string
-  label: string
+  labelKey: string
   icon: LucideIcon
 }
 
 const links: Record<'customer' | 'admin', PortalLink[]> = {
   customer: [
-    { href: '/dashboard', label: 'Panoramica', icon: LayoutDashboard },
-    { href: '/dashboard/prenotazioni', label: 'Prenotazioni', icon: CalendarDays },
-    { href: '/dashboard/nuova-prenotazione', label: 'Nuova prenotazione', icon: CalendarPlus },
-    { href: '/dashboard/chat', label: 'Messaggi', icon: MessageCircle },
+    { href: '/dashboard', labelKey: 'nav-panoramica', icon: LayoutDashboard },
+    { href: '/dashboard/prenotazioni', labelKey: 'nav-prenotazioni', icon: CalendarDays },
+    {
+      href: '/dashboard/nuova-prenotazione',
+      labelKey: 'nav-nuova-prenotazione',
+      icon: CalendarPlus,
+    },
+    { href: '/dashboard/chat', labelKey: 'nav-messaggi', icon: MessageCircle },
   ],
   admin: [
-    { href: '/admin', label: 'Panoramica', icon: LayoutDashboard },
-    { href: '/admin/prenotazioni', label: 'Prenotazioni', icon: CalendarDays },
-    { href: '/admin/aziende', label: 'Aziende', icon: Building2 },
-    { href: '/admin/utenti', label: 'Utenti', icon: Users },
-    { href: '/admin/chat', label: 'Messaggi', icon: MessageCircle },
+    { href: '/admin', labelKey: 'nav-panoramica', icon: LayoutDashboard },
+    { href: '/admin/prenotazioni', labelKey: 'nav-prenotazioni', icon: CalendarDays },
+    { href: '/admin/aziende', labelKey: 'nav-aziende', icon: Building2 },
+    { href: '/admin/utenti', labelKey: 'nav-utenti', icon: Users },
+    { href: '/admin/chat', labelKey: 'nav-messaggi', icon: MessageCircle },
   ],
 }
 
 export function PortalNavigation({ variant }: { variant: keyof typeof links }) {
   const pathname = usePathname()
+  const { locale, t } = useT()
   const items = links[variant]
-  const root = variant === 'admin' ? '/admin' : '/dashboard'
+  const root = localizedPath(locale, variant === 'admin' ? '/admin' : '/dashboard')
 
   return (
     <nav
-      aria-label={
-        variant === 'admin' ? 'Navigazione amministrazione' : 'Navigazione area personale'
-      }
+      aria-label={t('portal', variant === 'admin' ? 'nav-amministrazione' : 'nav-area-personale')}
       className="glass-panel-adaptive -mx-1 flex w-full items-center gap-1 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:pb-0"
     >
-      {items.map(({ href, label, icon: Icon }) => {
+      {items.map(({ href, labelKey, icon: Icon }) => {
+        const localizedHref = localizedPath(locale, href)
         const active =
-          href === root ? pathname === href : pathname === href || pathname.startsWith(`${href}/`)
+          localizedHref === root
+            ? pathname === localizedHref || pathname === `${localizedHref}/`
+            : pathname === localizedHref || pathname.startsWith(`${localizedHref}/`)
 
         return (
           <Link
             key={href}
-            href={href}
+            href={localizedHref}
             aria-current={active ? 'page' : undefined}
             className={cn(
               'inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-300 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none hover-lift',
@@ -70,7 +78,7 @@ export function PortalNavigation({ variant }: { variant: keyof typeof links }) {
               )}
               aria-hidden
             />
-            {label}
+            {t('portal', labelKey)}
           </Link>
         )
       })}

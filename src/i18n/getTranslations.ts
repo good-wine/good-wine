@@ -1,4 +1,14 @@
-import { getMessages, Locale } from './messages'
+import { getMessages, type Locale } from './messages'
+
+type MessageNode = Record<string, unknown>
+
+function resolvePath(root: unknown, path: string): unknown {
+  let node = root
+  for (const part of path.split('.')) {
+    node = node && typeof node === 'object' ? (node as MessageNode)[part] : undefined
+  }
+  return node
+}
 
 export async function getTranslations({
   locale,
@@ -7,20 +17,22 @@ export async function getTranslations({
   locale: string
   namespace: string
 }) {
-  const messages = getMessages(locale as Locale)
-  const ns = messages[namespace] as Record<string, any> ?? {}
+  const messages = getMessages(locale as Locale) as MessageNode
+  const ns = (resolvePath(messages, namespace) as MessageNode | undefined) ?? {}
+
   return (key: string, vars?: Record<string, string | number>) => {
-    const parts = key.split('.')
-    let val: any = ns
-    for (const part of parts) {
-      val = val?.[part]
-    }
-    let risultato = typeof val === 'string' ? val : key
+    // Prima cerca dentro il namespace, poi come percorso completo delle messages
+    // (utile per chiavi condivise come `common.home` o `nav.blog`).
+    let value = resolvePath(ns, key)
+    if (typeof value !== 'string') value = resolvePath(messages, key)
+    if (typeof value !== 'string') value = resolvePath(messages, `${namespace}.${key}`)
+
+    let result = typeof value === 'string' ? value : key
     if (vars) {
-      for (const [k, v] of Object.entries(vars)) {
-        risultato = risultato.replace(new RegExp(`\\{${k}\\}`, 'g'), String(v))
+      for (const [name, replacement] of Object.entries(vars)) {
+        result = result.replace(new RegExp(`\\{${name}\\}`, 'g'), String(replacement))
       }
     }
-    return risultato
+    return result
   }
 }

@@ -8,10 +8,12 @@ import {
   secondaryFormActionClass,
 } from '@/components/forms/form-styles'
 import QRCode from 'qrcode'
+import { useT } from '@/i18n/TProvider'
 
 type MfaStep = 'off' | 'enrolling' | 'confirm' | 'active' | 'error'
 
 export function MfaSettings({ user }: { user: { email: string; mfaEnabled: boolean } }) {
+  const { t } = useT()
   const [step, setStep] = useState<MfaStep>(user.mfaEnabled ? 'active' : 'off')
   const [secret, setSecret] = useState('')
   const [otpauthUrl, setOtpauthUrl] = useState('')
@@ -38,7 +40,8 @@ export function MfaSettings({ user }: { user: { email: string; mfaEnabled: boole
     const result = await response.json().catch(() => ({}))
     if (!response.ok) {
       throw new Error(
-        (result as { error?: { message?: string } }).error?.message ?? 'Operazione fallita.',
+        (result as { error?: { message?: string } }).error?.message ??
+          t('portal', 'mfa-operation-failed'),
       )
     }
     return result
@@ -55,7 +58,7 @@ export function MfaSettings({ user }: { user: { email: string; mfaEnabled: boole
       setBackupCodes((result.backupCodes as string[]) ?? [])
       setStep('confirm')
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Impossibile avviare l’iscrizione.')
+      setError(err instanceof Error ? err.message : t('portal', 'mfa-enroll-failed'))
     } finally {
       setPending(false)
     }
@@ -70,7 +73,7 @@ export function MfaSettings({ user }: { user: { email: string; mfaEnabled: boole
       setStep('active')
       setCode('')
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Codice non valido. Si prega di riprovare.')
+      setError(err instanceof Error ? err.message : t('portal', 'mfa-code-invalid'))
     } finally {
       setPending(false)
     }
@@ -85,9 +88,7 @@ export function MfaSettings({ user }: { user: { email: string; mfaEnabled: boole
       setStep('off')
       setCode('')
     } catch (err: unknown) {
-      setError(
-        err instanceof Error ? err.message : 'Impossibile disattivare. Si prega di riprovare.',
-      )
+      setError(err instanceof Error ? err.message : t('portal', 'mfa-disable-failed'))
     } finally {
       setPending(false)
     }
@@ -105,11 +106,9 @@ export function MfaSettings({ user }: { user: { email: string; mfaEnabled: boole
       >
         <h2 id="mfa-title" className="flex items-center gap-2 font-display text-xl font-bold">
           <Lock className="size-5 text-primary" aria-hidden />
-          Autenticazione a due fattori
+          {t('portal', 'mfa-title')}
         </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Aggiungi un secondo passaggio di verifica al tuo account (solo amministratori).
-        </p>
+        <p className="mt-1 text-sm text-muted-foreground">{t('portal', 'mfa-desc')}</p>
         <div className="mt-5">
           <form onSubmit={startEnroll} className="space-y-3">
             <button
@@ -118,7 +117,7 @@ export function MfaSettings({ user }: { user: { email: string; mfaEnabled: boole
               aria-busy={pending}
             >
               {pending && <LoaderCircle className="size-4 animate-spin" aria-hidden />}
-              Attiva l’autenticazione a due fattori
+              {t('portal', 'mfa-enable')}
             </button>
           </form>
         </div>
@@ -134,7 +133,7 @@ export function MfaSettings({ user }: { user: { email: string; mfaEnabled: boole
       >
         <h2 id="mfa-title" className="flex items-center gap-2 font-display text-xl font-bold">
           <Key className="size-5 text-primary" aria-hidden />
-          Configura l’app authenticator
+          {t('portal', 'mfa-configure-title')}
         </h2>
         <form onSubmit={startEnroll} className="space-y-4">
           {error && (
@@ -144,11 +143,11 @@ export function MfaSettings({ user }: { user: { email: string; mfaEnabled: boole
           )}
           <div className="grid gap-4 sm:grid-cols-2 items-start">
             <div>
-              <p className="text-sm font-medium mb-1">Scansiona questo QR con la tua app:</p>
+              <p className="text-sm font-medium mb-1">{t('portal', 'mfa-scan-qr')}</p>
               {qrDataUrl ? (
                 <img
                   src={qrDataUrl}
-                  alt="QR code MFA"
+                  alt={t('portal', 'mfa-qr-alt')}
                   className="rounded-xl border border-border"
                 />
               ) : (
@@ -156,13 +155,11 @@ export function MfaSettings({ user }: { user: { email: string; mfaEnabled: boole
                   {pending ? (
                     <LoaderCircle className="size-6 animate-spin" />
                   ) : (
-                    'QR in caricamento…'
+                    t('portal', 'mfa-qr-loading')
                   )}
                 </div>
               )}
-              <p className="mt-2 text-sm text-muted-foreground">
-                Oppure inserisci manualmente questa chiave:
-              </p>
+              <p className="mt-2 text-sm text-muted-foreground">{t('portal', 'mfa-manual-key')}</p>
               <div className="flex gap-2">
                 <input
                   className={formControlClass}
@@ -175,17 +172,15 @@ export function MfaSettings({ user }: { user: { email: string; mfaEnabled: boole
                   type="button"
                   onClick={copySecret}
                   className={secondaryFormActionClass}
-                  title="Copia chiave"
-                  aria-label="Copia chiave segreta"
+                  title={t('portal', 'mfa-copy-key')}
+                  aria-label={t('portal', 'mfa-copy-secret')}
                 >
                   <Copy className="size-4" aria-hidden />
                 </button>
               </div>
             </div>
             <div className="flex flex-col gap-2">
-              <p className="text-sm font-medium">
-                Codici di recupero (salvali in un posto sicuro):
-              </p>
+              <p className="text-sm font-medium">{t('portal', 'mfa-backup-codes')}</p>
               <div className="flex gap-2 flex-wrap">
                 {backupCodes.map((c) => (
                   <span
@@ -200,7 +195,7 @@ export function MfaSettings({ user }: { user: { email: string; mfaEnabled: boole
           </div>
           <div className="pt-4">
             <label className="block space-y-1.5 text-sm font-medium">
-              Codice di verifica (6 cifre)
+              {t('portal', 'mfa-code-6')}
               <input
                 className={formControlClass}
                 name="code"
@@ -219,7 +214,7 @@ export function MfaSettings({ user }: { user: { email: string; mfaEnabled: boole
               disabled={pending || code.length !== 6}
               aria-busy={pending}
             >
-              {pending ? 'Verifica…' : 'Conferma e attiva'}
+              {pending ? t('portal', 'mfa-verify') : t('portal', 'mfa-confirm-enable')}
             </button>
           </div>
         </form>
@@ -235,7 +230,7 @@ export function MfaSettings({ user }: { user: { email: string; mfaEnabled: boole
       >
         <h2 id="mfa-title" className="flex items-center gap-2 font-display text-xl font-bold">
           <Key className="size-5 text-primary" aria-hidden />
-          Conferma l’attivazione
+          {t('portal', 'mfa-confirm-title')}
         </h2>
         <form onSubmit={confirmEnroll} className="space-y-4">
           {error && (
@@ -243,12 +238,10 @@ export function MfaSettings({ user }: { user: { email: string; mfaEnabled: boole
               {error}
             </p>
           )}
-          <p className="text-sm text-muted-foreground">
-            Inserisci il codice generato dalla tua app authenticator per completare l’attivazione.
-          </p>
+          <p className="text-sm text-muted-foreground">{t('portal', 'mfa-confirm-desc')}</p>
           <div className="pt-4">
             <label className="block space-y-1.5 text-sm font-medium">
-              Codice di verifica (6 cifre)
+              {t('portal', 'mfa-code-6')}
               <input
                 className={formControlClass}
                 name="code"
@@ -267,7 +260,7 @@ export function MfaSettings({ user }: { user: { email: string; mfaEnabled: boole
               disabled={pending || code.length !== 6}
               aria-busy={pending}
             >
-              {pending ? 'Verifica…' : 'Conferma e attiva'}
+              {pending ? t('portal', 'mfa-verify') : t('portal', 'mfa-confirm-enable')}
             </button>
           </div>
         </form>
@@ -275,7 +268,6 @@ export function MfaSettings({ user }: { user: { email: string; mfaEnabled: boole
     )
   }
 
-  // active
   return (
     <section
       className="rounded-xl border border-border bg-background p-5 sm:p-6 mt-5"
@@ -283,16 +275,13 @@ export function MfaSettings({ user }: { user: { email: string; mfaEnabled: boole
     >
       <h2 id="mfa-title" className="flex items-center gap-2 font-display text-xl font-bold">
         <CheckCircle className="size-5 text-primary" aria-hidden />
-        Autenticazione a due fattori
+        {t('portal', 'mfa-title')}
       </h2>
-      <p className="mt-1 text-sm text-muted-foreground">
-        L’autenticazione a due fattori è attiva. Ad ogni accesso ti verrà chiesto il codice
-        dell’app.
-      </p>
+      <p className="mt-1 text-sm text-muted-foreground">{t('portal', 'mfa-active-desc')}</p>
       <div className="mt-5">
         <form onSubmit={disableMfa} className="space-y-3">
           <label className="block space-y-1.5 text-sm font-medium">
-            Codice di verifica corrente
+            {t('portal', 'mfa-current-code')}
             <input
               className={formControlClass}
               name="code"
@@ -317,7 +306,7 @@ export function MfaSettings({ user }: { user: { email: string; mfaEnabled: boole
             aria-busy={pending}
           >
             {pending && <LoaderCircle className="size-4 animate-spin" aria-hidden />}
-            Disattiva l’autenticazione a due fattori
+            {t('portal', 'mfa-disable')}
           </button>
         </form>
       </div>

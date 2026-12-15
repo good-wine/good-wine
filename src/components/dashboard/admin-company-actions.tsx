@@ -8,16 +8,18 @@ import {
   primaryFormActionClass,
   secondaryFormActionClass,
 } from '@/components/forms/form-styles'
+import { useT } from '@/i18n/TProvider'
 
 export function AdminCompanyActions({ id }: { id: string }) {
   const router = useRouter()
+  const { t } = useT()
   const [reason, setReason] = useState('')
   const [message, setMessage] = useState('')
   const [pending, setPending] = useState(false)
 
   async function review(action: 'approve' | 'reject') {
     if (action === 'reject' && reason.trim().length < 5) {
-      setMessage('Indica una motivazione di almeno 5 caratteri.')
+      setMessage(t('portal', 'company-reason-min'))
       return
     }
     setPending(true)
@@ -29,10 +31,12 @@ export function AdminCompanyActions({ id }: { id: string }) {
         body: JSON.stringify({ action, ...(action === 'reject' ? { reason } : {}) }),
       })
       const result = (await response.json()) as { error?: { message?: string } }
-      if (!response.ok) throw new Error(result.error?.message ?? 'Aggiornamento non riuscito.')
+      if (!response.ok) {
+        throw new Error(result.error?.message ?? t('portal', 'admin-update-failed'))
+      }
       router.refresh()
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Aggiornamento non riuscito.')
+      setMessage(error instanceof Error ? error.message : t('portal', 'admin-update-failed'))
       setPending(false)
     }
   }
@@ -40,7 +44,7 @@ export function AdminCompanyActions({ id }: { id: string }) {
   return (
     <div className="space-y-3">
       <label className="block space-y-1.5 text-sm font-medium">
-        Motivazione del rifiuto
+        {t('portal', 'company-reason-label')}
         <textarea
           className={cn(formControlClass, 'min-h-20 resize-y')}
           value={reason}
@@ -55,7 +59,7 @@ export function AdminCompanyActions({ id }: { id: string }) {
           disabled={pending}
           className={primaryFormActionClass}
         >
-          Approva
+          {t('portal', 'company-approve')}
         </button>
         <button
           type="button"
@@ -63,7 +67,7 @@ export function AdminCompanyActions({ id }: { id: string }) {
           disabled={pending}
           className={secondaryFormActionClass}
         >
-          Rifiuta
+          {t('portal', 'company-reject')}
         </button>
       </div>
       <p className="text-sm text-destructive" role="status" aria-live="polite">

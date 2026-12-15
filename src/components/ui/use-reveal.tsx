@@ -12,6 +12,22 @@ interface UseRevealOptions {
   delay?: number
 }
 
+const hiddenClasses: Record<RevealVariant, string> = {
+  fade: 'opacity-0 translate-y-4',
+  'slide-up': 'opacity-0 translate-y-8',
+  'slide-down': 'opacity-0 -translate-y-2',
+  scale: 'opacity-0 scale-95',
+  none: 'opacity-0',
+}
+
+const visibleClasses: Record<RevealVariant, string> = {
+  fade: 'opacity-100 translate-y-0',
+  'slide-up': 'opacity-100 translate-y-0',
+  'slide-down': 'opacity-100 translate-y-0',
+  scale: 'opacity-100 scale-100',
+  none: 'opacity-100',
+}
+
 export function useReveal({
   variant = 'fade',
   threshold = 0.15,
@@ -19,7 +35,10 @@ export function useReveal({
   once = true,
   delay = 0,
 }: UseRevealOptions = {}) {
-  const [isVisible, setIsVisible] = useState(false)
+  // Il contenuto è visibile già nell'HTML SSR (utile senza JavaScript e per
+  // screenshot/SEO). Solo dopo il mount, se l'elemento è sotto la piega e
+  // l'utente non ha chiesto movimento ridotto, lo prepariamo all'animazione.
+  const [isHidden, setIsHidden] = useState(false)
   const [hasTriggered, setHasTriggered] = useState(false)
   const elementRef = useRef<HTMLDivElement>(null)
 
@@ -27,12 +46,10 @@ export function useReveal({
     (entries: IntersectionObserverEntry[]) => {
       const [entry] = entries
       if (entry?.isIntersecting) {
-        setIsVisible(true)
-        if (once) {
-          setHasTriggered(true)
-        }
+        setHasTriggered(true)
+        setIsHidden(false)
       } else if (!once) {
-        setIsVisible(false)
+        setIsHidden(true)
       }
     },
     [once],
@@ -41,26 +58,37 @@ export function useReveal({
   useEffect(() => {
     const element = elementRef.current
     if (!element) return
+    if (typeof IntersectionObserver === 'undefined') return
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reducedMotion) return
+
+    const rect = element.getBoundingClientRect()
+    if (once && rect.top < window.innerHeight * 0.9) return
+
+    // Nasconde gli elementi sotto la piega dopo il primo frame, così l'HTML SSR
+    // resta visibile e l'animazione parte solo quando entrano nel viewport.
+    let frame = 0
+    if (rect.top >= window.innerHeight * 0.9) {
+      frame = requestAnimationFrame(() => {
+        setHasTriggered(false)
+        setIsHidden(true)
+      })
+    }
 
     const observer = new IntersectionObserver(handleIntersection, {
       threshold,
       rootMargin,
     })
-
     observer.observe(element)
-    return () => observer.disconnect()
-  }, [handleIntersection, threshold, rootMargin])
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+    }
+  }, [handleIntersection, once, threshold, rootMargin])
 
-  const isRevealed = once ? hasTriggered && isVisible : isVisible
-
-  const baseClasses = 'transition-all duration-700 ease-out'
-  const variantClasses: Record<RevealVariant, string> = {
-    fade: isRevealed ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4',
-    'slide-up': isRevealed ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8',
-    'slide-down': isRevealed ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-[-8px]',
-    scale: isRevealed ? 'opacity-100 scale-100' : 'opacity-0 scale-95',
-    none: isRevealed ? 'opacity-100' : 'opacity-0',
-  }
+  const isRevealed = once ? hasTriggered || !isHidden : !isHidden
+  const shouldAnimate = isHidden || hasTriggered
 
   const style: React.CSSProperties = {}
   if (delay > 0) {
@@ -70,7 +98,9 @@ export function useReveal({
   return {
     elementRef,
     isVisible: isRevealed,
-    className: `${baseClasses} ${variantClasses[variant]}`,
+    className: `${shouldAnimate ? 'transition-all duration-700 ease-out' : ''} ${
+      isRevealed ? visibleClasses[variant] : hiddenClasses[variant]
+    }`,
     style,
   }
 }

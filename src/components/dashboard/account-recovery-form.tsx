@@ -2,10 +2,13 @@
 
 import { useState, type FormEvent } from 'react'
 import { formControlClass, primaryFormActionClass } from '@/components/forms/form-styles'
+import { useT } from '@/i18n/TProvider'
+import { localizedPath } from '@/i18n/routing'
 
 type Mode = 'forgot' | 'reset' | 'verify'
 
 export function AccountRecoveryForm({ mode, token = '' }: { mode: Mode; token?: string }) {
+  const { locale, t } = useT()
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
@@ -44,16 +47,19 @@ export function AccountRecoveryForm({ mode, token = '' }: { mode: Mode; token?: 
         redirect?: string
         error?: { message?: string }
       }
-      if (!response.ok) throw new Error(result.error?.message ?? 'Richiesta non riuscita.')
+      if (!response.ok)
+        throw new Error(result.error?.message ?? t('auth', 'richiesta-non-riuscita'))
 
       if (mode === 'forgot') {
-        setMessage('Se l’indirizzo è associato a un account, riceverai le istruzioni via email.')
+        setMessage(t('auth', 'recupera-inviato'))
       } else {
-        window.location.assign(result.redirect ?? '/dashboard')
+        window.location.assign(localizedPath(locale, result.redirect ?? '/dashboard'))
       }
     } catch (submitError) {
       setError(
-        submitError instanceof Error ? submitError.message : 'Richiesta non riuscita. Riprova.',
+        submitError instanceof Error
+          ? submitError.message
+          : t('auth', 'richiesta-non-riuscita-riprova'),
       )
     } finally {
       setPending(false)
@@ -64,7 +70,7 @@ export function AccountRecoveryForm({ mode, token = '' }: { mode: Mode; token?: 
     <form onSubmit={submit} className="space-y-4">
       {mode === 'forgot' && (
         <label className="block space-y-1.5 text-sm font-medium">
-          Email dell’account
+          {t('auth', 'recupera-email')}
           <input
             className={formControlClass}
             name="email"
@@ -77,7 +83,7 @@ export function AccountRecoveryForm({ mode, token = '' }: { mode: Mode; token?: 
       {mode === 'reset' && (
         <>
           <label className="block space-y-1.5 text-sm font-medium">
-            Nuova password
+            {t('auth', 'nuova-password')}
             <input
               className={formControlClass}
               name="password"
@@ -89,7 +95,7 @@ export function AccountRecoveryForm({ mode, token = '' }: { mode: Mode; token?: 
             />
           </label>
           <label className="block space-y-1.5 text-sm font-medium">
-            Conferma password
+            {t('auth', 'conferma-password')}
             <input
               className={formControlClass}
               name="confirmPassword"
@@ -102,9 +108,7 @@ export function AccountRecoveryForm({ mode, token = '' }: { mode: Mode; token?: 
         </>
       )}
       {mode === 'verify' && (
-        <p className="text-sm text-muted-foreground">
-          Conferma il tuo indirizzo email per attivare tutte le funzioni dell’account.
-        </p>
+        <p className="text-sm text-muted-foreground">{t('auth', 'verifica-descrizione')}</p>
       )}
       <p className="text-sm text-destructive" role="alert" aria-live="polite">
         {error}
@@ -117,12 +121,12 @@ export function AccountRecoveryForm({ mode, token = '' }: { mode: Mode; token?: 
         disabled={pending || (mode !== 'forgot' && token.length < 20)}
       >
         {pending
-          ? 'Attendi…'
+          ? t('auth', 'attendi')
           : mode === 'forgot'
-            ? 'Invia le istruzioni'
+            ? t('auth', 'invia-istruzioni')
             : mode === 'reset'
-              ? 'Aggiorna password'
-              : 'Verifica email'}
+              ? t('auth', 'aggiorna-password')
+              : t('auth', 'verifica-bottone')}
       </button>
     </form>
   )

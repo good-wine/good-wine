@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { getTranslations } from '@/i18n/getTranslations'
+import { localizedAlternates } from '@/i18n/seo'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowRight, ExternalLink, Target, TrendingUp, Workflow } from 'lucide-react'
@@ -7,16 +8,15 @@ import { Badge, Button, Card, CardContent, CardHeader, JsonLd, Section } from '@
 import { CardTitle } from '@/components/ui/card-title'
 import { WideContainer as Container } from '@/components/site/wide-container'
 import { getProject, projects } from '@/config/projects'
+import { isProductionSite } from '@/lib/runtime'
 import { site } from '@/config/site'
-import { locales } from '@/i18n/routing'
+import { locales, resolveLocale } from '@/i18n/routing'
 import { Breadcrumb } from '@/components/marketing/breadcrumb'
 import { CtaBand } from '@/components/marketing/cta-band'
 import { PageHero } from '@/components/marketing/page-hero'
 
 export function generateStaticParams() {
-  return locales.flatMap((locale) =>
-    projects.map((project) => ({ slug: project.slug, locale }))
-  )
+  return locales.flatMap((locale) => projects.map((project) => ({ slug: project.slug, locale })))
 }
 
 export async function generateMetadata({
@@ -25,22 +25,28 @@ export async function generateMetadata({
   params: Promise<{ slug: string; locale: string }>
 }): Promise<Metadata> {
   const { slug, locale } = await params
-  const project = getProject(slug)
+  const project = getProject(slug, resolveLocale(locale))
   if (!project) return {}
   return {
     title: project.title,
     description: project.summary,
-    alternates: { canonical: `/${locale}/portfolio/${project.slug}` },
+    alternates: localizedAlternates(resolveLocale(locale), `/portfolio/${project.slug}`),
   }
 }
 
-export default async function ProjectDetailPage({ params }: { params: Promise<{ slug: string; locale: string }> }) {
-  const { slug } = await params
-  const project = getProject(slug)
+export default async function ProjectDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string; locale: string }>
+}) {
+  const { slug, locale } = await params
+  const currentLocale = resolveLocale(locale)
+  const project = getProject(slug, currentLocale)
   if (!project) notFound()
 
-  const locale = (await params).locale
+  const production = isProductionSite()
   const t = await getTranslations({ locale, namespace: 'progetto' })
+  const tPortfolio = await getTranslations({ locale, namespace: 'portfolio' })
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -124,19 +130,26 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
         }
       >
         <Button asChild size="lg">
-          <Link href={`/${locale}/contatti`}>
-            {t('parliamo-progetto-similare')}
-            <ArrowRight className="size-4" />
-          </Link>
+          {production ? (
+            <a href={`mailto:${site.email}`}>
+              {tPortfolio('parliamo-progetto-similare')}
+              <ArrowRight className="size-4" />
+            </a>
+          ) : (
+            <Link href={`/${locale}/contatti`}>
+              {tPortfolio('parliamo-progetto-similare')}
+              <ArrowRight className="size-4" />
+            </Link>
+          )}
         </Button>
-        <Button asChild variant="outline" size="lg">
-          <Link href={`/${locale}/servizi`}>
-            {t('vedi-i-servizi')}
-          </Link>
-        </Button>
+        {!production && (
+          <Button asChild variant="outline" size="lg">
+            <Link href={`/${locale}/servizi`}>{tPortfolio('vedi-i-servizi')}</Link>
+          </Button>
+        )}
         <Button asChild variant="ghost" size="lg">
           <a href={project.sourceUrl} target="_blank" rel="noreferrer noopener">
-            {t('apri-fonte')}
+            {tPortfolio('apri-fonte')}
             <ExternalLink className="size-4" aria-hidden />
           </a>
         </Button>
@@ -203,13 +216,22 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
           </Card>
 
           <p className="text-xs text-muted-foreground">
-            {t('vuoi-approfondine')} {' '}
-            <Link
-              href={`/${locale}/contatti`}
-              className="font-medium text-foreground underline-offset-4 hover:underline"
-            >
-              {t('scrivimi')}
-            </Link>{' '}
+            {t('vuoi-approfondire')}{' '}
+            {production ? (
+              <a
+                href={`mailto:${site.email}`}
+                className="font-medium text-foreground underline-offset-4 hover:underline"
+              >
+                {t('scrivimi')}
+              </a>
+            ) : (
+              <Link
+                href={`/${locale}/contatti`}
+                className="font-medium text-foreground underline-offset-4 hover:underline"
+              >
+                {t('scrivimi')}
+              </Link>
+            )}{' '}
             {t('definiamo-insieme')}
           </p>
         </Container>

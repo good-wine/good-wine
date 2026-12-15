@@ -95,18 +95,13 @@ export const services: Service[] = serviceSchema.array().parse([
     b2bPriceCents: 6200,
     requiresPayment: true,
     featured: true,
-    deliverables: [
-      'Agreed and reported activities',
-      'Periodic updates',
-      '6-month validity',
-    ],
+    deliverables: ['Agreed and reported activities', 'Periodic updates', '6-month validity'],
     atecoCode: '621000',
   },
   {
     slug: 'sprint-progetto',
     name: 'Project sprint',
-    shortDescription:
-      'Two weeks of focused work on a feature or product block.',
+    shortDescription: 'Two weeks of focused work on a feature or product block.',
     description:
       'A two-week sprint with defined objective, planning, development, and final demo. For those who want to advance quickly on a product part without managing an internal team.',
     kind: 'project',
@@ -139,7 +134,11 @@ export const services: Service[] = serviceSchema.array().parse([
     b2bPriceCents: 45000,
     requiresPayment: true,
     featured: false,
-    deliverables: ['Report with criticalities and priorities', 'Indicative estimates', 'Presentation call'],
+    deliverables: [
+      'Report with criticalities and priorities',
+      'Indicative estimates',
+      'Presentation call',
+    ],
   },
   {
     slug: 'setup-deploy',

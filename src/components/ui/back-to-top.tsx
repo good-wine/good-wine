@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { ArrowUp } from 'lucide-react'
 import Link from 'next/link'
 import { cn } from '@/lib/cn'
+import { useT } from '@/i18n/TProvider'
 
 export function BackToTop({
   className,
@@ -12,8 +13,10 @@ export function BackToTop({
   className?: string
   threshold?: number
 }) {
+  const { t } = useT()
   const [visible, setVisible] = useState(false)
   const [footerVisible, setFooterVisible] = useState(false)
+  const label = t('common', 'torna-allinizio')
 
   useEffect(() => {
     const onScroll = () => setVisible(window.scrollY > threshold)
@@ -43,14 +46,14 @@ export function BackToTop({
         'group',
         className,
       )}
-      aria-label="Torna su"
+      aria-label={label}
     >
       <ArrowUp
         className="size-5 transition-transform duration-200 group-hover:-translate-y-0.5"
         aria-hidden
       />
-      <span className="absolute -bottom-8 left-1/2 -translate-x-1/2 hidden text-[10px] font-medium text-muted-foreground group-hover:inline-block">
-        Torna su
+      <span className="absolute -bottom-8 left-1/2 -translate-x-1/2 hidden text-[10px] font-medium whitespace-nowrap text-muted-foreground group-hover:inline-block">
+        {label}
       </span>
     </Link>
   )

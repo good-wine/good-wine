@@ -86,8 +86,8 @@ export function getPost(slug: string): BlogPost | null {
   return getAllPosts().find((post) => post.slug === slug) ?? null
 }
 
-export function formatPostDate(date: string): string {
-  return new Intl.DateTimeFormat('it-IT', {
+export function formatPostDate(date: string, locale: 'it' | 'en' = 'it'): string {
+  return new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : 'it-IT', {
     day: 'numeric',
     month: 'long',
     year: 'numeric',

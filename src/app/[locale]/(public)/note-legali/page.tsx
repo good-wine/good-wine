@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
-import { getTranslations } from '@/i18n/getTranslations'
 import Link from 'next/link'
 import { Section } from '@buonvino/react'
+import { getTranslations } from '@/i18n/getTranslations'
+import { localizedAlternates } from '@/i18n/seo'
+import { resolveLocale } from '@/i18n/routing'
 import { WideContainer as Container } from '@/components/site/wide-container'
 import {
   hasPlaceholderPec,
@@ -11,108 +13,92 @@ import {
   site,
 } from '@/config/site'
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>
+}): Promise<Metadata> {
   const { locale } = await params
-  const t = await getTranslations({ locale, namespace: 'legal' })
+  const t = await getTranslations({ locale, namespace: 'legal-notes' })
+  const tLegal = await getTranslations({ locale, namespace: 'legal' })
   return {
-    title: t('legal.note-legali'),
-    description:
-      'Informazioni sul titolare del sito, proprietà intellettuale, link e legge applicabile.',
-    alternates: { canonical: `/${locale}/note-legali` },
+    title: tLegal('note-legali'),
+    description: t('meta-description'),
+    alternates: localizedAlternates(resolveLocale(locale), '/note-legali'),
   }
 }
 
 export default async function LegalNotesPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
-  const t = await getTranslations({ locale, namespace: 'legal' })
+  const t = await getTranslations({ locale, namespace: 'legal-notes' })
+  const tLegal = await getTranslations({ locale, namespace: 'legal' })
+
   return (
     <Section spacing="lg">
       <Container className="max-w-3xl">
         <article className="prose-buonvino">
-          <p className="eyebrow">{t('legal.note-legali')}</p>
-          <h1>Note legali</h1>
+          <p className="eyebrow">{tLegal('note-legali')}</p>
+          <h1>{t('title')}</h1>
 
-          <h2>Titolare del sito</h2>
+          <h2>{t('h-owner')}</h2>
           <p>
-            {site.legalName} — {site.role} — {site.address}, {site.postalCode} {site.city},{' '}
-            {site.country}.
+            {t('owner-line', {
+              name: site.legalName,
+              role: site.role,
+              address: site.address,
+              postalCode: site.postalCode,
+              city: site.city,
+              country: site.country,
+            })}
             <br />
-            Domicilio fiscale: {site.fiscalAddress}, {site.country}.
+            {t('tax-domicile', { fiscalAddress: site.fiscalAddress, country: site.country })}
             <br />
-            {!hasPlaceholderVat() && <>P. IVA {site.vatNumber}</>}
+            {!hasPlaceholderVat() && t('vat-label', { number: site.vatNumber })}
             {!hasPlaceholderVat() && hasPublicTaxCode() && ' · '}
-            {hasPublicTaxCode() && <>Codice fiscale {site.taxCode}</>}
+            {hasPublicTaxCode() && t('tax-code-label', { code: site.taxCode })}
             <br />
-            Email: <a href={`mailto:${site.email}`}>{site.email}</a>
-            {!hasPlaceholderPec() && <> · PEC: {site.pec}</>}
+            <a href={`mailto:${site.email}`}>{t('email-label', { email: site.email })}</a>
+            {!hasPlaceholderPec() && <> · {t('pec-label', { pec: site.pec })}</>}
             <br />
             {(hasPlaceholderVat() || hasPlaceholderTaxCode() || hasPlaceholderPec()) && (
-              <em>
-                I dati fiscali e la PEC non sono ancora configurati. Completare{' '}
-                <code>src/config/site.ts</code> prima della pubblicazione.
-              </em>
+              <em>{t('owner-placeholder')}</em>
             )}
           </p>
 
-          <h2>Oggetto del sito</h2>
-          <p>
-            Il sito presenta l’attività professionale di sviluppo web e consente agli utenti
-            registrati di gestire prenotazioni e pagamenti. I contenuti hanno finalità informativa e
-            non costituiscono offerta al pubblico ai sensi dell’art. 1336 c.c.
-          </p>
+          <h2>{t('h-purpose')}</h2>
+          <p>{t('purpose')}</p>
 
-          <h2>Proprietà intellettuale</h2>
-          <p>
-            Testi, grafica, codice e marchi presenti sul sito sono di proprietà del titolare o
-            utilizzati con licenza. È vietata la riproduzione non autorizzata. I marchi di terzi
-            citati appartengono ai rispettivi titolari.
-          </p>
+          <h2>{t('h-ip')}</h2>
+          <p>{t('ip')}</p>
 
-          <h2>Link esterni</h2>
-          <p>
-            Il sito può contenere link a siti di terzi. Il titolare non controlla questi siti e non
-            risponde dei loro contenuti o delle loro pratiche privacy.
-          </p>
+          <h2>{t('h-links')}</h2>
+          <p>{t('links')}</p>
 
-          <h2>Limitazione di responsabilità</h2>
-          <p>
-            Il titolare cura l’aggiornamento delle informazioni ma non garantisce l’assenza di
-            errori o interruzioni del servizio. Nei limiti consentiti dalla legge, non risponde dei
-            danni derivanti dall’uso del sito o dall’impossibilità di usarlo.
-          </p>
+          <h2>{t('h-liability')}</h2>
+          <p>{t('liability')}</p>
 
-          <h2>Pagamenti e servizi</h2>
-          <p>
-            I pagamenti online sono gestiti da Nexi. Le condizioni dei servizi, i prezzi e i tempi
-            sono indicati nelle pagine dei servizi e nel preventivo. Per i servizi su misura fa fede
-            il preventivo sottoscritto.
-          </p>
+          <h2>{t('h-payments')}</h2>
+          <p>{t('payments')}</p>
 
-          <h2>Risoluzione delle controversie</h2>
+          <h2>{t('h-disputes')}</h2>
           <p>
-            Per i consumatori è disponibile la piattaforma europea di risoluzione online delle
-            controversie:{' '}
+            {t('disputes-before')}{' '}
             <a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noreferrer noopener">
               ec.europa.eu/consumers/odr
             </a>
-            . Resta ferma la competenza del foro prevista dalla legge.
+            {t('disputes-after')}
           </p>
 
-          <h2>Legge applicabile</h2>
-          <p>
-            Il sito è soggetto alla legge italiana. Per i rapporti con professionisti e aziende si
-            applicano le condizioni contrattuali concordate.
-          </p>
+          <h2>{t('h-law')}</h2>
+          <p>{t('law')}</p>
 
           <p>
-            Consulta anche la <Link href={`/${locale}/privacy`}>{t('legal.privacy')}</Link> e la{' '}
-            <Link href={`/${locale}/cookie-policy`}>{t('legal.cookie-policy')}</Link>.
+            {t('see-also-before')} <Link href={`/${locale}/privacy`}>{tLegal('privacy')}</Link>{' '}
+            {t('see-also-and')}{' '}
+            <Link href={`/${locale}/cookie-policy`}>{tLegal('cookie-policy')}</Link>.
           </p>
 
-          <p className="text-sm text-muted-foreground">
-            Ultimo aggiornamento: novembre 2026. Modello operativo: fai verificare il testo da un
-            consulente legale prima della pubblicazione.
-          </p>
+          <p className="text-sm text-muted-foreground">{t('last-update')}</p>
         </article>
       </Container>
     </Section>

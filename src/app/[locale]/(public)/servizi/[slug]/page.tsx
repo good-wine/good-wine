@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { getTranslations } from '@/i18n/getTranslations'
+import { localizedAlternates } from '@/i18n/seo'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import {
@@ -16,14 +17,15 @@ import { CardTitle } from '@/components/ui/card-title'
 import { WideContainer as Container } from '@/components/site/wide-container'
 import { formatPrice, getService, getServices, priceFor } from '@/config/catalog'
 import { site } from '@/config/site'
-import { locales } from '@/i18n/routing'
+import { locales, resolveLocale } from '@/i18n/routing'
 import { Breadcrumb } from '@/components/marketing/breadcrumb'
 import { CtaBand } from '@/components/marketing/cta-band'
 import { PageHero } from '@/components/marketing/page-hero'
+import { isProductionSite } from '@/lib/runtime'
 
 export function generateStaticParams() {
   return locales.flatMap((locale) =>
-    getServices(locale).map((service) => ({ slug: service.slug, locale }))
+    getServices(locale).map((service) => ({ slug: service.slug, locale })),
   )
 }
 
@@ -33,12 +35,20 @@ export async function generateMetadata({
   params: Promise<{ slug: string; locale: string }>
 }): Promise<Metadata> {
   const { slug, locale } = await params
-  const service = getService(slug)
+  const currentLocale = resolveLocale(locale)
+  const service = getService(slug, currentLocale)
   if (!service) return {}
+  const path = `/servizi/${service.slug}`
   return {
     title: service.name,
     description: service.shortDescription,
-    alternates: { canonical: `/${locale}/servizi/${service.slug}` },
+    alternates: localizedAlternates(currentLocale, path),
+    openGraph: {
+      title: service.name,
+      description: service.shortDescription,
+      url: `/${currentLocale}${path}`,
+      images: [{ url: `/${currentLocale}${path}/opengraph-image` }],
+    },
   }
 }
 
@@ -68,13 +78,21 @@ const steps = [
   },
 ]
 
-export default async function ServiceDetailPage({ params }: { params: Promise<{ slug: string; locale: string }> }) {
-  const { slug } = await params
-  const service = getService(slug)
+export default async function ServiceDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string; locale: string }>
+}) {
+  const { slug, locale } = await params
+  if (isProductionSite()) notFound()
+
+  const currentLocale = resolveLocale(locale)
+  const service = getService(slug, currentLocale)
   if (!service) notFound()
 
-  const locale = (await params).locale
   const t = await getTranslations({ locale, namespace: 'servizio' })
+  const tService = await getTranslations({ locale, namespace: 'servizio-comune' })
+  const unitLabel = service.unitLabel ?? (currentLocale === 'en' ? 'unit' : 'unità')
 
   const b2c = priceFor(service, 'b2c')
   const b2b = priceFor(service, 'b2b')
@@ -93,7 +111,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
     },
   }
 
-  const kindLabel = t(kindLabels[service.kind] as keyof typeof t)
+  const kindLabel = t(kindLabels[service.kind])
 
   const detailRows = [
     {
@@ -101,15 +119,19 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
       label:
         service.kind === 'appointment'
           ? t('durata-minuti', { minutes: service.durationMinutes ?? 0 })
-          : t('quantita', { min: service.minQuantity ?? 1, max: service.maxQuantity ?? 1, unit: service.unitLabel ?? 'unità' }),
+          : t('quantita', {
+              min: service.minQuantity ?? 1,
+              max: service.maxQuantity ?? 1,
+              unit: unitLabel,
+            }),
     },
     {
       icon: CreditCard,
       label: service.requiresPayment
-        ? 'pagamento-online-conferma'
-        : 'fatturazione-dopo-servizio',
+        ? tService('pagamento-online-conferma')
+        : tService('fatturazione-dopo-servizio'),
     },
-    { icon: FileCheck2, label: 'preventivo-condizioni-iscritto' },
+    { icon: FileCheck2, label: tService('preventivo-condizioni-iscritto') },
   ]
 
   return (
@@ -125,7 +147,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
             ]}
           />
         }
-        eyebrow={`${kindLabel} · ${t('servizio')}`}
+        eyebrow={t('eyebrow', { kind: kindLabel })}
         title={service.name}
         description={service.shortDescription}
         aside={
@@ -149,21 +171,24 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
                   {b2c === 0 ? 'su-appuntamento' : 'investimento'}
                 </p>
                 <p className="font-display mt-1 text-4xl font-bold tracking-tight">
-                  {b2c === 0 ? t('gratuita') : formatPrice(b2c)}
+                  {b2c === 0 ? t('gratuita') : formatPrice(b2c, currentLocale)}
                 </p>
                 <p className="mt-1 text-sm text-muted-foreground">
                   {service.kind === 'appointment'
                     ? t('durata-unita', { minutes: service.durationMinutes ?? 0 })
-                    : t('durata-per-unita', { minutes: service.durationMinutes ?? 0, unit: service.unitLabel ?? 'unità' })}
+                    : t('durata-per-unita', {
+                        minutes: service.durationMinutes ?? 0,
+                        unit: unitLabel,
+                      })}
                 </p>
               </div>
 
               {service.b2bPriceCents !== undefined && (
                 <div className="rounded-xl border bg-muted/40 p-3 text-sm">
-                  <p className="font-semibold">{t('listino-b2b', { price: formatPrice(b2b) })}</p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    {t('listino-b2b-desc')}
+                  <p className="font-semibold">
+                    {t('listino-b2b', { price: formatPrice(b2b, currentLocale) })}
                   </p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">{t('listino-b2b-desc')}</p>
                 </div>
               )}
 
@@ -171,7 +196,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
                 {detailRows.map((row) => (
                   <p key={row.label} className="flex items-start gap-2 text-muted-foreground">
                     <row.icon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-                    {t(row.label as keyof typeof t)}
+                    {row.label}
                   </p>
                 ))}
               </div>
@@ -188,9 +213,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
                   {t('richiedi-preventivo-chat')}
                 </Link>
               </Button>
-              <p className="text-center text-xs text-muted-foreground">
-                {t('risposta-1-giorno')}
-              </p>
+              <p className="text-center text-xs text-muted-foreground">{t('risposta-1-giorno')}</p>
             </CardContent>
           </Card>
         }
@@ -202,9 +225,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
           </Link>
         </Button>
         <Button asChild variant="outline" size="lg">
-          <Link href={`/${locale}/servizi#come-funziona`}>
-            {t('come-funziona-link')}
-          </Link>
+          <Link href={`/${locale}/servizi#come-funziona`}>{t('come-funziona-link')}</Link>
         </Button>
       </PageHero>
 
@@ -248,9 +269,9 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
                         {String(index + 1).padStart(2, '0')}
                       </span>
                       <div>
-                        <p className="text-sm font-semibold">{t(step.title)}</p>
+                        <p className="text-sm font-semibold">{tService(step.title)}</p>
                         <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">
-                          {t(step.description)}
+                          {tService(step.description)}
                         </p>
                       </div>
                     </li>
@@ -269,9 +290,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
               <MessageCircle className="mt-0.5 size-5 text-primary" aria-hidden />
               <div>
                 <p className="font-display text-lg font-semibold">{t('hai-dubbio')}</p>
-                <p className="text-sm text-muted-foreground">
-                  {t('hai-dubbio-desc')}
-                </p>
+                <p className="text-sm text-muted-foreground">{t('hai-dubbio-desc')}</p>
               </div>
             </div>
             <Button asChild variant="outline" className="shrink-0">
@@ -286,10 +305,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
 
       <Section spacing="md">
         <Container>
-          <CtaBand
-            title={t('pronto-a-partire')}
-            description={t('pronto-a-partire-desc')}
-          />
+          <CtaBand title={t('pronto-a-partire')} description={t('pronto-a-partire-desc')} />
         </Container>
       </Section>
     </>

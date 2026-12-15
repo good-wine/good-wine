@@ -7,6 +7,7 @@ import {
   primaryFormActionClass,
   secondaryFormActionClass,
 } from '@/components/forms/form-styles'
+import { useT } from '@/i18n/TProvider'
 
 type Props = {
   bookingId: string
@@ -24,6 +25,7 @@ type Props = {
 
 export function BookingActions({ bookingId, status, paymentStatus, items, slots }: Props) {
   const router = useRouter()
+  const { t } = useT()
   const [message, setMessage] = useState('')
   const [pending, setPending] = useState(false)
   const [selectedSlots, setSelectedSlots] = useState<Record<string, string>>({})
@@ -37,27 +39,26 @@ export function BookingActions({ bookingId, status, paymentStatus, items, slots 
         redirectUrl?: string
         error?: { message?: string }
       }
-      if (!response.ok) throw new Error(result.error?.message ?? 'Pagamento non avviato.')
-      if (!result.redirectUrl)
-        throw new Error('Il gestore dei pagamenti non ha restituito un link.')
+      if (!response.ok) throw new Error(result.error?.message ?? t('portal', 'payment-not-started'))
+      if (!result.redirectUrl) throw new Error(t('portal', 'payment-no-link'))
       window.location.assign(result.redirectUrl)
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Pagamento non avviato.')
+      setMessage(error instanceof Error ? error.message : t('portal', 'payment-not-started'))
       setPending(false)
     }
   }
 
   async function cancelBooking() {
-    if (!window.confirm('Vuoi annullare questa prenotazione?')) return
+    if (!window.confirm(t('portal', 'cancel-confirm'))) return
     setPending(true)
     setMessage('')
     try {
       const response = await fetch(`/api/bookings/${bookingId}`, { method: 'DELETE' })
       const result = (await response.json()) as { error?: { message?: string } }
-      if (!response.ok) throw new Error(result.error?.message ?? 'Annullamento non riuscito.')
+      if (!response.ok) throw new Error(result.error?.message ?? t('portal', 'cancel-failed'))
       router.refresh()
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Annullamento non riuscito.')
+      setMessage(error instanceof Error ? error.message : t('portal', 'cancel-failed'))
       setPending(false)
     }
   }
@@ -67,7 +68,7 @@ export function BookingActions({ bookingId, status, paymentStatus, items, slots 
       .filter(([, slotId]) => Boolean(slotId))
       .map(([itemId, slotId]) => ({ itemId, slotId }))
     if (reschedule.length === 0) {
-      setMessage('Seleziona un nuovo orario.')
+      setMessage(t('portal', 'reschedule-select'))
       return
     }
 
@@ -80,11 +81,11 @@ export function BookingActions({ bookingId, status, paymentStatus, items, slots 
         body: JSON.stringify({ reschedule }),
       })
       const result = (await response.json()) as { error?: { message?: string } }
-      if (!response.ok) throw new Error(result.error?.message ?? 'Modifica non riuscita.')
+      if (!response.ok) throw new Error(result.error?.message ?? t('portal', 'reschedule-failed'))
       setSelectedSlots({})
       router.refresh()
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Modifica non riuscita.')
+      setMessage(error instanceof Error ? error.message : t('portal', 'reschedule-failed'))
       setPending(false)
     }
   }
@@ -111,7 +112,7 @@ export function BookingActions({ bookingId, status, paymentStatus, items, slots 
             const options = slots.filter((slot) => slot.durationMinutes >= item.durationMinutes)
             return (
               <label className="block max-w-xl space-y-1.5 text-sm font-medium" key={item.id}>
-                Riprogramma {item.name}
+                {t('portal', 'reschedule-label', { name: item.name })}
                 <select
                   className={formControlClass}
                   value={selectedSlots[item.id] ?? ''}
@@ -119,7 +120,7 @@ export function BookingActions({ bookingId, status, paymentStatus, items, slots 
                     setSelectedSlots((current) => ({ ...current, [item.id]: event.target.value }))
                   }
                 >
-                  <option value="">Mantieni l’orario attuale</option>
+                  <option value="">{t('portal', 'reschedule-keep')}</option>
                   {options.map((slot) => (
                     <option key={slot.id} value={slot.id}>
                       {slot.label}
@@ -136,7 +137,7 @@ export function BookingActions({ bookingId, status, paymentStatus, items, slots 
               disabled={pending}
               className={secondaryFormActionClass}
             >
-              {pending ? 'Aggiornamento…' : 'Salva nuovo orario'}
+              {pending ? t('portal', 'reschedule-updating') : t('portal', 'reschedule-save')}
             </button>
           )}
         </div>
@@ -149,7 +150,7 @@ export function BookingActions({ bookingId, status, paymentStatus, items, slots 
             disabled={pending}
             className={primaryFormActionClass}
           >
-            Paga ora
+            {t('portal', 'pay-now')}
           </button>
         )}
         {canCancel && (
@@ -159,7 +160,7 @@ export function BookingActions({ bookingId, status, paymentStatus, items, slots 
             disabled={pending}
             className={secondaryFormActionClass}
           >
-            Annulla
+            {t('portal', 'cancel-booking')}
           </button>
         )}
         <span className="text-sm text-destructive" role="status" aria-live="polite">

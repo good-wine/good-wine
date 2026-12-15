@@ -1,21 +1,32 @@
 import { redirect } from 'next/navigation'
+import { localizedPath, resolveLocale, type Locale } from '@/i18n/routing'
 import { getSessionUser, type SessionUser } from './session'
 
-export async function requireUser(returnTo?: string): Promise<SessionUser> {
+export async function requireUser(
+  localeInput: Locale | string,
+  returnTo = '/dashboard',
+): Promise<SessionUser> {
+  const locale = resolveLocale(localeInput)
   const user = await getSessionUser()
   if (!user) {
-    redirect(returnTo ? `/accedi?next=${encodeURIComponent(returnTo)}` : '/accedi')
+    const next = localizedPath(locale, returnTo)
+    redirect(`${localizedPath(locale, '/accedi')}?next=${encodeURIComponent(next)}`)
   }
   return user
 }
 
-export async function requireAdmin(): Promise<SessionUser> {
-  const user = await requireUser('/admin')
-  if (user.role !== 'admin') redirect('/dashboard')
+export async function requireAdmin(localeInput: Locale | string): Promise<SessionUser> {
+  const locale = resolveLocale(localeInput)
+  const user = await requireUser(locale, '/admin')
+  if (user.role !== 'admin') redirect(localizedPath(locale, '/dashboard'))
   return user
 }
 
-export async function redirectIfAuthenticated(to = '/dashboard'): Promise<void> {
+export async function redirectIfAuthenticated(
+  localeInput: Locale | string,
+  to = '/dashboard',
+): Promise<void> {
+  const locale = resolveLocale(localeInput)
   const user = await getSessionUser()
-  if (user) redirect(to)
+  if (user) redirect(localizedPath(locale, to))
 }

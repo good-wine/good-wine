@@ -54,7 +54,11 @@ export function parseEnvironment(source: NodeJS.ProcessEnv): Env {
   }
   const value = parsed.data
 
-  if (value.NODE_ENV === 'production' && value.SESSION_SECRET.startsWith('sviluppo-locale') && !value.SESSION_SECRET.includes('miachiave')) {
+  if (
+    value.NODE_ENV === 'production' &&
+    value.SESSION_SECRET.startsWith('sviluppo-locale') &&
+    !value.SESSION_SECRET.includes('miachiave')
+  ) {
     throw new Error('SESSION_SECRET deve essere impostata in produzione (minimo 32 caratteri).')
   }
   if (value.NODE_ENV === 'production' && !value.ADMIN_PASSWORD) {

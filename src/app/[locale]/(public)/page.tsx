@@ -26,12 +26,14 @@ import { Badge, Button, Card, CardContent, CardHeader, Section, StatusBadge } fr
 import { CardTitle } from '@/components/ui/card-title'
 import { WideContainer as Container } from '@/components/site/wide-container'
 import { cn } from '@/lib/cn'
-import { locales } from '@/i18n/routing'
+import { locales, resolveLocale } from '@/i18n/routing'
+import { localizedAlternates } from '@/i18n/seo'
 import { site } from '@/config/site'
 import { getServices } from '@/config/catalog'
-import { projects } from '@/config/projects'
-import { skillGroups } from '@/config/skills'
+import { getProjects } from '@/config/projects'
+import { getSkillGroups } from '@/config/skills'
 import { getAllPosts, formatPostDate } from '@/lib/blog'
+import { isProductionSite } from '@/lib/runtime'
 import { SectionHeading } from '@/components/marketing/section-heading'
 import { ServiceCard } from '@/components/marketing/service-card'
 import { ProjectShowcaseCard } from '@/components/marketing/project-showcase-card'
@@ -59,11 +61,7 @@ const techStack = [
   'Stripe',
 ]
 
-const trustItemsKeys = [
-  'risposta-1-giorno',
-  'perimetro-costi',
-  'codice-documentazione',
-]
+const trustItemsKeys = ['risposta-1-giorno', 'perimetro-costi', 'codice-documentazione']
 
 function HeroVisual({ t }: { t: (key: string) => string }) {
   const bars = [38, 52, 44, 66, 58, 78, 70, 88, 64, 76, 86, 94]
@@ -74,9 +72,9 @@ function HeroVisual({ t }: { t: (key: string) => string }) {
   ]
   const sidebarItems = [LayoutDashboard, CalendarClock, Users, Database, Settings]
   const healthRows = [
-    { icon: Server, label: t('api'), value: 'Esempio' },
-    { icon: Database, label: t('database'), value: 'Esempio' },
-    { icon: ShieldCheck, label: t('deploy'), value: 'Esempio' },
+    { icon: Server, label: t('api'), value: t('esempio') },
+    { icon: Database, label: t('database'), value: t('esempio') },
+    { icon: ShieldCheck, label: t('deploy'), value: t('esempio') },
   ]
 
   return (
@@ -151,9 +149,7 @@ function HeroVisual({ t }: { t: (key: string) => string }) {
 
             <div className="rounded-xl border bg-background/70 p-3">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-[11px] font-semibold sm:text-xs">
-                  {t('grafico-dimostrativo')}
-                </p>
+                <p className="text-[11px] font-semibold sm:text-xs">{t('grafico-dimostrativo')}</p>
               </div>
               <div className="mt-3 flex h-16 items-end gap-1 sm:h-20">
                 {bars.map((height, index) => (
@@ -211,17 +207,16 @@ function HeroVisual({ t }: { t: (key: string) => string }) {
   )
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>
+}): Promise<Metadata> {
   const { locale } = await params
+  const currentLocale = resolveLocale(locale)
   const t = await getTranslations({ locale, namespace: 'home' })
 
-  const ogLocale = locale === 'en' ? 'en_US' : 'it_IT'
-  const altLocales = locales.filter((l) => l !== locale)
-
-  const alternates = locales.reduce((acc, l) => {
-    acc[l] = `${site.domain}/${l}`
-    return acc
-  }, {} as Record<string, string>)
+  const ogLocale = currentLocale === 'en' ? 'en_US' : 'it_IT'
 
   return {
     metadataBase: new URL(site.domain),
@@ -230,15 +225,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       template: `%s · ${site.name}`,
     },
     description: t('meta-description'),
-    keywords: [...site.seo.keywords[locale as keyof typeof site.seo.keywords]],
-    alternates: {
-      canonical: `/`,
-      languages: alternates,
-    },
+    keywords: [...site.seo.keywords[currentLocale]],
+    alternates: localizedAlternates(currentLocale, '/'),
     openGraph: {
       type: 'website',
       locale: ogLocale,
-      url: site.domain,
+      url: `${site.domain}/${currentLocale}`,
       siteName: site.name,
       title: t('meta-title'),
       description: t('meta-description'),
@@ -260,9 +252,15 @@ export function generateStaticParams() {
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
+  const currentLocale = resolveLocale(locale)
+  const production = isProductionSite()
   const t = await getTranslations({ locale, namespace: 'home' })
-  const featuredServices = getServices(locale as 'it' | 'en').filter((service) => service.featured).slice(0, 4)
-  const featuredProjects = projects.slice(0, 3)
+  const tCommon = await getTranslations({ locale, namespace: 'common' })
+  const featuredServices = getServices(currentLocale)
+    .filter((service) => service.featured)
+    .slice(0, 4)
+  const featuredProjects = getProjects(currentLocale).slice(0, 3)
+  const skillGroups = getSkillGroups(currentLocale)
   const posts = getAllPosts().slice(0, 3)
 
   return (
@@ -278,7 +276,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <Container className="relative grid gap-10 py-12 sm:gap-12 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-14 lg:py-24">
           <Reveal once className="max-w-2xl space-y-6 sm:space-y-7">
             <div className="flex flex-wrap items-center gap-2.5">
-              <StatusBadge status="success" label={site.availability.label} showDot />
+              <StatusBadge status="success" label={tCommon('disponibilita')} showDot />
               <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background/70 px-3 py-1 text-xs font-medium text-muted-foreground backdrop-blur">
                 <MapPin className="size-3.5 text-primary" aria-hidden />
                 {t('cervia-italia')}
@@ -301,13 +299,23 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 size="lg"
                 className="group h-12 px-6 text-base shadow-lg shadow-primary/20"
               >
-                <Link href={`/${locale}/contatti`}>
-                  {t('raccontami-progetto')}
-                  <ArrowUpRight
-                    className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                    aria-hidden
-                  />
-                </Link>
+                {production ? (
+                  <a href={`mailto:${site.email}`}>
+                    {t('raccontami-progetto')}
+                    <ArrowUpRight
+                      className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                      aria-hidden
+                    />
+                  </a>
+                ) : (
+                  <Link href={`/${locale}/contatti`}>
+                    {t('raccontami-progetto')}
+                    <ArrowUpRight
+                      className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                      aria-hidden
+                    />
+                  </Link>
+                )}
               </Button>
               <Button
                 asChild
@@ -315,8 +323,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 size="lg"
                 className="h-12 border-border/80 bg-background/60 px-6 text-base backdrop-blur hover:bg-background"
               >
-                <Link href={`/${locale}/servizi`}>
-                  {t('esplora-servizi')}
+                <Link href={production ? `/${locale}/portfolio` : `/${locale}/servizi`}>
+                  {production ? t('esplora-progetti') : t('esplora-servizi')}
                   <ArrowRight className="size-4" aria-hidden />
                 </Link>
               </Button>
@@ -372,36 +380,38 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </section>
 
-      <Section spacing="lg">
-        <Reveal once>
-          <Container className="space-y-8">
-            <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-              <SectionHeading
-                eyebrow={t('servizi')}
-                title={t('modo-chiaro')}
-                description={t('servizi-desc')}
-              />
-              <Button asChild variant="outline" className="self-start md:self-auto">
-                <Link href={`/${locale}/servizi`}>
-                  {t('tutti-i-servizi')}
-                  <ArrowRight className="size-4" aria-hidden />
-                </Link>
-              </Button>
-            </div>
+      {!production && (
+        <Section spacing="lg">
+          <Reveal once>
+            <Container className="space-y-8">
+              <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+                <SectionHeading
+                  eyebrow={t('servizi')}
+                  title={t('modo-chiaro')}
+                  description={t('servizi-desc')}
+                />
+                <Button asChild variant="outline" className="self-start md:self-auto">
+                  <Link href={`/${locale}/servizi`}>
+                    {t('tutti-i-servizi')}
+                    <ArrowRight className="size-4" aria-hidden />
+                  </Link>
+                </Button>
+              </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              {featuredServices.map((service) => (
-                <ServiceCard key={service.slug} service={service} />
-              ))}
-            </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                {featuredServices.map((service) => (
+                  <ServiceCard key={service.slug} service={service} />
+                ))}
+              </div>
 
-            <p className="flex items-start gap-2 rounded-xl border border-border/70 bg-muted/30 p-4 text-xs leading-relaxed text-muted-foreground">
-              <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-              {t('prezzi-indicativi')}
-            </p>
-          </Container>
-        </Reveal>
-      </Section>
+              <p className="flex items-start gap-2 rounded-xl border border-border/70 bg-muted/30 p-4 text-xs leading-relaxed text-muted-foreground">
+                <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                {t('prezzi-indicativi')}
+              </p>
+            </Container>
+          </Reveal>
+        </Section>
+      )}
 
       <Section spacing="lg" className="border-y bg-muted/25">
         <Reveal once>
@@ -520,7 +530,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                       {site.monogram}
                     </span>
                     <Badge variant="outline" className="bg-background/70">
-                      Freelance · Italia
+                      {t('freelance-italia')}
                     </Badge>
                   </div>
                   <div className="space-y-1">
@@ -539,15 +549,15 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                   <div className="space-y-3 border-t pt-5 text-sm">
                     <p className="flex items-center gap-2.5">
                       <MapPin className="size-4 shrink-0 text-primary" aria-hidden />
-                      Lavoro da remoto, in tutta Italia
+                      {t('lavoro-remoto')}
                     </p>
                     <p className="flex items-center gap-2.5">
                       <Clock3 className="size-4 shrink-0 text-primary" aria-hidden />
-                      Risposta entro 1 giorno lavorativo
+                      {t('risposta-1-giorno')}
                     </p>
                     <p className="flex items-center gap-2.5">
                       <ShieldCheck className="size-4 shrink-0 text-primary" aria-hidden />
-                      Preventivo scritto, fatturazione tracciata
+                      {t('preventivo-fatturazione')}
                     </p>
                   </div>
                 </CardContent>
@@ -583,10 +593,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                   >
                     <CardHeader className="gap-3">
                       <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
-                        <span>{formatPostDate(post.date)}</span>
+                        <span>{formatPostDate(post.date, currentLocale)}</span>
                         <span className="inline-flex items-center gap-1">
                           <Clock3 className="size-3.5" aria-hidden />
-                          {post.readingMinutes} min
+                          {t('min-di-lettura', { minutes: post.readingMinutes })}
                         </span>
                       </div>
                       <CardTitle className="text-lg leading-snug">
@@ -609,10 +619,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                           </Badge>
                         ))}
                       </div>
-                      <Link
-                        href={`/${locale}/blog/${post.slug}`}
-                        className="link-arrow text-sm"
-                      >
+                      <Link href={`/${locale}/blog/${post.slug}`} className="link-arrow text-sm">
                         {t('leggi-articolo')}
                         <ArrowRight className="size-4" aria-hidden />
                       </Link>

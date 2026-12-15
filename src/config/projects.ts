@@ -106,6 +106,12 @@ export const projects: Project[] = [
   },
 ]
 
-export function getProject(slug: string) {
-  return projects.find((project) => project.slug === slug)
+import { projectsEn } from './projects.en'
+
+export function getProjects(locale: 'it' | 'en' = 'it'): Project[] {
+  return locale === 'en' ? projectsEn : projects
+}
+
+export function getProject(slug: string, locale: 'it' | 'en' = 'it') {
+  return getProjects(locale).find((project) => project.slug === slug)
 }

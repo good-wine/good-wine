@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from 'react'
 import { cn } from '@/lib/cn'
+import { useT } from '@/i18n/TProvider'
 
 export function ReadingProgress({ className }: { className?: string }) {
+  const { t } = useT()
   const [progress, setProgress] = useState(0)
 
   useEffect(() => {
@@ -25,7 +27,7 @@ export function ReadingProgress({ className }: { className?: string }) {
       )}
       style={{ transform: `scaleX(${progress / 100})`, transformOrigin: 'left' }}
       role="progressbar"
-      aria-label="Progresso lettura"
+      aria-label={t('common', 'progresso-lettura')}
       aria-valuenow={progress}
       aria-valuemin={0}
       aria-valuemax={100}

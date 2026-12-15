@@ -5,6 +5,7 @@ import { Check, Link2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@buonvino/react'
 import { LinkedinIcon } from '@/components/site/brand-icons'
+import { useT } from '@/i18n/TProvider'
 
 export function ReadingProgress() {
   const [progress, setProgress] = useState(0)
@@ -36,16 +37,17 @@ export function ReadingProgress() {
 }
 
 export function ArticleActions() {
+  const { t } = useT()
   const [copied, setCopied] = useState(false)
 
   async function copyLink() {
     try {
       await navigator.clipboard.writeText(window.location.href)
       setCopied(true)
-      toast.success('Link copiato')
+      toast.success(t('articolo', 'link-copiato'))
       window.setTimeout(() => setCopied(false), 2000)
     } catch {
-      toast.error('Copia non riuscita. Seleziona e copia l’indirizzo dalla barra.')
+      toast.error(t('articolo', 'copia-fallita'))
     }
   }
 
@@ -66,11 +68,11 @@ export function ArticleActions() {
         ) : (
           <Link2 className="size-4" aria-hidden />
         )}
-        {copied ? 'Copiato' : 'Copia link'}
+        {copied ? t('articolo', 'copiato') : t('articolo', 'copia-link')}
       </Button>
       <Button type="button" variant="outline" size="sm" onClick={shareOnLinkedIn}>
         <LinkedinIcon className="size-4" />
-        Condividi
+        {t('articolo', 'condividi')}
       </Button>
     </div>
   )

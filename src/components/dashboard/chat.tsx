@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { ArrowLeft, MessageCircle, Plus } from 'lucide-react'
 import { formControlClass } from '@/components/forms/form-styles'
 import { cn } from '@/lib/cn'
+import { useT } from '@/i18n/TProvider'
 import { ChatList } from './chat-list'
 import { ChatRoom } from './chat-room'
 import type { ChatConversation, ChatViewer } from './chat-types'
@@ -21,6 +22,7 @@ export function Chat({
   userEmail?: string
   prefill?: { subject: string; body?: string }
 }) {
+  const { t } = useT()
   const [selected, setSelected] = useState<ChatConversation | null>(null)
   const [creating, setCreating] = useState(Boolean(prefill?.subject))
   const [newSubject, setNewSubject] = useState(prefill?.subject ?? '')
@@ -47,7 +49,7 @@ export function Chat({
       })
       if (!response.ok) {
         const data = await response.json().catch(() => null)
-        throw new Error(data?.error?.message ?? 'Creazione non riuscita.')
+        throw new Error(data?.error?.message ?? t('portal', 'chat-create-failed'))
       }
       const data = await response.json()
       setSelected({
@@ -63,7 +65,7 @@ export function Chat({
       setCreating(false)
       setRefreshKey((key) => key + 1)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Impossibile avviare la conversazione.')
+      setError(err instanceof Error ? err.message : t('portal', 'chat-start-failed'))
     } finally {
       setPending(false)
     }
@@ -80,7 +82,9 @@ export function Chat({
         <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
           <p className="flex items-center gap-2 text-sm font-semibold">
             <MessageCircle className="size-4 text-primary" aria-hidden />
-            {viewer === 'admin' ? 'Conversazioni' : 'I tuoi messaggi'}
+            {viewer === 'admin'
+              ? t('portal', 'chat-conversations')
+              : t('portal', 'chat-your-messages')}
           </p>
           {viewer === 'customer' && (
             <button
@@ -92,7 +96,7 @@ export function Chat({
               className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none active:scale-[0.97]"
             >
               <Plus className="size-3.5" aria-hidden />
-              Nuova
+              {t('portal', 'chat-new')}
             </button>
           )}
         </div>
@@ -115,11 +119,11 @@ export function Chat({
                 type="button"
                 onClick={() => setCreating(false)}
                 className="-ml-1 grid size-9 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                aria-label="Torna alle conversazioni"
+                aria-label={t('portal', 'chat-back-conversations')}
               >
                 <ArrowLeft className="size-4" aria-hidden />
               </button>
-              <p className="text-sm font-semibold">Nuova conversazione</p>
+              <p className="text-sm font-semibold">{t('portal', 'chat-new-conversation')}</p>
             </div>
             <form
               onSubmit={(event) => {
@@ -130,34 +134,34 @@ export function Chat({
             >
               <div>
                 <label className="text-sm font-medium" htmlFor="chat-subject">
-                  Oggetto
+                  {t('portal', 'chat-subject')}
                 </label>
                 <input
                   id="chat-subject"
                   className={cn(formControlClass, 'mt-1')}
                   value={newSubject}
                   onChange={(event) => setNewSubject(event.target.value)}
-                  placeholder="Es. Preventivo per sviluppo sito web"
+                  placeholder={t('portal', 'chat-subject-placeholder')}
                   maxLength={160}
                   required
                 />
               </div>
               <div>
                 <label className="text-sm font-medium" htmlFor="chat-first-message">
-                  Primo messaggio
+                  {t('portal', 'chat-first-message')}
                 </label>
                 <textarea
                   id="chat-first-message"
                   className={cn(formControlClass, 'mt-1 min-h-32 resize-y')}
                   value={newBody}
                   onChange={(event) => setNewBody(event.target.value)}
-                  placeholder="Descrivi cosa ti serve, il servizio di riferimento e gli eventuali tempi…"
+                  placeholder={t('portal', 'chat-first-placeholder')}
                   maxLength={4000}
                   rows={6}
                   required
                 />
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Puoi allegare riferimenti e dettagli nei messaggi successivi.
+                  {t('portal', 'chat-first-help')}
                 </p>
               </div>
               {error && (
@@ -170,7 +174,7 @@ export function Chat({
                 disabled={pending}
                 className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {pending ? 'Creazione…' : 'Avvia conversazione'}
+                {pending ? t('portal', 'chat-creating') : t('portal', 'chat-create')}
               </button>
             </form>
           </div>
@@ -184,11 +188,11 @@ export function Chat({
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center">
             <MessageCircle className="size-8 text-muted-foreground/40" aria-hidden />
-            <h2 className="text-lg font-bold">Seleziona una conversazione</h2>
+            <h2 className="text-lg font-bold">{t('portal', 'chat-select-title')}</h2>
             <p className="max-w-sm text-sm text-muted-foreground">
               {viewer === 'admin'
-                ? 'Apri una richiesta per rispondere al cliente.'
-                : 'Apri una chat esistente o avviane una nuova per richiedere un preventivo.'}
+                ? t('portal', 'chat-select-admin')
+                : t('portal', 'chat-select-customer')}
             </p>
           </div>
         )}

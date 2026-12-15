@@ -1,5 +1,10 @@
-import { services as servicesIt, getService as getServiceIt, priceFor as priceForIt, VAT_RATE as VAT_RATE_IT, type Service, type ServiceKind } from './catalog.it'
-import { services as servicesEn, getService as getServiceEn, priceFor as priceForEn, VAT_RATE as VAT_RATE_EN } from './catalog.en'
+import {
+  services as servicesIt,
+  VAT_RATE as VAT_RATE_IT,
+  type Service,
+  type ServiceKind,
+} from './catalog.it'
+import { services as servicesEn } from './catalog.en'
 
 export const VAT_RATE = VAT_RATE_IT
 
@@ -21,21 +26,18 @@ export function priceFor(service: Service, accountType: 'b2c' | 'b2b'): number {
 }
 
 export function formatPrice(cents: number, locale: 'it' | 'en' = 'it'): string {
-  if (locale === 'en') {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
-    }).format(cents / 100)
-  }
-  return new Intl.NumberFormat('it-IT', {
+  return new Intl.NumberFormat(locale === 'en' ? 'en-US' : 'it-IT', {
     style: 'currency',
     currency: 'EUR',
     minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
   }).format(cents / 100)
 }
 
-export function quantityLabel(service: Service, quantity: number, locale: 'it' | 'en' = 'it'): string {
+export function quantityLabel(
+  service: Service,
+  quantity: number,
+  locale: 'it' | 'en' = 'it',
+): string {
   if (service.kind === 'appointment') return service.name
   const unit = service.unitLabel ?? (locale === 'en' ? 'unit' : 'unità')
   const plural = quantity === 1 ? unit : unit.endsWith('a') ? `${unit.slice(0, -1)}e` : `${unit}i`

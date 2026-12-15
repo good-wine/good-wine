@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/cn'
+import { isLocale, localizedPath } from '@/i18n/routing'
+import { useT } from '@/i18n/TProvider'
 
 export interface BreadcrumbItem {
   label: string
@@ -15,64 +17,56 @@ interface BreadcrumbProps {
   items?: BreadcrumbItem[]
 }
 
-const breadcrumbMap: Record<string, BreadcrumbItem[]> = {
-  '/': [{ label: 'Home', href: '/' }],
-  '/servizi': [
-    { label: 'Home', href: '/' },
-    { label: 'Servizi', href: '/servizi' },
-  ],
-  '/chi-sono': [
-    { label: 'Home', href: '/' },
-    { label: 'Chi sono', href: '/chi-sono' },
-  ],
-  '/blog': [
-    { label: 'Home', href: '/' },
-    { label: 'Blog', href: '/blog' },
-  ],
-  '/portfolio': [
-    { label: 'Home', href: '/' },
-    { label: 'Portfolio', href: '/portfolio' },
-  ],
-  '/contatti': [
-    { label: 'Home', href: '/' },
-    { label: 'Contatti', href: '/contatti' },
-  ],
-}
+type BreadcrumbLabelKey = 'home' | 'servizi' | 'chi-sono' | 'blog' | 'portfolio' | 'contatti'
 
-function getBreadcrumbs(pathname: string): BreadcrumbItem[] {
-  const exact = breadcrumbMap[pathname]
-  if (exact) return exact
-
-  const detailMatch = pathname.match(/^\/(servizi|portfolio|blog)\/([^/]+)$/)
-  if (detailMatch) {
-    const section = detailMatch[1]!
-    const sectionLabel = section.charAt(0).toUpperCase() + section.slice(1)
-    const slug = detailMatch[2]!
-    const labels: Record<string, string> = {
-      servizi: 'Servizi',
-      portfolio: 'Portfolio',
-      blog: 'Blog',
-    }
-
-    return [
-      { label: 'Home', href: '/' },
-      { label: labels[section] ?? sectionLabel, href: `/${section}` },
-      { label: slug.replace(/-/g, ' ') },
-    ]
-  }
-
-  return [{ label: 'Home', href: '/' }]
+const rootLabelKeys: Record<string, BreadcrumbLabelKey> = {
+  servizi: 'servizi',
+  'chi-sono': 'chi-sono',
+  blog: 'blog',
+  portfolio: 'portfolio',
+  contatti: 'contatti',
 }
 
 export function Breadcrumb({ items: providedItems }: BreadcrumbProps) {
   const pathname = usePathname()
-  const items = providedItems ?? getBreadcrumbs(pathname)
+  const { locale, t } = useT()
+
+  const segments = pathname.split('/').filter(Boolean)
+  const withoutLocale = isLocale(segments[0]) ? segments.slice(1) : segments
+  const cleanPath = `/${withoutLocale.join('/')}`
+
+  let items = providedItems
+
+  if (!items) {
+    if (cleanPath === '/') {
+      items = [{ label: t('breadcrumb', 'home'), href: localizedPath(locale, '/') }]
+    } else {
+      const [section, ...rest] = withoutLocale
+      const sectionKey = section ? rootLabelKeys[section] : undefined
+      if (sectionKey) {
+        const sectionHref = localizedPath(locale, `/${section}`)
+        const base: BreadcrumbItem[] = [
+          { label: t('breadcrumb', 'home'), href: localizedPath(locale, '/') },
+          rest.length > 0
+            ? { label: t('breadcrumb', sectionKey), href: sectionHref }
+            : { label: t('breadcrumb', sectionKey) },
+        ]
+        const detail = rest.join('/')
+        if (detail) {
+          base.push({ label: detail.replace(/-/g, ' ') })
+        }
+        items = base
+      } else {
+        items = [{ label: t('breadcrumb', 'home'), href: localizedPath(locale, '/') }]
+      }
+    }
+  }
 
   if (items.length <= 1) return null
 
   return (
     <nav
-      aria-label="Percorso di navigazione"
+      aria-label={t('breadcrumb', 'aria-label')}
       className="flex min-w-0 flex-wrap items-center gap-x-1 gap-y-1 font-mono text-xs tabular-nums text-muted-foreground/60"
     >
       {items.map((item, index) => {

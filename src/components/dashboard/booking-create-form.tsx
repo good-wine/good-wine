@@ -6,6 +6,10 @@ import { LoaderCircle } from 'lucide-react'
 import type { Service } from '@/config/catalog'
 import { cn } from '@/lib/cn'
 import { formControlClass, primaryFormActionClass } from '@/components/forms/form-styles'
+import { site } from '@/config/site'
+import { useT } from '@/i18n/TProvider'
+import { localizedPath } from '@/i18n/routing'
+import { isProductionSite } from '@/lib/runtime'
 
 type SlotOption = { id: string; label: string; durationMinutes: number }
 type ServiceOption = Service & { priceLabel: string }
@@ -24,6 +28,8 @@ export function BookingCreateForm({
   services: ServiceOption[]
   slots: SlotOption[]
 }) {
+  const { locale, t } = useT()
+  const production = isProductionSite()
   const [serviceSlug, setServiceSlug] = useState(services[0]?.slug ?? '')
   const [selectedSlotId, setSelectedSlotId] = useState('')
   const [message, setMessage] = useState('')
@@ -59,19 +65,21 @@ export function BookingCreateForm({
         }),
       })
       const result = (await response.json()) as Result
-      if (!response.ok) throw new Error(result.error?.message ?? 'Prenotazione non riuscita.')
+      if (!response.ok) {
+        throw new Error(result.error?.message ?? t('portal', 'booking-failed'))
+      }
       if (result.redirectUrl) {
         window.location.assign(result.redirectUrl)
         return
       }
       if (!result.bookingId || !result.reference) {
-        throw new Error('La prenotazione è stata elaborata senza restituire un riferimento.')
+        throw new Error(t('portal', 'booking-no-reference'))
       }
       setCreatedBookingId(result.bookingId)
       setCreatedReference(result.reference)
-      setMessage(result.paymentError ?? 'Prenotazione inviata correttamente.')
+      setMessage(result.paymentError ?? t('portal', 'booking-sent'))
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Prenotazione non riuscita.')
+      setMessage(error instanceof Error ? error.message : t('portal', 'booking-failed'))
     } finally {
       setPending(false)
     }
@@ -80,16 +88,16 @@ export function BookingCreateForm({
   if (createdBookingId) {
     return (
       <div className="space-y-4 rounded-xl border border-primary/30 bg-primary/5 p-5" role="status">
-        <h2 className="font-display text-xl font-bold">Prenotazione registrata</h2>
+        <h2 className="font-display text-xl font-bold">{t('portal', 'booking-success-title')}</h2>
         <p className="text-sm">
-          Riferimento: <strong>{createdReference}</strong>
+          {t('portal', 'booking-reference')} <strong>{createdReference}</strong>
         </p>
         {message && <p className="text-sm text-muted-foreground">{message}</p>}
         <Link
-          href="/dashboard/prenotazioni"
+          href={localizedPath(locale, '/dashboard/prenotazioni')}
           className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 font-semibold text-primary-foreground hover:opacity-90"
         >
-          Vai alle prenotazioni
+          {t('portal', 'booking-go')}
         </Link>
       </div>
     )
@@ -98,7 +106,7 @@ export function BookingCreateForm({
   return (
     <form onSubmit={submit} className="space-y-5">
       <label className="block space-y-1.5 text-sm font-medium">
-        Servizio
+        {t('portal', 'booking-service')}
         <select
           className={formControlClass}
           name="serviceSlug"
@@ -123,8 +131,8 @@ export function BookingCreateForm({
           <p className="mt-1 text-muted-foreground">{selected.shortDescription}</p>
           <p className="mt-2 text-muted-foreground">
             {selected.kind === 'appointment'
-              ? `Durata: ${selected.durationMinutes} minuti`
-              : `Prezzo unitario: ${selected.priceLabel}`}
+              ? t('portal', 'booking-duration', { minutes: selected.durationMinutes ?? 30 })
+              : t('portal', 'booking-unit-price', { price: selected.priceLabel })}
           </p>
         </div>
       )}
@@ -132,7 +140,7 @@ export function BookingCreateForm({
       {selected?.kind === 'appointment' ? (
         <div className="space-y-1.5">
           <label htmlFor="booking-slot" className="block text-sm font-medium">
-            Orario disponibile
+            {t('portal', 'booking-slot')}
           </label>
           <select
             id="booking-slot"
@@ -147,7 +155,7 @@ export function BookingCreateForm({
             onChange={(event) => setSelectedSlotId(event.target.value)}
           >
             <option value="" disabled>
-              Seleziona un orario
+              {t('portal', 'booking-slot-select')}
             </option>
             {availableSlots.map((slot) => (
               <option key={slot.id} value={slot.id}>
@@ -157,25 +165,34 @@ export function BookingCreateForm({
           </select>
           {availableSlots.length === 0 && (
             <p id="booking-slot-help" className="text-xs text-muted-foreground">
-              Al momento non ci sono orari disponibili. Riprova più tardi oppure{' '}
+              {t('portal', 'booking-slot-none')}
               <Link
-                href={`/contatti?servizio=${encodeURIComponent(selected.slug)}`}
+                href={
+                  production
+                    ? `mailto:${site.email}`
+                    : localizedPath(
+                        locale,
+                        `/contatti?servizio=${encodeURIComponent(selected.slug)}`,
+                      )
+                }
                 className="font-medium text-primary underline underline-offset-4"
               >
-                contattami per trovare un’alternativa
+                {t('portal', 'booking-slot-contact')}
               </Link>
               .
             </p>
           )}
           {availableSlots.length > 0 && !selectedSlotId && (
             <p id="booking-slot-help" className="text-xs text-muted-foreground">
-              Seleziona un orario per continuare.
+              {t('portal', 'booking-slot-required')}
             </p>
           )}
         </div>
       ) : (
         <label className="block space-y-1.5 text-sm font-medium">
-          Quantità ({selected?.unitLabel ?? 'unità'})
+          {t('portal', 'booking-quantity', {
+            unit: selected?.unitLabel ?? t('portal', 'booking-unit'),
+          })}
           <input
             className={formControlClass}
             name="quantity"
@@ -190,18 +207,16 @@ export function BookingCreateForm({
       )}
 
       <label className="block space-y-1.5 text-sm font-medium">
-        Nota (facoltativa)
+        {t('portal', 'booking-note')}
         <textarea
           className={cn(formControlClass, 'min-h-24 resize-y')}
           name="customerNote"
           maxLength={2000}
-          placeholder="Aggiungi eventuali dettagli utili."
+          placeholder={t('portal', 'booking-note-placeholder')}
         />
       </label>
 
-      <p className="text-xs text-muted-foreground">
-        L’invio crea la prenotazione. Gli importi e la disponibilità vengono verificati dal server.
-      </p>
+      <p className="text-xs text-muted-foreground">{t('portal', 'booking-disclaimer')}</p>
       <p role="alert" aria-live="polite" className="text-sm text-destructive">
         {message}
       </p>
@@ -216,7 +231,7 @@ export function BookingCreateForm({
         className={primaryFormActionClass}
       >
         {pending && <LoaderCircle className="size-4 animate-spin" aria-hidden />}
-        {pending ? 'Invio…' : 'Conferma prenotazione'}
+        {pending ? t('portal', 'booking-submitting') : t('portal', 'booking-submit')}
       </button>
     </form>
   )

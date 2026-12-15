@@ -3,70 +3,62 @@ export const defaultLocale = 'it' as const
 
 export type Locale = (typeof locales)[number]
 
-// Pathnames localizzati: chiave canonica → percorso per ogni lingua
+export function isLocale(value: string | undefined | null): value is Locale {
+  return Boolean(value && locales.includes(value as Locale))
+}
+
+export function localeFromPathname(pathname: string): Locale {
+  const segment = pathname.split('/').filter(Boolean)[0]
+  return isLocale(segment) ? segment : defaultLocale
+}
+
+export function resolveLocale(value: string | undefined | null): Locale {
+  return isLocale(value) ? value : defaultLocale
+}
+
+export function intlLocale(locale: Locale): string {
+  return locale === 'en' ? 'en-US' : 'it-IT'
+}
+
+// Le route usano gli stessi slug per tutte le lingue (cartelle in src/app/[locale]).
 export const pathnames = {
   '/': '/',
-  '/servizi': {
-    it: '/servizi',
-    en: '/services',
-  },
-  '/servizi/[slug]': {
-    it: '/servizi/[slug]',
-    en: '/services/[slug]',
-  },
-  '/portfolio': {
-    it: '/portfolio',
-    en: '/portfolio',
-  },
-  '/portfolio/[slug]': {
-    it: '/portfolio/[slug]',
-    en: '/portfolio/[slug]',
-  },
-  '/chi-sono': {
-    it: '/chi-sono',
-    en: '/about',
-  },
-  '/blog': {
-    it: '/blog',
-    en: '/blog',
-  },
-  '/blog/[slug]': {
-    it: '/blog/[slug]',
-    en: '/blog/[slug]',
-  },
-  '/contatti': {
-    it: '/contatti',
-    en: '/contact',
-  },
-  '/accedi': {
-    it: '/accedi',
-    en: '/login',
-  },
-  '/password-dimenticata': {
-    it: '/password-dimenticata',
-    en: '/forgot-password',
-  },
-  '/privacy': {
-    it: '/privacy',
-    en: '/privacy',
-  },
-  '/cookie-policy': {
-    it: '/cookie-policy',
-    en: '/cookie-policy',
-  },
-  '/note-legali': {
-    it: '/note-legali',
-    en: '/legal',
-  },
-  '/pagina-inesistente': {
-    it: '/pagina-inesistente',
-    en: '/page-not-found',
-  },
-} satisfies Record<string, Record<Locale, string> | string>
+  '/servizi': '/servizi',
+  '/servizi/[slug]': '/servizi/[slug]',
+  '/portfolio': '/portfolio',
+  '/portfolio/[slug]': '/portfolio/[slug]',
+  '/chi-sono': '/chi-sono',
+  '/blog': '/blog',
+  '/blog/[slug]': '/blog/[slug]',
+  '/contatti': '/contatti',
+  '/accedi': '/accedi',
+  '/password-dimenticata': '/password-dimenticata',
+  '/privacy': '/privacy',
+  '/cookie-policy': '/cookie-policy',
+  '/note-legali': '/note-legali',
+  '/pagina-inesistente': '/pagina-inesistente',
+} as const
 
-// Helper per costruire URL localizzate
+export type Pathname = keyof typeof pathnames
+
+// Helper per costruire URL localizzate: localizedPath('en', '/portfolio') → '/en/portfolio'
 export function localizedPath(locale: Locale, path: string): string {
-  const entry = (pathnames as Record<string, Record<Locale, string> | string>)[path]
-  if (typeof entry === 'string') return entry
-  return entry?.[locale] ?? path
+  if (!path.startsWith('/')) return path
+  if (path === '/') return `/${locale}`
+  if (
+    locales.some(
+      (l) =>
+        path === `/${l}` ||
+        path.startsWith(`/${l}/`) ||
+        path.startsWith(`/${l}?`) ||
+        path.startsWith(`/${l}#`),
+    )
+  ) {
+    return path
+  }
+  return `/${locale}${path}`
+}
+
+export function localizedUrl(locale: Locale, path: string, siteDomain: string): string {
+  return `${siteDomain}${path === '/' ? `/${locale}` : `/${locale}${path}`}`
 }

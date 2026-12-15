@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getTranslations } from '@/i18n/getTranslations'
+import { localizedAlternates } from '@/i18n/seo'
 import Link from 'next/link'
 import { ArrowRight, Check, MessageCircle } from 'lucide-react'
 import {
@@ -11,20 +12,17 @@ import {
   Button,
   Card,
   CardContent,
-  CardHeader,
   Section,
 } from '@buonvino/react'
 import { WideContainer as Container } from '@/components/site/wide-container'
 import { getServices } from '@/config/catalog'
-import { locales } from '@/i18n/routing'
+import { locales, resolveLocale } from '@/i18n/routing'
+import { isProductionSite } from '@/lib/runtime'
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }))
 }
 
-function isProduction() {
-  return process.env.NODE_ENV === 'production'
-}
 import { Breadcrumb } from '@/components/marketing/breadcrumb'
 import { PageHero } from '@/components/marketing/page-hero'
 import { SectionHeading } from '@/components/marketing/section-heading'
@@ -54,25 +52,26 @@ const faqs = [
   },
 ]
 
-const included = [
-  'risposta-1-giorno',
-  'perimetro-costi',
-  'codice-documentazione',
-]
+const included = ['risposta-1-giorno', 'perimetro-costi', 'codice-documentazione']
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>
+}): Promise<Metadata> {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'servizi' })
   return {
     title: t('meta-title'),
     description: t('meta-description'),
-    alternates: { canonical: `/${locale}/servizi` },
+    alternates: localizedAlternates(resolveLocale(locale), '/servizi'),
   }
 }
 
 export default async function ServicesPage({ params }: { params: Promise<{ locale: string }> }) {
-  if (isProduction()) notFound()
+  if (isProductionSite()) notFound()
   const { locale } = await params
+  const currentLocale = resolveLocale(locale)
   const t = await getTranslations({ locale, namespace: 'servizi' })
   return (
     <>
@@ -113,9 +112,7 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
           </Link>
         </Button>
         <Button asChild variant="outline" size="lg">
-          <Link href={`/${locale}/servizi#faq`}>
-            {t('leggi-domande')}
-          </Link>
+          <Link href={`/${locale}/servizi#faq`}>{t('leggi-domande')}</Link>
         </Button>
       </PageHero>
 
@@ -136,7 +133,7 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
           </div>
 
           <div className="tv-grid-4 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 lg:gap-8">
-            {getServices(locale as 'it' | 'en').map((service) => (
+            {getServices(currentLocale).map((service) => (
               <ServiceCard key={service.slug} service={service} />
             ))}
           </div>
@@ -150,20 +147,14 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
             ))}
           </div>
 
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            {t('prezzi-nota')}
-          </p>
+          <p className="text-xs leading-relaxed text-muted-foreground">{t('prezzi-nota')}</p>
         </Container>
       </Section>
 
       <Section spacing="lg" className="border-y bg-muted/25">
         <Container className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
           <div id="faq" className="scroll-mt-24">
-            <SectionHeading
-              eyebrow={t('faq')}
-              title={t('faq-title')}
-              description={t('faq-desc')}
-            />
+            <SectionHeading eyebrow={t('faq')} title={t('faq-title')} description={t('faq-desc')} />
           </div>
           <Accordion type="single" collapsible className="w-full">
             {faqs.map((faq, index) => (
@@ -182,10 +173,7 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
 
       <Section spacing="md">
         <Container>
-          <CtaBand
-            title={t('cta-title')}
-            description={t('cta-desc')}
-          />
+          <CtaBand title={t('cta-title')} description={t('cta-desc')} />
         </Container>
       </Section>
     </>

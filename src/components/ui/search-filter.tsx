@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { Search, X } from 'lucide-react'
 import { cn } from '@/lib/cn'
+import { useT } from '@/i18n/TProvider'
 
 interface SearchFilterProps<T> {
   items: T[]
@@ -17,10 +18,12 @@ export function SearchFilter<T>({
   items,
   label,
   value,
-  placeholder = 'Cerca…',
+  placeholder,
   onSelect,
   className,
 }: SearchFilterProps<T>) {
+  const { t } = useT()
+  const resolvedPlaceholder = placeholder ?? t('common', 'cerca')
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -48,7 +51,7 @@ export function SearchFilter<T>({
         <input
           ref={inputRef}
           type="search"
-          placeholder={placeholder}
+          placeholder={resolvedPlaceholder}
           value={query}
           onChange={(event) => {
             setQuery(event.target.value)
@@ -72,7 +75,7 @@ export function SearchFilter<T>({
               setOpen(false)
             }}
             className="shrink-0 p-1 text-muted-foreground hover:text-foreground"
-            aria-label="Cancella ricerca"
+            aria-label={t('common', 'cancella-ricerca')}
           >
             <X className="size-4" aria-hidden />
           </button>

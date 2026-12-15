@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getTranslations } from '@/i18n/getTranslations'
+import { localizedAlternates } from '@/i18n/seo'
 import Link from 'next/link'
 import { Mail, MapPin, MessagesSquare, Phone, ShieldCheck, UserPlus } from 'lucide-react'
 import { Button, Card, CardContent, CardHeader, Section, StatusBadge } from '@buonvino/react'
@@ -8,28 +9,32 @@ import { CardTitle } from '@/components/ui/card-title'
 import { WideContainer as Container } from '@/components/site/wide-container'
 import { hasPlaceholderPhone, hasPlaceholderVat, site } from '@/config/site'
 import { RegistrationForm } from '@/components/forms/registration-form'
+import { resolveLocale } from '@/i18n/routing'
 import { GithubIcon, LinkedinIcon } from '@/components/site/brand-icons'
 import { Breadcrumb } from '@/components/marketing/breadcrumb'
 import { PageHero } from '@/components/marketing/page-hero'
+import { isProductionSite } from '@/lib/runtime'
 
-function isProduction() {
-  return process.env.NODE_ENV === 'production'
-}
-
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>
+}): Promise<Metadata> {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'contatti' })
   return {
     title: t('meta-title'),
     description: t('meta-description'),
-    alternates: { canonical: `/${locale}/contatti` },
+    alternates: localizedAlternates(resolveLocale(locale), '/contatti'),
   }
 }
 
 export default async function ContactPage({ params }: { params: Promise<{ locale: string }> }) {
-  if (isProduction()) notFound()
+  if (isProductionSite()) notFound()
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'contatti' })
+  const tCommon = await getTranslations({ locale, namespace: 'common' })
+  const tLegal = await getTranslations({ locale, namespace: 'legal' })
   return (
     <>
       <PageHero
@@ -39,9 +44,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
         breadcrumb={<Breadcrumb />}
       >
         <Button asChild size="lg">
-          <Link href={`/${locale}/accedi`}>
-            {t('già-account')}
-          </Link>
+          <Link href={`/${locale}/accedi`}>{t('già-account')}</Link>
         </Button>
       </PageHero>
 
@@ -54,9 +57,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
                   <UserPlus className="size-4" aria-hidden />
                   {t('registrazione')}
                 </CardTitle>
-                <p className="text-sm text-muted-foreground">
-                  {t('registrazione-desc')}
-                </p>
+                <p className="text-sm text-muted-foreground">{t('registrazione-desc')}</p>
               </CardHeader>
               <CardContent>
                 <RegistrationForm />
@@ -72,9 +73,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
                   <CardTitle level={2} className="text-lg">
                     {t('motivazione')}
                   </CardTitle>
-                  <p className="text-sm text-muted-foreground mt-1">
-                    {t('motivazione-desc')}
-                  </p>
+                  <p className="text-sm text-muted-foreground mt-1">{t('motivazione-desc')}</p>
                 </div>
               </CardHeader>
             </Card>
@@ -85,7 +84,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
               <CardHeader className="gap-3">
                 <StatusBadge
                   status="success"
-                  label={site.availability.label}
+                  label={tCommon('disponibilita')}
                   showDot
                   className="border-emerald-700/25 bg-emerald-600/10 text-emerald-900 dark:border-emerald-300/25 dark:bg-emerald-400/10 dark:text-emerald-100"
                 />
@@ -186,12 +185,17 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
             <Card>
               <CardContent className="space-y-3 p-5 text-sm text-muted-foreground">
                 <p className="flex items-start gap-2">
-                  <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />I dati
-                  sono trattati in conformità al GDPR. Si prega di leggere l’{' '}
-                  <Link href={`/${locale}/privacy`} className="text-primary underline underline-offset-4">
-                    informativa sulla privacy
-                  </Link>
-                  .
+                  <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                  <span>
+                    {t('privacy-nota')}{' '}
+                    <Link
+                      href={`/${locale}/privacy`}
+                      className="text-primary underline underline-offset-4"
+                    >
+                      {tLegal('privacy')}
+                    </Link>
+                    .
+                  </span>
                 </p>
               </CardContent>
             </Card>

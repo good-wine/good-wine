@@ -1,8 +1,12 @@
+'use client'
+
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 import { Badge, Card, CardContent, CardHeader } from '@buonvino/react'
 import { cn } from '@/lib/cn'
 import type { Project } from '@/config/projects'
+import { localizedPath } from '@/i18n/routing'
+import { useT } from '@/i18n/TProvider'
 
 const accentClass: Record<Project['accent'], string> = {
   burgundy: 'from-[#7A3446] via-[#4A1E2F] to-[#241017]',
@@ -19,10 +23,12 @@ const glowClass: Record<Project['accent'], string> = {
 }
 
 export function ProjectShowcaseCard({ project }: { project: Project }) {
+  const { locale, t } = useT()
+
   return (
     <Card className="group relative flex h-full flex-col overflow-hidden border-border/80 glass-panel fade-in-up hover-lift hover:shadow-card-hover transition-all duration-500">
       <Link
-        href={`/portfolio/${project.slug}`}
+        href={localizedPath(locale, `/portfolio/${project.slug}`)}
         className="flex h-full flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         <div
@@ -56,7 +62,7 @@ export function ProjectShowcaseCard({ project }: { project: Project }) {
               <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[10px] font-semibold tracking-[0.16em] text-white/85 uppercase backdrop-blur">
                 {project.eyebrow}
               </span>
-              <span className="grid size-9 place-items-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur transition-all duration-300 group-hover:bg-white group-hover:text-primary group-hover:scale-110">
+              <span className="grid size-9 place-items-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur transition-all duration-300 group-hover:scale-110 group-hover:bg-white group-hover:text-primary">
                 <ArrowUpRight className="size-4" aria-hidden />
               </span>
             </div>
@@ -66,10 +72,12 @@ export function ProjectShowcaseCard({ project }: { project: Project }) {
                 <p className="font-display text-xl leading-tight font-bold tracking-tight text-white/95 sm:text-2xl">
                   {project.typeLabel}
                 </p>
-                <p className="mt-2 text-xs text-white/70">Ambito: {project.role}</p>
+                <p className="mt-2 text-xs text-white/70">
+                  {t('portfolio', 'ambito')}: {project.role}
+                </p>
               </div>
               <span className="mb-1 hidden rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[10px] text-white/80 backdrop-blur sm:inline-flex">
-                Fonte pubblica
+                {t('portfolio', 'fonte-pubblica')}
               </span>
             </div>
           </div>
@@ -86,7 +94,7 @@ export function ProjectShowcaseCard({ project }: { project: Project }) {
 
         <CardContent className="mt-auto space-y-4 border-t pt-4">
           <p className="text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
-            Tecnologie e ambiti
+            {t('portfolio', 'tecnologie-e-ambiti')}
           </p>
           <div className="flex flex-wrap items-center gap-1.5">
             {project.stack.slice(0, 4).map((tech) => (
@@ -112,7 +120,7 @@ export function ProjectShowcaseCard({ project }: { project: Project }) {
               ))}
             </div>
             <span className="link-arrow shrink-0 text-xs">
-              Apri
+              {t('portfolio', 'apri')}
               <ArrowUpRight className="size-3.5" aria-hidden />
             </span>
           </div>

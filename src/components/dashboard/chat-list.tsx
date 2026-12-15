@@ -3,12 +3,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Clock3, MessageCircle, UserRound } from 'lucide-react'
 import { cn } from '@/lib/cn'
+import { useT } from '@/i18n/TProvider'
+import { intlLocale } from '@/i18n/routing'
 import type { ChatConversation, ChatViewer } from './chat-types'
-
-const dateFormatter = new Intl.DateTimeFormat('it-IT', {
-  day: 'numeric',
-  month: 'short',
-})
 
 export function ChatList({
   endpoint,
@@ -23,6 +20,11 @@ export function ChatList({
   refreshKey?: number
   onSelect: (conversation: ChatConversation) => void
 }) {
+  const { locale, t } = useT()
+  const dateFormatter = new Intl.DateTimeFormat(intlLocale(locale), {
+    day: 'numeric',
+    month: 'short',
+  })
   const [conversations, setConversations] = useState<ChatConversation[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -32,15 +34,15 @@ export function ChatList({
     setError('')
     try {
       const response = await fetch(endpoint)
-      if (!response.ok) throw new Error('Impossibile caricare le conversazioni.')
+      if (!response.ok) throw new Error(t('portal', 'chat-load-failed'))
       const data = await response.json()
       setConversations(data.conversations ?? [])
     } catch {
-      setError('Impossibile caricare le conversazioni.')
+      setError(t('portal', 'chat-load-failed'))
     } finally {
       setLoading(false)
     }
-  }, [endpoint])
+  }, [endpoint, t])
 
   useEffect(() => {
     const timer = setTimeout(loadConversations, 0)
@@ -50,7 +52,7 @@ export function ChatList({
   if (loading) {
     return (
       <p className="px-4 py-6 text-sm text-muted-foreground" role="status">
-        Caricamento conversazioni…
+        {t('portal', 'chat-loading')}
       </p>
     )
   }
@@ -66,7 +68,7 @@ export function ChatList({
           onClick={loadConversations}
           className="min-h-8 font-semibold text-primary underline-offset-4 hover:underline"
         >
-          Riprova
+          {t('portal', 'chat-retry')}
         </button>
       </div>
     )
@@ -76,18 +78,18 @@ export function ChatList({
     return (
       <div className="flex flex-col items-center gap-2 px-4 py-10 text-center text-muted-foreground">
         <MessageCircle className="size-6 opacity-40" aria-hidden />
-        <p className="text-sm">Nessuna conversazione.</p>
+        <p className="text-sm">{t('portal', 'chat-empty-title')}</p>
         <p className="text-xs">
           {viewer === 'admin'
-            ? 'Le richieste dei clienti appariranno qui.'
-            : 'Avvia una nuova conversazione per richiedere un preventivo.'}
+            ? t('portal', 'chat-empty-admin')
+            : t('portal', 'chat-empty-customer')}
         </p>
       </div>
     )
   }
 
   return (
-    <ul className="space-y-1 px-2 py-2" aria-label="Conversazioni">
+    <ul className="space-y-1 px-2 py-2" aria-label={t('portal', 'chat-list-aria')}>
       {conversations.map((conversation) => {
         const active = conversation.id === selectedId
         return (
@@ -118,8 +120,8 @@ export function ChatList({
                   {viewer === 'admin' && conversation.userName
                     ? conversation.userName
                     : conversation.status === 'open'
-                      ? 'Aperta'
-                      : 'Chiusa'}
+                      ? t('portal', 'chat-status-open')
+                      : t('portal', 'chat-status-closed')}
                 </span>
               </span>
               <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">

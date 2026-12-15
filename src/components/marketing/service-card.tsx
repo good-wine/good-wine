@@ -5,6 +5,7 @@ import { ArrowRight, CalendarClock, Clock3, MapPin, Package } from 'lucide-react
 import { Badge, Card, CardContent, CardFooter, CardHeader } from '@buonvino/react'
 import { cn } from '@/lib/cn'
 import { formatPrice, priceFor, type Service } from '@/config/catalog'
+import { localizedPath } from '@/i18n/routing'
 import { useT } from '@/i18n/TProvider'
 
 const kindLabelKeys: Record<Service['kind'], string> = {
@@ -30,7 +31,7 @@ export function ServiceCard({
   accountType?: 'b2c' | 'b2b'
   className?: string
 }) {
-  const { t } = useT()
+  const { locale, t } = useT()
   const safeT = (ns: string, key: string) => {
     try {
       return t(ns, key)
@@ -41,6 +42,7 @@ export function ServiceCard({
   const Icon = kindIcon[service.kind]
   const price = priceFor(service, accountType)
   const b2bPrice = service.b2bPriceCents
+  const detailHref = localizedPath(locale, `/servizi/${service.slug}`)
 
   return (
     <Card
@@ -61,15 +63,15 @@ export function ServiceCard({
           <Badge
             variant={service.featured ? 'outline' : 'secondary'}
             className={cn(
-              'shrink-0 text-[10px] font-semibold uppercase tracking-[0.12em]',
+              'shrink-0 text-[10px] font-semibold tracking-[0.12em] uppercase',
               service.featured
                 ? 'border-primary bg-primary/10 text-primary shadow-sm shadow-primary/20'
                 : 'border-border/50 bg-muted/40 text-muted-foreground',
             )}
           >
             {service.featured
-              ? safeT('servizio', '★-in-evidenza')
-              : safeT('servizio', kindLabelKeys[service.kind])}
+              ? safeT('servizio-comune', '★-in-evidenza')
+              : safeT('servizio-comune', kindLabelKeys[service.kind])}
           </Badge>
         </div>
         <div className="space-y-2">
@@ -81,7 +83,7 @@ export function ServiceCard({
           )}
           <h3 className="font-display text-lg leading-snug font-bold sm:text-xl">
             <Link
-              href={`/servizi/${service.slug}`}
+              href={detailHref}
               className="transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
               {service.name}
@@ -102,7 +104,7 @@ export function ServiceCard({
                 service.featured ? 'text-primary' : 'text-foreground',
               )}
             >
-              {price === 0 ? safeT('servizio', 'gratuita') : formatPrice(price)}
+              {price === 0 ? safeT('servizio-comune', 'gratuita') : formatPrice(price, locale)}
             </span>
             {price > 0 && service.kind !== 'appointment' && (
               <span className="text-xs text-muted-foreground">/ {service.unitLabel}</span>
@@ -113,7 +115,7 @@ export function ServiceCard({
           </p>
           {accountType === 'b2b' && b2bPrice !== undefined && (
             <p className="mt-1 text-[11px] text-muted-foreground">
-              Listino {formatPrice(service.priceCents)} · condizioni B2B attive
+              {t('servizio', 'listino-b2b', { price: formatPrice(service.priceCents, locale) })}
             </p>
           )}
         </div>
@@ -130,15 +132,15 @@ export function ServiceCard({
 
       <CardFooter className="border-t border-border/60 pt-4">
         <Link
-          href={`/servizi/${service.slug}`}
+          href={detailHref}
           className={cn(
             'link-arrow text-sm font-medium transition-all duration-300 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none',
             service.featured ? 'text-primary' : 'text-foreground',
           )}
         >
           {service.featured
-            ? safeT('servizio', 'prenota-servizio')
-            : safeT('servizio', 'dettagli-prenotazione')}
+            ? safeT('servizio-comune', 'prenota-servizio')
+            : safeT('servizio-comune', 'dettagli-prenotazione')}
           <ArrowRight className="size-4" aria-hidden />
         </Link>
       </CardFooter>

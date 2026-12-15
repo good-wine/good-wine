@@ -1,12 +1,18 @@
+'use client'
+
 import { SkeletonCard } from '@/components/ui/skeleton'
+import { useT } from '@/i18n/TProvider'
 
 export default function DashboardLoading() {
+  const { t } = useT()
   return (
     <div className="space-y-8">
       <header>
-        <p className="text-sm font-semibold text-primary">Area personale</p>
-        <h1 className="mt-1 font-display text-3xl font-bold tracking-tight">La tua panoramica</h1>
-        <p className="mt-2 text-muted-foreground">Gestisci appuntamenti, richieste e pagamenti.</p>
+        <p className="text-sm font-semibold text-primary">{t('dashboard', 'eyebrow')}</p>
+        <h1 className="mt-1 font-display text-3xl font-bold tracking-tight">
+          {t('dashboard', 'title')}
+        </h1>
+        <p className="mt-2 text-muted-foreground">{t('dashboard', 'desc')}</p>
       </header>
 
       <section className="grid grid-cols-2 gap-4 xl:grid-cols-4">

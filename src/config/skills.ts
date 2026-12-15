@@ -4,9 +4,6 @@ export type SkillGroup = {
   items: string[]
 }
 
-/**
- * TODO: adatta l'elenco alle competenze reali e al livello dichiarabile.
- */
 export const skillGroups: SkillGroup[] = [
   {
     title: 'Frontend',
@@ -46,3 +43,47 @@ export const skillGroups: SkillGroup[] = [
     ],
   },
 ]
+
+export const skillGroupsEn: SkillGroup[] = [
+  {
+    title: 'Frontend',
+    description: 'Accessible, fast and maintainable interfaces built on a design system.',
+    items: ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Semantic HTML', 'WCAG 2.2'],
+  },
+  {
+    title: 'Backend and APIs',
+    description: 'Reliable services, clear contracts and data validation from the first layer.',
+    items: ['Node.js', 'TypeScript', 'REST', 'GraphQL', 'Zod', 'Authentication and sessions'],
+  },
+  {
+    title: 'Database',
+    description:
+      'Data models that are easy to evolve, with integrity and performance under control.',
+    items: ['PostgreSQL', 'SQLite', 'MySQL', 'Drizzle ORM', 'Prisma', 'Redis'],
+  },
+  {
+    title: 'Deployment and infrastructure',
+    description: 'Repeatable pipelines, documented environments and essential monitoring.',
+    items: ['Docker', 'CI/CD', 'Vercel', 'Cloudflare', 'Linux', 'Backups and monitoring'],
+  },
+  {
+    title: 'Integrations and payments',
+    description: 'External service connections designed to fail safely.',
+    items: ['Nexi', 'Stripe', 'Webhooks', 'Transactional email', 'Third-party APIs'],
+  },
+  {
+    title: 'Method',
+    description: 'A lightweight process with explicit decisions and useful documentation.',
+    items: [
+      'Requirements analysis',
+      'Prototyping',
+      'Automated testing',
+      'Code review',
+      'Documentation',
+    ],
+  },
+]
+
+export function getSkillGroups(locale: 'it' | 'en' = 'it'): SkillGroup[] {
+  return locale === 'en' ? skillGroupsEn : skillGroups
+}

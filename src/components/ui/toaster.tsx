@@ -3,6 +3,7 @@
 import { ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import { useToast, type ToastContent } from './use-toast'
+import { useT } from '@/i18n/TProvider'
 
 export function Toaster() {
   const { toasts } = useToast()
@@ -22,6 +23,7 @@ export function Toaster() {
 
 function Toast({ id, title, description, variant = 'default', action, open = true }: ToastContent) {
   const { dismiss: dismissToast } = useToast()
+  const { t } = useT()
 
   const variantConfig: Record<string, string> = {
     default: 'bg-background text-foreground border-border',
@@ -92,9 +94,9 @@ function Toast({ id, title, description, variant = 'default', action, open = tru
       <button
         onClick={handleDismiss}
         className="absolute right-1 top-1 rounded-md p-1 text-muted-foreground transition-colors hover:text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
-        aria-label="Chiudi notifica"
+        aria-label={t('common', 'chiudi-notifica')}
       >
-        <span className="sr-only">Chiudi notifica</span>
+        <span className="sr-only">{t('common', 'chiudi-notifica')}</span>
         <ChevronRight className="size-4" />
       </button>
     </div>

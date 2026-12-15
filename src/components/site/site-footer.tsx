@@ -1,24 +1,31 @@
+'use client'
+
 import Link from 'next/link'
 import { GithubIcon, LinkedinIcon } from './brand-icons'
 import { CookieSettingsButton } from './cookie-settings-button'
 import { hasPlaceholderVat, site } from '@/config/site'
+import { localizedPath } from '@/i18n/routing'
+import { useT } from '@/i18n/TProvider'
 import { cn } from '@/lib/cn'
 
 const linkClass =
   'inline-flex min-h-8 items-center gap-1.5 rounded-sm text-xs text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring 4xl:text-sm'
 
 const legalLinks = [
-  { href: '/privacy', label: 'Privacy' },
-  { href: '/cookie-policy', label: 'Cookie' },
-  { href: '/note-legali', label: 'Note legali' },
-]
+  { href: '/privacy', labelKey: 'privacy' },
+  { href: '/cookie-policy', labelKey: 'cookie' },
+  { href: '/note-legali', labelKey: 'note-legali' },
+] as const
 
 const socialLinks = [
-  { href: site.socials.github, label: 'GitHub', Icon: GithubIcon },
-  { href: site.socials.linkedin, label: 'LinkedIn', Icon: LinkedinIcon },
-]
+  { href: site.socials.github, labelKey: 'github', Icon: GithubIcon },
+  { href: site.socials.linkedin, labelKey: 'linkedin', Icon: LinkedinIcon },
+] as const
 
 export function SiteFooter() {
+  const { locale, t } = useT()
+  const year = new Date().getFullYear()
+
   return (
     <footer className="relative overflow-hidden border-t bg-background">
       <div
@@ -31,18 +38,20 @@ export function SiteFooter() {
           {/* Sinistra: copyright + legali (non duplicati altrove) */}
           <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-6">
             <p className="text-[0.625rem] leading-relaxed text-muted-foreground 4xl:text-xs">
-              © {new Date().getFullYear()} {site.legalName}.
-              {!hasPlaceholderVat() && <> P. IVA {site.vatNumber}.</>}
-              Tutti i diritti riservati.
+              {t('footer', 'copyright', {
+                year,
+                legalName: site.legalName,
+                vatNumber: !hasPlaceholderVat() ? site.vatNumber : '',
+              })}
             </p>
 
             <nav
-              aria-label="Legale"
+              aria-label={t('footer', 'legale')}
               className="flex flex-wrap gap-4 text-[0.625rem] text-muted-foreground 4xl:text-xs"
             >
               {legalLinks.map((link) => (
-                <Link key={link.href} href={link.href} className={linkClass}>
-                  {link.label}
+                <Link key={link.href} href={localizedPath(locale, link.href)} className={linkClass}>
+                  {t('footer', link.labelKey)}
                 </Link>
               ))}
               <CookieSettingsButton className={cn(linkClass, 'text-left')} />
@@ -51,13 +60,13 @@ export function SiteFooter() {
 
           {/* Destra: social (non duplicati altrove) */}
           <div className="flex items-center gap-2 sm:border-l sm:border-border/30 sm:pl-4">
-            {socialLinks.map(({ href, label, Icon: Icon }) => (
+            {socialLinks.map(({ href, labelKey, Icon }) => (
               <a
-                key={label}
+                key={labelKey}
                 href={href}
                 target="_blank"
                 rel="noreferrer noopener"
-                aria-label={label}
+                aria-label={t('footer', labelKey)}
                 className="grid size-8 place-items-center rounded-md border border-border/30 text-muted-foreground transition-colors hover:border-primary hover:bg-primary/5 hover:text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring 4xl:size-9"
               >
                 <Icon className="size-3.5 4xl:size-4" />

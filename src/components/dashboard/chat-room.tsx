@@ -5,12 +5,9 @@ import { ArrowLeft, Loader2, Send } from 'lucide-react'
 import { formControlClass } from '@/components/forms/form-styles'
 import { site } from '@/config/site'
 import { cn } from '@/lib/cn'
+import { useT } from '@/i18n/TProvider'
+import { intlLocale } from '@/i18n/routing'
 import type { ChatConversation, ChatMessage, ChatViewer } from './chat-types'
-
-const timeFormatter = new Intl.DateTimeFormat('it-IT', {
-  hour: '2-digit',
-  minute: '2-digit',
-})
 
 type OptimisticMessage = ChatMessage & {
   tempId: string
@@ -28,6 +25,11 @@ export function ChatRoom({
   viewer: ChatViewer
   onBack?: () => void
 }) {
+  const { locale, t } = useT()
+  const timeFormatter = new Intl.DateTimeFormat(intlLocale(locale), {
+    hour: '2-digit',
+    minute: '2-digit',
+  })
   const [messages, setMessages] = useState<(ChatMessage | OptimisticMessage)[]>([])
   const [body, setBody] = useState('')
   const [pending, setPending] = useState(false)
@@ -39,7 +41,7 @@ export function ChatRoom({
     async (silent = false) => {
       try {
         const response = await fetch(`/api/chat/conversations/${conversation.id}/messages`)
-        if (!response.ok) throw new Error('Impossibile caricare i messaggi.')
+        if (!response.ok) throw new Error(t('portal', 'chat-messages-load-failed'))
         const data = await response.json()
         setMessages((current) => {
           // Mantieni i messaggi ottimistici non ancora confermati
@@ -53,12 +55,12 @@ export function ChatRoom({
         })
         setError('')
       } catch {
-        if (!silent) setError('Impossibile caricare i messaggi. Ricarica la pagina.')
+        if (!silent) setError(t('portal', 'chat-messages-load-failed-reload'))
       } finally {
         setLoading(false)
       }
     },
-    [conversation.id],
+    [conversation.id, t],
   )
 
   useEffect(() => {
@@ -77,11 +79,12 @@ export function ChatRoom({
     messagesEndRef.current?.scrollIntoView({ block: 'end' })
   }, [messages])
 
-  const counterparty = viewer === 'admin' ? (conversation.userName ?? 'Cliente') : site.brand
+  const counterparty =
+    viewer === 'admin' ? (conversation.userName ?? t('portal', 'chat-customer')) : site.brand
   const counterpartyInitial =
     viewer === 'admin' ? (conversation.userName?.[0] ?? 'C') : site.monogram
   const counterpartyDetail =
-    viewer === 'admin' ? (conversation.userEmail ?? '') : 'Risposta personale'
+    viewer === 'admin' ? (conversation.userEmail ?? '') : t('portal', 'chat-personal-reply')
 
   async function sendMessage(event: React.FormEvent) {
     event.preventDefault()
@@ -112,7 +115,7 @@ export function ChatRoom({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ body: trimmed }),
       })
-      if (!response.ok) throw new Error('Invio non riuscito.')
+      if (!response.ok) throw new Error(t('portal', 'chat-send-failed'))
       const data = await response.json()
       // Sostituisci il messaggio ottimistico con quello confermato dal server
       setMessages((current) =>
@@ -126,7 +129,7 @@ export function ChatRoom({
           'tempId' in m && m.tempId === tempId ? { ...m, status: 'error' as const } : m,
         ),
       )
-      setError('Impossibile inviare il messaggio. Riprova.')
+      setError(t('portal', 'chat-send-failed-retry'))
     } finally {
       setPending(false)
     }
@@ -140,7 +143,7 @@ export function ChatRoom({
             type="button"
             onClick={onBack}
             className="-ml-1 grid size-9 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none lg:hidden"
-            aria-label="Torna alle conversazioni"
+            aria-label={t('portal', 'chat-back-conversations')}
           >
             <ArrowLeft className="size-4" aria-hidden />
           </button>
@@ -173,24 +176,26 @@ export function ChatRoom({
             )}
             aria-hidden
           />
-          {conversation.status === 'open' ? 'Aperta' : 'Chiusa'}
+          {conversation.status === 'open'
+            ? t('portal', 'chat-status-open')
+            : t('portal', 'chat-status-closed')}
         </span>
       </header>
 
       <div
         role="log"
-        aria-label="Messaggi della conversazione"
+        aria-label={t('portal', 'chat-log-aria')}
         aria-live="polite"
         className="flex-1 space-y-3 overflow-y-auto bg-muted/20 p-4"
       >
         {loading ? (
           <p className="py-6 text-center text-sm text-muted-foreground" role="status">
-            Caricamento messaggi…
+            {t('portal', 'chat-messages-loading')}
           </p>
         ) : messages.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center text-center text-muted-foreground">
-            <p className="text-sm">Nessun messaggio ancora.</p>
-            <p className="mt-1 text-xs">Scrivi il primo messaggio qui sotto.</p>
+            <p className="text-sm">{t('portal', 'chat-no-messages')}</p>
+            <p className="mt-1 text-xs">{t('portal', 'chat-no-messages-hint')}</p>
           </div>
         ) : (
           messages.map((message) => {
@@ -232,8 +237,12 @@ export function ChatRoom({
                     )}
                   </div>
                   <p className="mt-1 text-[11px] text-muted-foreground">
-                    {isSending ? 'Invio…' : timeFormatter.format(new Date(message.createdAt))}
-                    {hasError && <span className="text-destructive"> errore</span>}
+                    {isSending
+                      ? t('portal', 'chat-sending')
+                      : timeFormatter.format(new Date(message.createdAt))}
+                    {hasError && (
+                      <span className="text-destructive"> {t('portal', 'chat-error-label')}</span>
+                    )}
                   </p>
                 </div>
               </div>
@@ -251,7 +260,7 @@ export function ChatRoom({
         )}
         <form onSubmit={sendMessage} className="flex items-end gap-2">
           <label className="sr-only" htmlFor="chat-message-input">
-            Scrivi un messaggio
+            {t('portal', 'chat-write-label')}
           </label>
           <textarea
             id="chat-message-input"
@@ -264,7 +273,7 @@ export function ChatRoom({
                 event.currentTarget.form?.requestSubmit()
               }
             }}
-            placeholder="Scrivi un messaggio…"
+            placeholder={t('portal', 'chat-placeholder')}
             rows={1}
             maxLength={4000}
             disabled={pending}
@@ -273,7 +282,7 @@ export function ChatRoom({
             type="submit"
             className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50"
             disabled={pending || !body.trim()}
-            aria-label="Invia messaggio"
+            aria-label={t('portal', 'chat-send-aria')}
           >
             <Send className="size-4" aria-hidden />
           </button>

@@ -4,6 +4,8 @@ import { cache } from 'react'
 import { and, eq, ne } from 'drizzle-orm'
 import { getDb } from '../db/client'
 import { companies, sessions, users } from '../db/schema'
+import { getMessages } from '@/i18n/messages'
+import type { Locale } from '@/i18n/routing'
 import { env } from '../env'
 
 export type SessionUser = {
@@ -162,21 +164,32 @@ export function accountType(user: SessionUser | null): 'b2c' | 'b2b' {
   return user?.company?.status === 'approved' ? 'b2b' : 'b2c'
 }
 
-export function canBook(user: SessionUser): { allowed: boolean; reason?: string } {
+export function canBook(
+  user: SessionUser,
+  locale: Locale = 'it',
+): { allowed: boolean; reason?: string } {
+  const portal = (getMessages(locale).portal ?? {}) as Record<string, string>
   if (!user.emailVerifiedAt) {
-    return { allowed: false, reason: 'Verifica il tuo indirizzo email prima di prenotare.' }
+    return {
+      allowed: false,
+      reason:
+        portal['cannot-book-unverified'] ?? 'Verifica il tuo indirizzo email prima di prenotare.',
+    }
   }
   if (user.company && user.company.status === 'pending') {
     return {
       allowed: false,
       reason:
+        portal['cannot-book-company-pending'] ??
         'L’account aziendale è in attesa di approvazione. Riceverai un’email appena sarà attivo.',
     }
   }
   if (user.company && user.company.status === 'rejected') {
     return {
       allowed: false,
-      reason: 'L’account aziendale non è stato approvato. Scrivi a Giuliano per chiarimenti.',
+      reason:
+        portal['cannot-book-company-rejected'] ??
+        'L’account aziendale non è stato approvato. Scrivi a Giuliano per chiarimenti.',
     }
   }
   return { allowed: true }

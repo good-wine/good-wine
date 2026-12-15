@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import { getTranslations } from '@/i18n/getTranslations'
+import { localizedAlternates } from '@/i18n/seo'
+import { resolveLocale } from '@/i18n/routing'
 import Link from 'next/link'
 import { ArrowRight, CalendarDays, Clock3, PenLine } from 'lucide-react'
 import { Badge, Card, CardContent, CardHeader, Section } from '@buonvino/react'
@@ -9,19 +11,27 @@ import { formatPostDate, getAllPosts } from '@/lib/blog'
 import { Breadcrumb } from '@/components/marketing/breadcrumb'
 import { PageHero } from '@/components/marketing/page-hero'
 import { CtaBand } from '@/components/marketing/cta-band'
+import { isProductionSite } from '@/lib/runtime'
+import { site } from '@/config/site'
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>
+}): Promise<Metadata> {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'blog' })
   return {
     title: t('meta-title'),
     description: t('meta-description'),
-    alternates: { canonical: `/${locale}/blog` },
+    alternates: localizedAlternates(resolveLocale(locale), '/blog'),
   }
 }
 
 export default async function BlogPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
+  const currentLocale = resolveLocale(locale)
+  const production = isProductionSite()
   const t = await getTranslations({ locale, namespace: 'blog' })
   const posts = getAllPosts()
   const [featured, ...rest] = posts
@@ -71,12 +81,21 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
                 >
                   {t('vedi-portfolio')}
                 </Link>
-                <Link
-                  href={`/${locale}/contatti`}
-                  className="text-sm font-semibold text-primary underline-offset-4 hover:underline"
-                >
-                  {t('scrivimi')}
-                </Link>
+                {production ? (
+                  <a
+                    href={`mailto:${site.email}`}
+                    className="text-sm font-semibold text-primary underline-offset-4 hover:underline"
+                  >
+                    {t('scrivimi')}
+                  </a>
+                ) : (
+                  <Link
+                    href={`/${locale}/contatti`}
+                    className="text-sm font-semibold text-primary underline-offset-4 hover:underline"
+                  >
+                    {t('scrivimi')}
+                  </Link>
+                )}
               </div>
             </div>
           ) : (
@@ -88,7 +107,7 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
                     className="grid gap-0 md:grid-cols-[1.25fr_0.75fr]"
                   >
                     <div className="space-y-4 p-6 sm:p-8">
-                      <p className="eyebrow">In evidenza</p>
+                      <p className="eyebrow">{t('in-evidenza')}</p>
                       <h2 className="font-display text-balance text-2xl leading-tight font-bold transition-colors group-hover:text-primary sm:text-3xl">
                         {featured.title}
                       </h2>
@@ -98,11 +117,11 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
                         <span className="inline-flex items-center gap-1.5">
                           <CalendarDays className="size-3.5" aria-hidden />
-                          {formatPostDate(featured.date)}
+                          {formatPostDate(featured.date, currentLocale)}
                         </span>
                         <span className="inline-flex items-center gap-1.5">
                           <Clock3 className="size-3.5" aria-hidden />
-                          {featured.readingMinutes} min di lettura
+                          {t('minuti-di-lettura', { minutes: featured.readingMinutes })}
                         </span>
                       </div>
                       <div className="flex flex-wrap gap-1.5">
@@ -129,13 +148,15 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
                       />
                       <div className="relative flex h-full flex-col justify-between">
                         <span className="w-fit rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[10px] font-semibold tracking-[0.16em] uppercase backdrop-blur">
-                          Note di lavoro
+                          {t('note-di-lavoro')}
                         </span>
                         <div>
                           <p className="font-display text-5xl leading-none font-bold tracking-tighter text-white/90">
                             {String(featured.readingMinutes).padStart(2, '0')}
                           </p>
-                          <p className="mt-2 text-xs text-white/70">minuti di lettura</p>
+                          <p className="mt-2 text-xs text-white/70">
+                            {t('minuti-di-lettura', { minutes: featured.readingMinutes })}
+                          </p>
                         </div>
                         <div className="flex flex-wrap gap-1.5">
                           {featured.tags.slice(0, 2).map((tag) => (
@@ -162,9 +183,9 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
                     >
                       <CardHeader className="gap-2">
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                          <span>{formatPostDate(post.date)}</span>
+                          <span>{formatPostDate(post.date, currentLocale)}</span>
                           <span aria-hidden>·</span>
-                          <span>{post.readingMinutes} min</span>
+                          <span>{t('minuti-di-lettura', { minutes: post.readingMinutes })}</span>
                         </div>
                         <CardTitle className="text-xl leading-snug">
                           <Link
@@ -205,10 +226,7 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
 
       <Section spacing="md">
         <Container>
-          <CtaBand
-            title={t('preferisci-parlare')}
-            description={t('preferisci-parlare-desc')}
-          />
+          <CtaBand title={t('preferisci-parlare')} description={t('preferisci-parlare-desc')} />
         </Container>
       </Section>
     </>

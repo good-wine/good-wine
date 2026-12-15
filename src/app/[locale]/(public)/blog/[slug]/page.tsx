@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import { getTranslations } from '@/i18n/getTranslations'
+import { localizedAlternates } from '@/i18n/seo'
+import { locales, resolveLocale } from '@/i18n/routing'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowRight, CalendarDays, Clock3 } from 'lucide-react'
@@ -7,16 +9,14 @@ import { Badge, Button, Card, CardContent, JsonLd, Section } from '@buonvino/rea
 import { WideContainer as Container } from '@/components/site/wide-container'
 import { formatPostDate, getAllPosts, getPost } from '@/lib/blog'
 import { site } from '@/config/site'
-import { locales } from '@/i18n/routing'
 import { Breadcrumb } from '@/components/marketing/breadcrumb'
 import { ArticleActions, ReadingProgress } from '@/components/blog/article-tools'
 import { CtaBand } from '@/components/marketing/cta-band'
 import { PageHero } from '@/components/marketing/page-hero'
+import { isProductionSite } from '@/lib/runtime'
 
 export function generateStaticParams() {
-  return locales.flatMap((locale) =>
-    getAllPosts().map((post) => ({ slug: post.slug, locale }))
-  )
+  return locales.flatMap((locale) => getAllPosts().map((post) => ({ slug: post.slug, locale })))
 }
 
 export async function generateMetadata({
@@ -30,7 +30,7 @@ export async function generateMetadata({
   return {
     title: post.title,
     description: post.excerpt,
-    alternates: { canonical: `/${locale}/blog/${post.slug}` },
+    alternates: localizedAlternates(resolveLocale(locale), `/blog/${post.slug}`),
     openGraph: {
       type: 'article',
       title: post.title,
@@ -43,12 +43,18 @@ export async function generateMetadata({
   }
 }
 
-export default async function BlogPostPage({ params }: { params: Promise<{ slug: string; locale: string }> }) {
+export default async function BlogPostPage({
+  params,
+}: {
+  params: Promise<{ slug: string; locale: string }>
+}) {
   const { slug } = await params
   const post = getPost(slug)
   if (!post) notFound()
 
   const locale = (await params).locale
+  const currentLocale = resolveLocale(locale)
+  const production = isProductionSite()
   const t = await getTranslations({ locale, namespace: 'articolo' })
 
   const jsonLd = {
@@ -84,7 +90,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
             <CalendarDays className="size-4" aria-hidden />
-            {formatPostDate(post.date)}
+            {formatPostDate(post.date, currentLocale)}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <Clock3 className="size-4" aria-hidden />
@@ -125,7 +131,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               </div>
               <Button asChild variant="outline" className="shrink-0">
                 <Link href={`/${locale}/chi-sono`}>
-                  Chi sono
+                  {t('chi-sono')}
                   <ArrowRight className="size-4" />
                 </Link>
               </Button>
@@ -133,22 +139,31 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           </Card>
 
           <div className="border-t pt-6 text-sm text-muted-foreground">
-            <p>
-              {t('ti-interessa')}
-            </p>
+            <p>{t('ti-interessa')}</p>
             <div className="mt-3 flex flex-wrap gap-4">
-              <Link
-                href={`/${locale}/contatti`}
-                className="inline-flex min-h-8 items-center font-semibold text-primary underline-offset-4 hover:underline"
-              >
-                {t('contattami')}
-              </Link>
-              <Link
-                href={`/${locale}/servizi`}
-                className="inline-flex min-h-8 items-center font-semibold text-primary underline-offset-4 hover:underline"
-              >
-                {t('vedi-i-servizi')}
-              </Link>
+              {production ? (
+                <a
+                  href={`mailto:${site.email}`}
+                  className="inline-flex min-h-8 items-center font-semibold text-primary underline-offset-4 hover:underline"
+                >
+                  {t('contattami')}
+                </a>
+              ) : (
+                <Link
+                  href={`/${locale}/contatti`}
+                  className="inline-flex min-h-8 items-center font-semibold text-primary underline-offset-4 hover:underline"
+                >
+                  {t('contattami')}
+                </Link>
+              )}
+              {!production && (
+                <Link
+                  href={`/${locale}/servizi`}
+                  className="inline-flex min-h-8 items-center font-semibold text-primary underline-offset-4 hover:underline"
+                >
+                  {t('vedi-i-servizi')}
+                </Link>
+              )}
             </div>
           </div>
         </Container>
@@ -156,10 +171,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
       <Section spacing="md">
         <Container>
-          <CtaBand
-            title="Hai un progetto da mettere a fuoco?"
-            description="Raccontami il contesto: ti rispondo con una prima valutazione onesta."
-          />
+          <CtaBand title={t('cta-title')} description={t('cta-desc')} />
         </Container>
       </Section>
     </>

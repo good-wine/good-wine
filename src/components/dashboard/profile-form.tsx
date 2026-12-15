@@ -7,9 +7,11 @@ import {
   primaryFormActionClass,
   secondaryFormActionClass,
 } from '@/components/forms/form-styles'
+import { useT } from '@/i18n/TProvider'
 
 export function ProfileForm({ name }: { name: string }) {
   const router = useRouter()
+  const { t } = useT()
   const [message, setMessage] = useState('')
   const [pending, setPending] = useState(false)
 
@@ -26,13 +28,13 @@ export function ProfileForm({ name }: { name: string }) {
       })
       const result = (await response.json()) as { error?: { message?: string } }
       if (!response.ok) {
-        setMessage(result.error?.message ?? 'L’aggiornamento non è andato a buon fine.')
+        setMessage(result.error?.message ?? t('portal', 'aggiornamento-fallito'))
         return
       }
-      setMessage('Profilo aggiornato.')
+      setMessage(t('portal', 'profilo-aggiornato'))
       router.refresh()
     } catch {
-      setMessage('Connessione non disponibile. Si prega di riprovare.')
+      setMessage(t('portal', 'connessione-non-disponibile'))
     } finally {
       setPending(false)
     }
@@ -41,7 +43,7 @@ export function ProfileForm({ name }: { name: string }) {
   return (
     <form onSubmit={submit} className="space-y-3">
       <label className="block space-y-1.5 text-sm font-medium">
-        Nome e cognome
+        {t('portal', 'nome-cognome')}
         <input
           className={formControlClass}
           name="name"
@@ -53,7 +55,7 @@ export function ProfileForm({ name }: { name: string }) {
         />
       </label>
       <button className={primaryFormActionClass} disabled={pending}>
-        {pending ? 'Salvataggio in corso…' : 'Salvare profilo'}
+        {pending ? t('portal', 'salvataggio-corso') : t('portal', 'salva-profilo')}
       </button>
       <p className="text-sm text-muted-foreground" aria-live="polite">
         {message}
@@ -63,6 +65,7 @@ export function ProfileForm({ name }: { name: string }) {
 }
 
 export function PasswordChangeForm() {
+  const { t } = useT()
   const [message, setMessage] = useState('')
   const [pending, setPending] = useState(false)
 
@@ -84,13 +87,13 @@ export function PasswordChangeForm() {
       })
       const result = (await response.json()) as { error?: { message?: string } }
       if (!response.ok) {
-        setMessage(result.error?.message ?? 'L’aggiornamento non è andato a buon fine.')
+        setMessage(result.error?.message ?? t('portal', 'aggiornamento-fallito'))
         return
       }
       form.reset()
-      setMessage('Password aggiornata.')
+      setMessage(t('portal', 'password-aggiornata'))
     } catch {
-      setMessage('Connessione non disponibile. Si prega di riprovare.')
+      setMessage(t('portal', 'connessione-non-disponibile'))
     } finally {
       setPending(false)
     }
@@ -98,9 +101,9 @@ export function PasswordChangeForm() {
 
   return (
     <form onSubmit={submit} className="space-y-3 border-t border-border pt-5">
-      <h3 className="font-semibold">Modifica password</h3>
+      <h3 className="font-semibold">{t('portal', 'modifica-password')}</h3>
       <label className="block space-y-1.5 text-sm font-medium">
-        Password attuale
+        {t('portal', 'password-attuale')}
         <input
           className={formControlClass}
           name="currentPassword"
@@ -110,7 +113,7 @@ export function PasswordChangeForm() {
         />
       </label>
       <label className="block space-y-1.5 text-sm font-medium">
-        Nuova password
+        {t('portal', 'nuova-password')}
         <input
           className={formControlClass}
           name="password"
@@ -122,7 +125,7 @@ export function PasswordChangeForm() {
         />
       </label>
       <label className="block space-y-1.5 text-sm font-medium">
-        Conferma nuova password
+        {t('portal', 'conferma-nuova-password')}
         <input
           className={formControlClass}
           name="confirmPassword"
@@ -133,7 +136,7 @@ export function PasswordChangeForm() {
         />
       </label>
       <button className={secondaryFormActionClass} disabled={pending}>
-        {pending ? 'Aggiornamento in corso…' : 'Aggiornare password'}
+        {pending ? t('portal', 'aggiornamento-corso') : t('portal', 'aggiornare-password')}
       </button>
       <p className="text-sm text-muted-foreground" aria-live="polite">
         {message}

@@ -26,10 +26,13 @@ import {
   primaryFormActionClass,
   secondaryFormActionClass,
 } from '@/components/forms/form-styles'
+import { localizedPath } from '@/i18n/routing'
+import { useT } from '@/i18n/TProvider'
 
 type ApiError = { error?: { message?: string; fields?: Record<string, string[]> } }
 
 export function ContactForm({ defaultService }: { defaultService?: string }) {
+  const { locale, t } = useT()
   const [sending, setSending] = useState(false)
   const [done, setDone] = useState(false)
   const form = useForm<ContactFormValues, unknown, ContactInput>({
@@ -39,7 +42,9 @@ export function ContactForm({ defaultService }: { defaultService?: string }) {
       email: '',
       company: '',
       phone: '',
-      subject: defaultService ? `Richiesta: ${defaultService}` : '',
+      subject: defaultService
+        ? t('contact-form', 'oggetto-prefisso', { service: defaultService })
+        : '',
       message: '',
       privacy: false,
       website: '',
@@ -73,17 +78,14 @@ export function ContactForm({ defaultService }: { defaultService?: string }) {
             })
           }
         }
-        toast.error(
-          data.error?.message ??
-            'L’invio non è andato a buon fine. Si prega di ripetere l’operazione.',
-        )
+        toast.error(data.error?.message ?? t('contact-form', 'errore-invio'))
         return
       }
       setDone(true)
       form.reset()
-      toast.success('Messaggio inviato. Si riceverà un riscontro entro un giorno lavorativo.')
+      toast.success(t('contact-form', 'messaggio-inviato'))
     } catch {
-      toast.error('Connessione non disponibile. Si prega di riprovare tra breve.')
+      toast.error(t('contact-form', 'connessione-non-disponibile'))
     } finally {
       setSending(false)
     }
@@ -99,15 +101,16 @@ export function ContactForm({ defaultService }: { defaultService?: string }) {
         <span className="mx-auto flex size-12 items-center justify-center rounded-full border border-primary/20 bg-background text-primary">
           <CheckCircle2 className="size-6" aria-hidden />
         </span>
-        <h3 className="font-display mt-4 text-xl font-bold">Messaggio ricevuto</h3>
+        <h3 className="font-display mt-4 text-xl font-bold">
+          {t('contact-form', 'messaggio-ricevuto')}
+        </h3>
         <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
-          La ringraziamo per aver scritto. Un riscontro verrà inviato all’indirizzo indicato entro
-          un giorno lavorativo, unitamente a una prima valutazione e ai prossimi passi.
+          {t('contact-form', 'messaggio-ricevuto-desc')}
         </p>
         <div className="mt-5 flex flex-wrap justify-center gap-2">
           <Button asChild className={primaryFormActionClass}>
-            <Link href="/servizi">
-              Scoprire i servizi
+            <Link href={localizedPath(locale, '/servizi')}>
+              {t('contact-form', 'scopri-servizi')}
               <ArrowRight className="size-4" />
             </Link>
           </Button>
@@ -116,7 +119,7 @@ export function ContactForm({ defaultService }: { defaultService?: string }) {
             onClick={() => setDone(false)}
             className={secondaryFormActionClass}
           >
-            Inviare un altro messaggio
+            {t('contact-form', 'invia-altro')}
           </Button>
         </div>
       </div>
@@ -132,7 +135,7 @@ export function ContactForm({ defaultService }: { defaultService?: string }) {
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Nome e cognome *</FormLabel>
+                <FormLabel>{t('contact-form', 'nome-cognome')}</FormLabel>
                 <FormControl>
                   <Input
                     className={formControlClass}
@@ -150,7 +153,7 @@ export function ContactForm({ defaultService }: { defaultService?: string }) {
             name="email"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Indirizzo email *</FormLabel>
+                <FormLabel>{t('contact-form', 'email')}</FormLabel>
                 <FormControl>
                   <Input
                     className={formControlClass}
@@ -169,12 +172,12 @@ export function ContactForm({ defaultService }: { defaultService?: string }) {
             name="company"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Azienda (facoltativo)</FormLabel>
+                <FormLabel>{t('contact-form', 'azienda')}</FormLabel>
                 <FormControl>
                   <Input
                     className={formControlClass}
                     autoComplete="organization"
-                    placeholder="Nome azienda"
+                    placeholder={t('contact-form', 'placeholder-azienda')}
                     {...field}
                   />
                 </FormControl>
@@ -187,7 +190,7 @@ export function ContactForm({ defaultService }: { defaultService?: string }) {
             name="phone"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Telefono (facoltativo)</FormLabel>
+                <FormLabel>{t('contact-form', 'telefono')}</FormLabel>
                 <FormControl>
                   <Input
                     className={formControlClass}
@@ -207,11 +210,11 @@ export function ContactForm({ defaultService }: { defaultService?: string }) {
           name="subject"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Oggetto *</FormLabel>
+              <FormLabel>{t('contact-form', 'oggetto')}</FormLabel>
               <FormControl>
                 <Input
                   className={formControlClass}
-                  placeholder="Es. Portale clienti per una PMI"
+                  placeholder={t('contact-form', 'placeholder-oggetto')}
                   {...field}
                 />
               </FormControl>
@@ -226,18 +229,18 @@ export function ContactForm({ defaultService }: { defaultService?: string }) {
             const count = (field.value ?? '').length
             return (
               <FormItem>
-                <FormLabel>Messaggio *</FormLabel>
+                <FormLabel>{t('contact-form', 'messaggio')}</FormLabel>
                 <FormControl>
                   <Textarea
                     className={`${formControlClass} min-h-32 resize-y`}
                     rows={6}
                     maxLength={4000}
-                    placeholder="Si prega di descrivere il contesto, l’obiettivo e i tempi previsti."
+                    placeholder={t('contact-form', 'placeholder-messaggio')}
                     {...field}
                   />
                 </FormControl>
                 <FormDescription className="flex items-center justify-between gap-4">
-                  <span>Maggiore è il contesto fornito, più utile sarà il primo confronto.</span>
+                  <span>{t('contact-form', 'contesto-aiuto')}</span>
                   <span
                     className={cn(
                       'shrink-0 tabular-nums',
@@ -267,12 +270,12 @@ export function ContactForm({ defaultService }: { defaultService?: string }) {
                 </FormControl>
                 <div className="grid gap-1">
                   <FormLabel className="text-sm font-normal leading-snug">
-                    Dichiaro di aver letto e di accettare l’{' '}
+                    {t('contact-form', 'privacy-prefix')}{' '}
                     <Link
-                      href="/privacy"
+                      href={localizedPath(locale, '/privacy')}
                       className="font-medium text-primary underline underline-offset-4"
                     >
-                      informativa sulla privacy
+                      {t('contact-form', 'privacy-link')}
                     </Link>
                     . *
                   </FormLabel>
@@ -291,16 +294,13 @@ export function ContactForm({ defaultService }: { defaultService?: string }) {
           {...form.register('website')}
         />
         <p className="sr-only" role="status" aria-live="polite">
-          {sending ? 'Invio del messaggio in corso' : ''}
+          {sending ? t('contact-form', 'invio-in-corso-status') : ''}
         </p>
         <Button type="submit" size="lg" disabled={sending} className={primaryFormActionClass}>
           {sending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
-          {sending ? 'Invio in corso…' : 'Inviare messaggio'}
+          {sending ? t('contact-form', 'invio-in-corso') : t('contact-form', 'inviare-messaggio')}
         </Button>
-        <p className="text-xs text-muted-foreground">
-          I campi contrassegnati da * sono obbligatori. I dati forniti verranno utilizzati
-          esclusivamente per rispondere alla richiesta inoltrata.
-        </p>
+        <p className="text-xs text-muted-foreground">{t('contact-form', 'campi-obbligatori')}</p>
       </form>
     </Form>
   )

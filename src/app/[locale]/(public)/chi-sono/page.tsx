@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import { getTranslations } from '@/i18n/getTranslations'
+import { localizedAlternates } from '@/i18n/seo'
+import { resolveLocale } from '@/i18n/routing'
 import Link from 'next/link'
 import {
   ArrowRight,
@@ -29,20 +31,25 @@ import {
 import { CardTitle } from '@/components/ui/card-title'
 import { WideContainer as Container } from '@/components/site/wide-container'
 import { site } from '@/config/site'
-import { skillGroups } from '@/config/skills'
+import { getSkillGroups } from '@/config/skills'
+import { isProductionSite } from '@/lib/runtime'
 import { Breadcrumb } from '@/components/marketing/breadcrumb'
 import { PageHero } from '@/components/marketing/page-hero'
 import { SectionHeading } from '@/components/marketing/section-heading'
 import { CtaBand } from '@/components/marketing/cta-band'
 import { BookShowcase } from '@/components/marketing/book-showcase'
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>
+}): Promise<Metadata> {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'chi-sono' })
   return {
     title: t('meta-title'),
     description: t('meta-description'),
-    alternates: { canonical: `/${locale}/chi-sono` },
+    alternates: localizedAlternates(resolveLocale(locale), '/chi-sono'),
   }
 }
 
@@ -65,7 +72,11 @@ const skillIcons = [Code2, Server, Database, Cloud, CreditCard, Workflow]
 
 export default async function AboutPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
+  const currentLocale = resolveLocale(locale)
+  const production = isProductionSite()
   const t = await getTranslations({ locale, namespace: 'chi-sono' })
+  const tCommon = await getTranslations({ locale, namespace: 'common' })
+  const skillGroups = getSkillGroups(currentLocale)
   return (
     <>
       <PageHero
@@ -81,7 +92,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
                 aria-hidden
               />
               <span className="absolute bottom-3 left-5 text-[10px] font-semibold tracking-[0.18em] text-white/80 uppercase">
-                Freelance · Italia
+                {t('freelance-italia')}
               </span>
             </div>
             <div className="space-y-4 p-5 pt-0 sm:p-6 sm:pt-0">
@@ -97,7 +108,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
                 </div>
               </div>
 
-              <StatusBadge status="success" label={site.availability.label} showDot />
+              <StatusBadge status="success" label={tCommon('disponibilita')} showDot />
 
               <div className="grid gap-3 text-sm sm:grid-cols-2">
                 <div className="flex items-start gap-2">
@@ -128,16 +139,23 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
         }
       >
         <Button asChild size="lg">
-          <Link href={`/${locale}/contatti`}>
-            {t('parliamo-progetto')}
-            <ArrowRight className="size-4" />
-          </Link>
+          {production ? (
+            <a href={`mailto:${site.email}`}>
+              {t('parliamo-progetto')}
+              <ArrowRight className="size-4" />
+            </a>
+          ) : (
+            <Link href={`/${locale}/contatti`}>
+              {t('parliamo-progetto')}
+              <ArrowRight className="size-4" />
+            </Link>
+          )}
         </Button>
-        <Button asChild variant="outline" size="lg">
-          <Link href={`/${locale}/servizi`}>
-            {t('vedi-servizi')}
-          </Link>
-        </Button>
+        {!production && (
+          <Button asChild variant="outline" size="lg">
+            <Link href={`/${locale}/servizi`}>{t('vedi-servizi')}</Link>
+          </Button>
+        )}
       </PageHero>
 
       <Section spacing="lg">
@@ -150,17 +168,13 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
             />
           </div>
           <div className="space-y-5 text-base leading-relaxed text-muted-foreground">
-            <p>
-              {t('prima-contesto')}
-            </p>
-            <p>
-              {t('decisioni-coerenti')}
-            </p>
+            <p>{t('prima-contesto')}</p>
+            <p>{t('decisioni-coerenti')}</p>
             <div className="grid gap-3 sm:grid-cols-3">
               {[
-                ['Analisi', 'Obiettivi, vincoli e casi limite.'],
-                ['Costruzione', 'Iterazioni brevi e verificabili.'],
-                ['Continuità', 'Codice e documentazione tuoi.'],
+                [t('analisi'), t('analisi-desc')],
+                [t('costruzione'), t('costruzione-desc')],
+                [t('continua'), t('continua-desc')],
               ].map(([title, text], index) => (
                 <div key={title} className="rounded-xl border bg-muted/20 p-4">
                   <p className="font-display text-xs font-semibold text-primary">
@@ -256,7 +270,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
               description={t('libro-desc')}
             />
           </div>
-          <BookShowcase />
+          <BookShowcase locale={currentLocale} />
         </Container>
       </Section>
 
@@ -270,17 +284,14 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
             />
           </div>
           <Timeline>
-            <TimelineItem title="Oggi · Libero professionista" date="2024 —">
-              Sviluppo prodotti web per clienti B2B e B2C, dalla consulenza al deploy. Gestisco
-              progetti, preventivi e relazione diretta con il cliente.
+            <TimelineItem title={t('oggi-title')} date="2024 —">
+              {t('oggi-desc')}
             </TimelineItem>
-            <TimelineItem title="Full Stack Developer in team di prodotto" date="2022 — 2024">
-              Lavoro su applicazioni SaaS, API e dashboard interne, con attenzione a performance,
-              accessibilità e qualità del codice.
+            <TimelineItem title={t('team-title')} date="2022 — 2024">
+              {t('team-desc')}
             </TimelineItem>
-            <TimelineItem title="Sviluppo web e integrazioni" date="2020 — 2022">
-              Realizzazione di siti, gestionali e integrazioni con servizi esterni per PMI e studi
-              professionali.
+            <TimelineItem title={t('web-title')} date="2020 — 2022">
+              {t('web-desc')}
             </TimelineItem>
           </Timeline>
         </Container>
@@ -292,17 +303,17 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
             {
               icon: MapPin,
               title: t('dove-lavoro-card'),
-              text: `Da remoto, con clienti in tutta Italia. Base a ${site.city}.`,
+              text: t('dove-lavoro-card-desc', { city: site.city }),
             },
             {
               icon: ShieldCheck,
               title: t('come-lavoro-card'),
-              text: 'Partita IVA, preventivo scritto e fatturazione tracciata.',
+              text: t('come-lavoro-card-desc'),
             },
             {
               icon: LayoutDashboard,
               title: t('cosa-trovi-card'),
-              text: 'Servizi chiari, casi studio e un blog con note di lavoro.',
+              text: t('cosa-trovi-card-desc'),
             },
           ].map((item) => (
             <div
@@ -321,10 +332,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
 
       <Section spacing="md">
         <Container>
-          <CtaBand
-            title={t('cta-title')}
-            description={t('cta-desc')}
-          />
+          <CtaBand title={t('cta-title')} description={t('cta-desc')} />
         </Container>
       </Section>
     </>

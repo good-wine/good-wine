@@ -4,9 +4,11 @@ import { useTheme } from 'next-themes'
 import { useEffect, useState } from 'react'
 import { Moon, Sun } from 'lucide-react'
 import { Button } from '@buonvino/react'
+import { useT } from '@/i18n/TProvider'
 
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme()
+  const { t } = useT()
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
@@ -20,7 +22,7 @@ export function ThemeToggle() {
         variant="ghost"
         size="icon"
         className="touch-target"
-        aria-label="Caricamento tema"
+        aria-label={t('theme-toggle', 'caricamento-tema')}
         disabled
       >
         <Moon className="size-5" />
@@ -36,7 +38,7 @@ export function ThemeToggle() {
       size="icon"
       className="touch-target"
       suppressHydrationWarning
-      aria-label={dark ? 'Passa al tema chiaro' : 'Passa al tema scuro'}
+      aria-label={t('theme-toggle', dark ? 'passa-tema-chiaro' : 'passa-tema-scuro')}
       onClick={() => setTheme(dark ? 'light' : 'dark')}
     >
       {dark ? <Sun className="size-5" /> : <Moon className="size-5" />}

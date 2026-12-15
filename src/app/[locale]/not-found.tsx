@@ -6,23 +6,14 @@ import { Button, PageShell, Section } from '@buonvino/react'
 import { SiteHeader } from '@/components/site/site-header'
 import { SiteFooter } from '@/components/site/site-footer'
 import { WideContainer as Container } from '@/components/site/wide-container'
-import { getMessages, Locale } from '@/i18n/messages'
-import { useParams } from 'next/navigation'
-
-function t(locale: string, namespace: string, key: string): string {
-  const allMessages = getMessages(locale as Locale)
-  const messages = allMessages[namespace] ?? {}
-  const parts = key.split('.')
-  let val: any = messages
-  for (const part of parts) {
-    val = val?.[part]
-  }
-  return typeof val === 'string' ? val : key
-}
+import { useT } from '@/i18n/TProvider'
+import { localizedPath } from '@/i18n/routing'
+import { site } from '@/config/site'
+import { isProductionSite } from '@/lib/runtime'
 
 export default function NotFound() {
-  const params = useParams()
-  const locale = params.locale as string
+  const { locale, t } = useT()
+  const production = isProductionSite()
 
   return (
     <PageShell header={<SiteHeader />} footer={<SiteFooter />}>
@@ -34,30 +25,34 @@ export default function NotFound() {
             <p className="font-display text-[clamp(5rem,16vw,9rem)] leading-none font-bold tracking-tighter text-primary/15">
               404
             </p>
-            <p className="eyebrow justify-center">{t(locale, '404', 'subtitle')}</p>
+            <p className="eyebrow justify-center">{t('404', 'subtitle')}</p>
             <h1 className="mt-3 max-w-2xl text-balance text-[clamp(2rem,4vw,3rem)]">
-              {t(locale, '404', 'title')}
+              {t('404', 'title')}
             </h1>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">
-              {t(locale, '404', 'desc')}
+              {t('404', 'desc')}
             </p>
             <div className="mt-7 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
               <Button asChild size="lg">
-                <Link href={`/${locale}`}>
+                <Link href={localizedPath(locale, '/')}>
                   <Home className="size-4" />
-                  {t(locale, '404', 'torna-home')}
+                  {t('404', 'torna-home')}
                 </Link>
               </Button>
-              <Button asChild variant="outline" size="lg">
-                <Link href={`/${locale}/servizi`}>
-                  {t(locale, '404', 'vedi-servizi')}
-                  <ArrowRight className="size-4" />
-                </Link>
-              </Button>
+              {!production && (
+                <Button asChild variant="outline" size="lg">
+                  <Link href={localizedPath(locale, '/servizi')}>
+                    {t('404', 'vedi-servizi')}
+                    <ArrowRight className="size-4" />
+                  </Link>
+                </Button>
+              )}
               <Button asChild variant="ghost" size="lg">
-                <Link href={`/${locale}/contatti`}>
+                <Link
+                  href={production ? `mailto:${site.email}` : localizedPath(locale, '/contatti')}
+                >
                   <LifeBuoy className="size-4" />
-                  {t(locale, '404', 'segnala-problema')}
+                  {t('404', 'segnala-problema')}
                 </Link>
               </Button>
             </div>

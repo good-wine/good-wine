@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { Eye, EyeOff, LoaderCircle } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import { formControlClass, primaryFormActionClass } from '@/components/forms/form-styles'
+import { useT } from '@/i18n/TProvider'
+import { localizedPath } from '@/i18n/routing'
 
 type AuthResponse = {
   redirect?: string
@@ -27,6 +29,7 @@ function safeRedirect(value: string | null, fallback: string) {
 }
 
 export function AuthForm({ mode, next }: { mode: 'login' | 'register'; next?: string }) {
+  const { locale, t } = useT()
   const formRef = useRef<HTMLFormElement>(null)
   const [accountType, setAccountType] = useState<'private' | 'business'>('private')
   const [error, setError] = useState('')
@@ -63,10 +66,13 @@ export function AuthForm({ mode, next }: { mode: 'login' | 'register'; next?: st
       const result = (await response.json()) as AuthResponse
       setPending(false)
       if (!response.ok) {
-        setError(result.error?.message ?? 'Codice di verifica non valido. Si prega di riprovare.')
+        setError(result.error?.message ?? t('auth', 'codice-non-valido'))
         return
       }
-      window.location.assign(safeRedirect(result.redirect ?? '/dashboard', '/dashboard'))
+      const fallback = localizedPath(locale, '/dashboard')
+      window.location.assign(
+        safeRedirect(localizedPath(locale, result.redirect ?? '/dashboard'), fallback),
+      )
       return
     }
 
@@ -112,8 +118,7 @@ export function AuthForm({ mode, next }: { mode: 'login' | 'register'; next?: st
         setError(
           fieldMessages.length
             ? fieldMessages.join(' ')
-            : (result.error?.message ??
-                'L’operazione non è andata a buon fine. Si prega di verificare i dati inseriti e ripetere.'),
+            : (result.error?.message ?? t('auth', 'errore-operazione')),
         )
         return
       }
@@ -125,10 +130,12 @@ export function AuthForm({ mode, next }: { mode: 'login' | 'register'; next?: st
         return
       }
 
-      const fallback = result.redirect ?? '/dashboard'
-      window.location.assign(mode === 'login' ? safeRedirect(next ?? null, fallback) : fallback)
+      const fallback = localizedPath(locale, result.redirect ?? '/dashboard')
+      window.location.assign(
+        mode === 'login' ? safeRedirect(next ?? null, fallback) : safeRedirect(fallback, fallback),
+      )
     } catch {
-      setError('Connessione non disponibile. Si prega di riprovare tra breve.')
+      setError(t('auth', 'connessione-non-disponibile'))
     } finally {
       setPending(false)
     }
@@ -137,12 +144,12 @@ export function AuthForm({ mode, next }: { mode: 'login' | 'register'; next?: st
   return (
     <form ref={formRef} onSubmit={submit} className="space-y-4" aria-describedby="auth-message">
       {mode === 'register' && (
-        <h2 className="font-display text-xl font-bold">Crea il tuo account</h2>
+        <h2 className="font-display text-xl font-bold">{t('auth', 'crea-tuo-account')}</h2>
       )}
       {mfaStep && mode === 'login' && (
         <div className="space-y-4">
           <label className="block space-y-1.5 text-sm font-medium">
-            Codice di verifica
+            {t('auth', 'codice-verifica')}
             <input
               className={formControlClass}
               name="code"
@@ -153,9 +160,7 @@ export function AuthForm({ mode, next }: { mode: 'login' | 'register'; next?: st
               placeholder="123456"
             />
           </label>
-          <p className="text-sm text-muted-foreground">
-            Inserisci il codice a sei cifre generato dalla tua app authenticator.
-          </p>
+          <p className="text-sm text-muted-foreground">{t('auth', 'codice-verifica-desc')}</p>
           {error && (
             <p role="alert" className="text-destructive">
               {error}
@@ -167,7 +172,7 @@ export function AuthForm({ mode, next }: { mode: 'login' | 'register'; next?: st
       {mode === 'register' && (
         <>
           <label className="block space-y-1.5 text-sm font-medium">
-            Nome e cognome
+            {t('auth', 'nome-cognome')}
             <input
               className={formControlClass}
               name="name"
@@ -177,7 +182,7 @@ export function AuthForm({ mode, next }: { mode: 'login' | 'register'; next?: st
             />
           </label>
           <fieldset className="space-y-2">
-            <legend className="text-sm font-medium">Tipologia di account</legend>
+            <legend className="text-sm font-medium">{t('auth', 'tipologia-account')}</legend>
             <div className="grid gap-2 text-sm sm:grid-cols-2">
               <label
                 className={cn(
@@ -195,7 +200,7 @@ export function AuthForm({ mode, next }: { mode: 'login' | 'register'; next?: st
                   checked={accountType === 'private'}
                   onChange={() => setAccountType('private')}
                 />
-                Privato
+                {t('auth', 'privato')}
               </label>
               <label
                 className={cn(
@@ -213,14 +218,14 @@ export function AuthForm({ mode, next }: { mode: 'login' | 'register'; next?: st
                   checked={accountType === 'business'}
                   onChange={() => setAccountType('business')}
                 />
-                Azienda
+                {t('auth', 'azienda')}
               </label>
             </div>
           </fieldset>
           {accountType === 'business' && (
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block space-y-1.5 text-sm font-medium sm:col-span-2">
-                Ragione sociale
+                {t('auth', 'ragione-sociale')}
                 <input
                   className={formControlClass}
                   name="companyName"
@@ -229,15 +234,15 @@ export function AuthForm({ mode, next }: { mode: 'login' | 'register'; next?: st
                 />
               </label>
               <label className="block space-y-1.5 text-sm font-medium">
-                Partita IVA
+                {t('auth', 'partita-iva')}
                 <input className={formControlClass} name="vatNumber" inputMode="numeric" required />
               </label>
               <label className="block space-y-1.5 text-sm font-medium">
-                Indirizzo email per la fatturazione
+                {t('auth', 'email-fatturazione')}
                 <input className={formControlClass} name="billingEmail" type="email" required />
               </label>
               <label className="block space-y-1.5 text-sm font-medium sm:col-span-2">
-                Indirizzo
+                {t('auth', 'indirizzo')}
                 <input
                   className={formControlClass}
                   name="address"
@@ -246,7 +251,7 @@ export function AuthForm({ mode, next }: { mode: 'login' | 'register'; next?: st
                 />
               </label>
               <label className="block space-y-1.5 text-sm font-medium">
-                Città
+                {t('auth', 'citta')}
                 <input
                   className={formControlClass}
                   name="city"
@@ -255,7 +260,7 @@ export function AuthForm({ mode, next }: { mode: 'login' | 'register'; next?: st
                 />
               </label>
               <label className="block space-y-1.5 text-sm font-medium">
-                Codice di avviamento postale
+                {t('auth', 'cap')}
                 <input
                   className={formControlClass}
                   name="postalCode"
@@ -264,11 +269,11 @@ export function AuthForm({ mode, next }: { mode: 'login' | 'register'; next?: st
                 />
               </label>
               <label className="block space-y-1.5 text-sm font-medium">
-                Codice fiscale (facoltativo)
+                {t('auth', 'codice-fiscale')}
                 <input className={formControlClass} name="taxCode" />
               </label>
               <label className="block space-y-1.5 text-sm font-medium">
-                Numero di telefono (facoltativo)
+                {t('auth', 'telefono')}
                 <input
                   className={formControlClass}
                   name="companyPhone"
@@ -277,11 +282,11 @@ export function AuthForm({ mode, next }: { mode: 'login' | 'register'; next?: st
                 />
               </label>
               <label className="block space-y-1.5 text-sm font-medium">
-                Codice SDI (facoltativo)
+                {t('auth', 'codice-sdi')}
                 <input className={formControlClass} name="sdiCode" />
               </label>
               <label className="block space-y-1.5 text-sm font-medium">
-                Indirizzo PEC (facoltativo)
+                {t('auth', 'pec')}
                 <input className={formControlClass} name="pec" type="email" />
               </label>
             </div>
@@ -290,7 +295,7 @@ export function AuthForm({ mode, next }: { mode: 'login' | 'register'; next?: st
       )}
 
       <label className="block space-y-1.5 text-sm font-medium">
-        Indirizzo email
+        {t('auth', 'email')}
         <input
           className={formControlClass}
           name="email"
@@ -302,7 +307,9 @@ export function AuthForm({ mode, next }: { mode: 'login' | 'register'; next?: st
       <PasswordField
         id="auth-password"
         name="password"
-        label="Password"
+        label={t('auth', 'password')}
+        showLabel={t('auth', 'mostra-password')}
+        hideLabel={t('auth', 'nascondi-password')}
         autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
         minLength={8}
         maxLength={128}
@@ -310,7 +317,7 @@ export function AuthForm({ mode, next }: { mode: 'login' | 'register'; next?: st
       >
         {mode === 'register' && (
           <span className="block text-xs font-normal text-muted-foreground">
-            Almeno otto caratteri, inclusa almeno una lettera e un numero.
+            {t('auth', 'password-aiuto')}
           </span>
         )}
       </PasswordField>
@@ -319,7 +326,9 @@ export function AuthForm({ mode, next }: { mode: 'login' | 'register'; next?: st
           <PasswordField
             id="auth-confirm-password"
             name="confirmPassword"
-            label="Conferma password"
+            label={t('auth', 'conferma-password')}
+            showLabel={t('auth', 'mostra-password')}
+            hideLabel={t('auth', 'nascondi-password')}
             autoComplete="new-password"
             minLength={8}
             required
@@ -327,9 +336,12 @@ export function AuthForm({ mode, next }: { mode: 'login' | 'register'; next?: st
           <label className="flex items-start gap-2 text-sm">
             <input className="mt-1 size-4 accent-primary" name="privacy" type="checkbox" required />
             <span>
-              Dichiaro di aver letto l’{' '}
-              <Link className="underline underline-offset-4" href="/privacy">
-                informativa sulla privacy
+              {t('auth', 'privacy-prefix')}
+              <Link
+                className="underline underline-offset-4"
+                href={localizedPath(locale, '/privacy')}
+              >
+                {t('auth', 'privacy-link')}
               </Link>
               .
             </span>
@@ -348,9 +360,9 @@ export function AuthForm({ mode, next }: { mode: 'login' | 'register'; next?: st
         <p className="text-right text-sm">
           <Link
             className="inline-flex min-h-8 items-center text-primary underline-offset-4 hover:underline"
-            href="/password-dimenticata"
+            href={localizedPath(locale, '/password-dimenticata')}
           >
-            Password dimenticata?
+            {t('auth', 'password-dimenticata')}
           </Link>
         </p>
       )}
@@ -361,7 +373,11 @@ export function AuthForm({ mode, next }: { mode: 'login' | 'register'; next?: st
         aria-busy={pending}
       >
         {pending && <LoaderCircle className="size-4 animate-spin" aria-hidden />}
-        {pending ? 'Attendere…' : mode === 'login' ? 'Accedi' : 'Crea il mio account'}
+        {pending
+          ? t('auth', 'attendere')
+          : mode === 'login'
+            ? t('auth', 'accedi-bottone')
+            : t('auth', 'crea-account-bottone')}
       </button>
     </form>
   )
@@ -371,6 +387,8 @@ function PasswordField({
   id,
   name,
   label,
+  showLabel,
+  hideLabel,
   autoComplete,
   minLength,
   maxLength,
@@ -380,6 +398,8 @@ function PasswordField({
   id: string
   name: string
   label: string
+  showLabel: string
+  hideLabel: string
   autoComplete: string
   minLength?: number
   maxLength?: number
@@ -419,7 +439,7 @@ function PasswordField({
         <button
           type="button"
           className="absolute inset-y-0 right-1 inline-flex size-9 items-center justify-center self-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground"
-          aria-label={visible ? 'Nascondi password' : 'Mostra password'}
+          aria-label={visible ? hideLabel : showLabel}
           aria-pressed={visible}
           onClick={() => setVisible((v) => !v)}
         >

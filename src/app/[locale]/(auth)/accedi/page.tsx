@@ -1,13 +1,23 @@
 import type { Metadata } from 'next'
 import { getTranslations } from '@/i18n/getTranslations'
+import { localizedPath, resolveLocale } from '@/i18n/routing'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { AuthForm } from '@/components/dashboard/auth-form'
 import { getSessionUser } from '@/lib/auth/session'
+import { isProductionSite } from '@/lib/runtime'
 
-export const metadata: Metadata = {
-  title: 'Accedi',
-  robots: { index: false, follow: false },
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>
+}): Promise<Metadata> {
+  const { locale } = await params
+  const t = await getTranslations({ locale, namespace: 'auth' })
+  return {
+    title: t('accedi-title'),
+    robots: { index: false, follow: false },
+  }
 }
 
 export default async function LoginPage({
@@ -17,10 +27,11 @@ export default async function LoginPage({
   searchParams: Promise<{ next?: string }>
   params: Promise<{ locale: string }>
 }) {
+  const { locale: rawLocale } = await params
+  const locale = resolveLocale(rawLocale)
   const user = await getSessionUser()
-  if (user) redirect(user.role === 'admin' ? '/admin' : '/dashboard')
+  if (user) redirect(localizedPath(locale, user.role === 'admin' ? '/admin' : '/dashboard'))
   const { next } = await searchParams
-  const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'auth' })
 
   return (
@@ -31,15 +42,17 @@ export default async function LoginPage({
       <div className="mt-6">
         <AuthForm mode="login" next={next} />
       </div>
-      <p className="mt-5 text-sm text-muted-foreground">
-        {t('non-hai-account')}{' '}
-        <Link
-          href={`/${locale}/contatti`}
-          className="inline-flex min-h-8 items-center font-semibold text-primary underline-offset-4 hover:underline"
-        >
-          {t('crea-account')}
-        </Link>
-      </p>
+      {!isProductionSite() && (
+        <p className="mt-5 text-sm text-muted-foreground">
+          {t('non-hai-account')}{' '}
+          <Link
+            href={localizedPath(locale, '/contatti')}
+            className="inline-flex min-h-8 items-center font-semibold text-primary underline-offset-4 hover:underline"
+          >
+            {t('crea-account')}
+          </Link>
+        </p>
+      )}
     </section>
   )
 }

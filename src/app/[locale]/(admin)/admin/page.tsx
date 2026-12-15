@@ -12,48 +12,95 @@ import {
   MessageCircle,
   ShieldCheck,
   Users,
+  type LucideIcon,
 } from 'lucide-react'
+import { getTranslations } from '@/i18n/getTranslations'
+import { localizedPath, resolveLocale } from '@/i18n/routing'
 
-export const metadata: Metadata = {
-  title: 'Pannello amministrativo',
-  robots: { index: false, follow: false },
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>
+}): Promise<Metadata> {
+  const { locale } = await params
+  const t = await getTranslations({ locale, namespace: 'admin' })
+  return { title: t('meta-dashboard'), robots: { index: false, follow: false } }
 }
 
-const metricIcons: Record<string, typeof Building2> = {
-  'Prenotazioni in attesa': CalendarDays,
-  'Aziende da verificare': Building2,
-  'Slot aperti nei prossimi 30 giorni': KeyRound,
-  'Incassi registrati': Mail,
+const metricIcons: Record<string, LucideIcon> = {
+  'metric-pending-bookings': CalendarDays,
+  'metric-pending-companies': Building2,
+  'metric-upcoming-slots': KeyRound,
+  'metric-revenue': Mail,
 }
 
-export default async function AdminDashboardPage() {
-  await requireAdmin()
+const statusKeys: Record<string, string> = {
+  pending: 'status-pending',
+  confirmed: 'status-confirmed',
+  cancelled: 'status-cancelled',
+  completed: 'status-completed',
+}
+
+function metricHref(key: string, locale: Parameters<typeof localizedPath>[0]) {
+  if (key === 'metric-pending-bookings' || key === 'metric-pending-companies') {
+    return localizedPath(locale, '/admin/prenotazioni')
+  }
+  if (key === 'metric-upcoming-slots') return localizedPath(locale, '/admin/prenotazioni')
+  return localizedPath(locale, '/admin/utenti')
+}
+
+export default async function AdminDashboardPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>
+}) {
+  const { locale: rawLocale } = await params
+  const locale = resolveLocale(rawLocale)
+  const t = await getTranslations({ locale, namespace: 'admin' })
+  const tDashboard = await getTranslations({ locale, namespace: 'dashboard' })
+  await requireAdmin(locale)
   const { stats, recentBookings, pendingCompanies, messages } = await getAdminDashboard(getDb())
 
   const metrics = [
-    { label: 'Prenotazioni in attesa', value: stats.pendingBookings, icon: CalendarDays },
-    { label: 'Aziende da verificare', value: stats.pendingCompanies, icon: Building2 },
-    { label: 'Slot aperti nei prossimi 30 giorni', value: stats.upcomingSlots, icon: KeyRound },
-    { label: 'Incassi registrati', value: formatPrice(stats.revenueCents), icon: Mail },
+    {
+      key: 'metric-pending-bookings',
+      label: t('metric-pending-bookings'),
+      value: stats.pendingBookings,
+    },
+    {
+      key: 'metric-pending-companies',
+      label: t('metric-pending-companies'),
+      value: stats.pendingCompanies,
+    },
+    {
+      key: 'metric-upcoming-slots',
+      label: t('metric-upcoming-slots'),
+      value: stats.upcomingSlots,
+    },
+    {
+      key: 'metric-revenue',
+      label: t('metric-revenue'),
+      value: formatPrice(stats.revenueCents, locale),
+    },
   ]
 
   return (
     <div className="space-y-8">
       <header>
-        <p className="text-sm font-semibold text-primary">Amministrazione</p>
-        <h1 className="mt-1 font-display text-3xl font-bold tracking-tight">Panoramica</h1>
-        <p className="mt-2 text-muted-foreground">
-          Tieni sotto controllo prenotazioni, richieste aziendali e messaggi.
-        </p>
+        <p className="text-sm font-semibold text-primary">{t('eyebrow')}</p>
+        <h1 className="mt-1 font-display text-3xl font-bold tracking-tight">
+          {t('dashboard-title')}
+        </h1>
+        <p className="mt-2 text-muted-foreground">{t('dashboard-desc')}</p>
       </header>
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Indicatori">
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label={t('metrics-aria')}>
         {metrics.map((metric, idx) => {
-          const Icon = metricIcons[metric.label] ?? Building2
+          const Icon = metricIcons[metric.key] ?? Building2
           return (
             <Link
-              key={metric.label}
-              href={getMetricHref(metric.label)}
+              key={metric.key}
+              href={metricHref(metric.key, locale)}
               className="group rounded-xl border border-border bg-background p-5 fade-in-up transition-colors hover:border-primary/30 hover:bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               style={{ animationDelay: `${idx * 0.08}s` }}
             >
@@ -77,28 +124,32 @@ export default async function AdminDashboardPage() {
           <div className="flex items-center justify-between gap-3">
             <h2 className="flex items-center gap-2 font-display text-xl font-bold">
               <CalendarDays className="size-5 text-primary" aria-hidden />
-              Ultime prenotazioni
+              {t('recent-bookings')}
             </h2>
             <Link
               className="inline-flex min-h-8 items-center gap-1 text-sm font-semibold text-primary underline-offset-4 hover:underline"
-              href="/admin/prenotazioni"
+              href={localizedPath(locale, '/admin/prenotazioni')}
             >
-              Tutte
+              {t('view-all')}
             </Link>
           </div>
           {recentBookings.length ? (
             <ul className="mt-4 divide-y divide-border">
-              {recentBookings.map((booking) => (
-                <li className="py-3 first:pt-0 last:pb-0" key={booking.id}>
-                  <p className="font-semibold">{booking.reference}</p>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {booking.customerName} · {booking.status} · {formatPrice(booking.totalCents)}
-                  </p>
-                </li>
-              ))}
+              {recentBookings.map((booking) => {
+                const status = statusKeys[booking.status]
+                return (
+                  <li className="py-3 first:pt-0 last:pb-0" key={booking.id}>
+                    <p className="font-semibold">{booking.reference}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {booking.customerName} · {status ? tDashboard(status) : booking.status} ·{' '}
+                      {formatPrice(booking.totalCents, locale)}
+                    </p>
+                  </li>
+                )
+              })}
             </ul>
           ) : (
-            <p className="mt-4 text-sm text-muted-foreground">Nessuna prenotazione.</p>
+            <p className="mt-4 text-sm text-muted-foreground">{t('no-bookings')}</p>
           )}
         </section>
         <section className="rounded-xl border border-border bg-background p-5 sm:p-6 fade-in-up-delay-2">
@@ -106,32 +157,30 @@ export default async function AdminDashboardPage() {
             <div>
               <h2 className="flex items-center gap-2 font-display text-xl font-bold">
                 <ShieldCheck className="size-5 text-primary" aria-hidden />
-                Elementi da seguire
+                {t('followup-title')}
               </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Verifica richieste e comunica con gli utenti registrati.
-              </p>
+              <p className="mt-1 text-sm text-muted-foreground">{t('followup-desc')}</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                href="/admin/chat"
+                href={localizedPath(locale, '/admin/chat')}
               >
                 <MessageCircle className="size-4" aria-hidden />
-                Apri i messaggi
+                {t('open-messages')}
               </Link>
               <Link
                 className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border bg-background px-3 font-medium text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                href="/admin/utenti"
+                href={localizedPath(locale, '/admin/utenti')}
               >
                 <Users className="size-4" aria-hidden />
-                Gestisci account
+                {t('manage-accounts')}
               </Link>
             </div>
           </div>
           <div className="mt-5 space-y-4">
             <div>
-              <h3 className="font-semibold">Richieste aziendali in attesa</h3>
+              <h3 className="font-semibold">{t('pending-companies-title')}</h3>
               {pendingCompanies.length ? (
                 <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
                   {pendingCompanies.map((company) => (
@@ -139,11 +188,11 @@ export default async function AdminDashboardPage() {
                   ))}
                 </ul>
               ) : (
-                <p className="mt-1 text-sm text-muted-foreground">Nessuna richiesta in attesa.</p>
+                <p className="mt-1 text-sm text-muted-foreground">{t('no-pending-companies')}</p>
               )}
             </div>
             <div>
-              <h3 className="font-semibold">Nuovi messaggi</h3>
+              <h3 className="font-semibold">{t('new-messages-title')}</h3>
               {messages.length ? (
                 <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
                   {messages.map((message) => (
@@ -153,7 +202,7 @@ export default async function AdminDashboardPage() {
                   ))}
                 </ul>
               ) : (
-                <p className="mt-1 text-sm text-muted-foreground">Nessun nuovo messaggio.</p>
+                <p className="mt-1 text-sm text-muted-foreground">{t('no-new-messages')}</p>
               )}
             </div>
           </div>
@@ -163,39 +212,32 @@ export default async function AdminDashboardPage() {
       <section className="rounded-xl border border-border bg-background p-5 sm:p-6 fade-in-up-delay-3">
         <h2 className="flex items-center gap-2 font-display text-xl font-bold mb-4">
           <KeyRound className="size-5 text-primary" aria-hidden />
-          Accesso rapido
+          {t('quick-access')}
         </h2>
         <div className="grid gap-3 sm:grid-cols-3">
           <Link
-            href="/admin/aziende"
+            href={localizedPath(locale, '/admin/aziende')}
             className="flex flex-col items-center gap-2 rounded-xl border border-border bg-background px-4 py-4 text-center transition-colors hover:border-primary/30 hover:bg-card"
           >
             <Building2 className="size-6 text-primary" aria-hidden />
-            <span className="text-sm font-medium">Aziende</span>
+            <span className="text-sm font-medium">{t('quick-companies')}</span>
           </Link>
           <Link
-            href="/admin/prenotazioni"
+            href={localizedPath(locale, '/admin/prenotazioni')}
             className="flex flex-col items-center gap-2 rounded-xl border border-border bg-background px-4 py-4 text-center transition-colors hover:border-primary/30 hover:bg-card"
           >
             <CalendarDays className="size-6 text-primary" aria-hidden />
-            <span className="text-sm font-medium">Prenotazioni</span>
+            <span className="text-sm font-medium">{t('bookings-title')}</span>
           </Link>
           <Link
-            href="/admin/utenti"
+            href={localizedPath(locale, '/admin/utenti')}
             className="flex flex-col items-center gap-2 rounded-xl border border-border bg-background px-4 py-4 text-center transition-colors hover:border-primary/30 hover:bg-card"
           >
             <Users className="size-6 text-primary" aria-hidden />
-            <span className="text-sm font-medium">Utenti</span>
+            <span className="text-sm font-medium">{t('users-title')}</span>
           </Link>
         </div>
       </section>
     </div>
   )
-}
-
-function getMetricHref(label: string) {
-  if (label.startsWith('Prenotazioni')) return '/admin/prenotazioni'
-  if (label.startsWith('Aziende')) return '/admin/aziende'
-  if (label.startsWith('Slot')) return '/admin/prenotazioni'
-  return '/admin/utenti'
 }

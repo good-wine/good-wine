@@ -1,8 +1,12 @@
 import { ArrowUpRight, BookOpen } from 'lucide-react'
 import { Badge, Button, Card, CardContent } from '@buonvino/react'
-import { book } from '@/config/book'
+import { getBook } from '@/config/book'
+import { getTranslations } from '@/i18n/getTranslations'
+import type { Locale } from '@/i18n/routing'
 
-export function BookShowcase() {
+export async function BookShowcase({ locale = 'it' }: { locale?: Locale }) {
+  const book = getBook(locale)
+  const t = await getTranslations({ locale, namespace: 'libro' })
   return (
     <Card className="relative overflow-hidden border-primary/20 bg-background/85 shadow-soft">
       <div className="surface-grid absolute inset-0 opacity-30" aria-hidden />
@@ -12,7 +16,7 @@ export function BookShowcase() {
             <span className="flex size-9 items-center justify-center rounded-xl border border-primary/15 bg-primary/10 text-primary">
               <BookOpen className="size-4" aria-hidden />
             </span>
-            <Badge variant="outline">Saggistica · {book.year}</Badge>
+            <Badge variant="outline">{t('badge', { year: book.year })}</Badge>
           </div>
           <div className="space-y-1">
             <h3 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
@@ -21,7 +25,9 @@ export function BookShowcase() {
             <p className="font-display text-base font-semibold text-primary sm:text-lg">
               {book.subtitle}
             </p>
-            <p className="text-sm text-muted-foreground">di {book.author}</p>
+            <p className="text-sm text-muted-foreground">
+              {t('di-autore', { author: book.author })}
+            </p>
           </div>
           <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
             {book.description}
@@ -40,7 +46,7 @@ export function BookShowcase() {
 
         <Button asChild size="lg" className="w-full sm:w-fit">
           <a href={book.url} target="_blank" rel="noreferrer noopener">
-            Scheda e acquisto
+            {t('scheda-acquisto')}
             <ArrowUpRight className="size-4" aria-hidden />
           </a>
         </Button>
