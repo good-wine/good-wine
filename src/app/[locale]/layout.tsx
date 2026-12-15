@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next'
 import { notFound } from 'next/navigation'
-import Script from 'next/script'
 import '../globals.css'
 import { atkinson, lexend } from '@/app/fonts'
 import { TProvider } from '@/i18n/TProvider'
@@ -189,21 +188,6 @@ export default async function LocaleLayout({
           ${atkinson.className} ${lexend.className}
         `}
       >
-        {/* Imposta il tema predefinito in base all'ora locale prima dell'idratazione:
-             chiaro dalle 07:00 alle 20:00, scuro nelle ore notturne. */}
-        <Script id="init-theme" strategy="beforeInteractive">
-          {`
-            (() => {
-              try {
-                const key = 'theme';
-                if (!localStorage.getItem(key)) {
-                  const h = new Date().getHours();
-                  localStorage.setItem(key, h < 7 || h >= 20 ? 'dark' : 'light');
-                }
-              } catch {}
-            })();
-          `}
-        </Script>
         <TProvider locale={validLocale}>
           <PageTransition>
             <Providers>
