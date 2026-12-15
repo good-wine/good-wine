@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { notFound } from 'next/navigation'
+import { cookies } from 'next/headers'
 import '../globals.css'
 import { atkinson, lexend } from '@/app/fonts'
 import { TProvider } from '@/i18n/TProvider'
@@ -101,6 +102,10 @@ export default async function LocaleLayout({
   if (!isLocale(locale)) notFound()
   const validLocale: Locale = locale
 
+  const cookieStore = await cookies()
+  const themeCookie = cookieStore.get('theme')?.value
+  const isDarkFromCookie = themeCookie === 'dark'
+
   const tCommon = await getTranslations({ locale: validLocale, namespace: 'common' })
   const tHome = await getTranslations({ locale: validLocale, namespace: 'home' })
   const homeDescription = tHome('meta-description')
@@ -179,7 +184,12 @@ export default async function LocaleLayout({
   }
 
   return (
-    <html lang={validLocale} suppressHydrationWarning data-scroll-behavior="smooth">
+    <html
+      lang={validLocale}
+      suppressHydrationWarning
+      data-scroll-behavior="smooth"
+      className={isDarkFromCookie ? 'dark' : ''}
+    >
       <body
         id="top"
         suppressHydrationWarning

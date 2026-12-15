@@ -1,7 +1,7 @@
 'use client'
 
 import type React from 'react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button } from '@buonvino/react'
 import { useT } from '@/i18n/TProvider'
 
@@ -9,7 +9,7 @@ type Preference = 'auto' | 'light' | 'dark'
 type ResolvedTheme = 'light' | 'dark'
 
 const PREFERENCES: readonly Preference[] = ['auto', 'light', 'dark']
-const PREF_KEY = 'buonvino-theme-preference'
+const COOKIE_OPTIONS = 'path=/; max-age=31536000; SameSite=Lax'
 
 function resolveTheme(preference: Preference): ResolvedTheme {
   if (preference === 'light') return 'light'
@@ -25,6 +25,17 @@ function applyTheme(theme: ResolvedTheme) {
   } else {
     document.documentElement.classList.remove('dark')
   }
+}
+
+function getCookieValue(): ResolvedTheme | null {
+  if (typeof document === 'undefined') return null
+  const match = document.cookie.match(/(?:^|; )theme=([^;]+)/)
+  return match ? (match[1] as ResolvedTheme) : null
+}
+
+function setCookie(theme: ResolvedTheme) {
+  if (typeof document === 'undefined') return
+  document.cookie = `theme=${theme}; ${COOKIE_OPTIONS}`
 }
 
 const ICON_AUTO = (
@@ -95,12 +106,26 @@ function getIcon(preference: Preference): React.ReactElement {
 export function useTheme() {
   const [preference, setPreference] = useState<Preference>('auto')
 
+  // Dopo l'idratazione: se non c'è cookie, determina il tema dall'ora del
+  // cliente e salvalo in cookie. Se c'è già un cookie, usa il suo valore.
+  useEffect(() => {
+    const cookieTheme = getCookieValue()
+    if (cookieTheme) {
+      const next: Preference = cookieTheme === 'dark' ? 'dark' : 'light'
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setPreference(next)
+      applyTheme(cookieTheme)
+    } else {
+      const theme = resolveTheme('auto')
+      applyTheme(theme)
+      setCookie(theme)
+    }
+  }, [])
+
   function setTheme(next: Preference) {
     setPreference(next)
-    try {
-      localStorage.setItem(PREF_KEY, next)
-    } catch {}
     applyTheme(resolveTheme(next))
+    setCookie(resolveTheme(next))
   }
 
   return { setTheme, preference }
