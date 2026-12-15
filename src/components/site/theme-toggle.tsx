@@ -41,10 +41,10 @@ function applyTheme(theme: ResolvedTheme) {
 export function useTheme() {
   const [preference, setPreference] = useState<Preference>('auto')
 
-  // Legge la preferenza salvata solo dopo l'idratazione: sul server e sul
-  // client durante l'idratazione il valore è sempre 'auto', evitando mismatch.
+  // Applica il tema salvato (o il default giorno/notte) al DOM solo dopo
+  // l'idratazione, senza modificare lo stato React: evita mismatch di hydrazione.
   useEffect(() => {
-    setPreference(getStoredPreference()) // eslint-disable-line react-hooks/set-state-in-effect
+    applyTheme(resolveTheme(getStoredPreference()))
   }, [])
 
   function setTheme(next: Preference) {
@@ -54,11 +54,6 @@ export function useTheme() {
     } catch {}
     applyTheme(resolveTheme(next))
   }
-
-  // Applica il tema risolto dopo l'idratazione: evita mismatch con il server.
-  useEffect(() => {
-    applyTheme(resolveTheme(preference))
-  }, [preference])
 
   return { setTheme, preference }
 }
