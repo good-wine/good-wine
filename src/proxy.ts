@@ -13,9 +13,10 @@ export function proxy(request: NextRequest) {
   const proto = headers.get('x-forwarded-proto') ?? 'http'
   const isHttps = proto === 'https'
   const isDevelopment = env().NODE_ENV === 'development'
+  const isVercelHost = host.endsWith('.vercel.app')
 
-  // Redirect canonico host + HTTPS (solo in produzione)
-  if (!isDevelopment && (host !== SITE_DOMAIN || !isHttps)) {
+  // Redirect canonico host + HTTPS (solo in produzione, esclusi gli URL di deployment Vercel)
+  if (!isDevelopment && !isVercelHost && (host !== SITE_DOMAIN || !isHttps)) {
     const target = `${SITE_URL}${nextUrl.pathname}${nextUrl.search}`
     return NextResponse.redirect(target, 308)
   }

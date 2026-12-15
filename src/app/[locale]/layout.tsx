@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
 import { TProvider } from '@/i18n/TProvider'
 import type { Locale } from '@/i18n/messages'
 import { getTranslations } from '@/i18n/getTranslations'
@@ -9,6 +10,7 @@ import { JsonLd } from '@buonvino/react'
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params
+  if (!locales.includes(locale as Locale)) notFound()
   const t = await getTranslations({ locale, namespace: 'common' })
 
   const ogLocale = locale === 'en' ? 'en_US' : 'it_IT'
@@ -56,6 +58,7 @@ export default async function LocaleLayout({
   params: Promise<{ locale: string }>
 }) {
   const { locale } = await params
+  if (!locales.includes(locale as Locale)) notFound()
   const t = await getTranslations({ locale, namespace: 'common' })
 
   const personJsonLd = {
