@@ -4,7 +4,13 @@ import matter from 'gray-matter'
 import { marked } from 'marked'
 import sanitizeHtml from 'sanitize-html'
 
+type BlogLocale = 'it' | 'en'
+
 const BLOG_DIR = path.join(process.cwd(), 'content', 'blog')
+
+function blogDir(locale: BlogLocale): string {
+  return locale === 'en' ? path.join(BLOG_DIR, 'en') : BLOG_DIR
+}
 
 export type BlogPost = {
   slug: string
@@ -51,8 +57,8 @@ export function sanitizeMarkdownHtml(html: string): string {
   })
 }
 
-function readPost(fileName: string): BlogPost | null {
-  const raw = fs.readFileSync(path.join(BLOG_DIR, fileName), 'utf8')
+function readPost(directory: string, fileName: string): BlogPost | null {
+  const raw = fs.readFileSync(path.join(directory, fileName), 'utf8')
   const { data, content } = matter(raw)
   const front = data as Frontmatter
   if (!front.title || !front.excerpt || !front.date || front.draft) return null
@@ -68,25 +74,31 @@ function readPost(fileName: string): BlogPost | null {
   }
 }
 
-let cache: BlogPost[] | null = null
+const caches = new Map<BlogLocale, BlogPost[]>()
 
-export function getAllPosts(): BlogPost[] {
-  if (cache) return cache
-  if (!fs.existsSync(BLOG_DIR)) return []
-  cache = fs
-    .readdirSync(BLOG_DIR)
+export function getAllPosts(locale: BlogLocale = 'it'): BlogPost[] {
+  const cached = caches.get(locale)
+  if (cached) return cached
+  const directory = blogDir(locale)
+  if (!fs.existsSync(directory)) {
+    caches.set(locale, [])
+    return []
+  }
+  const posts = fs
+    .readdirSync(directory)
     .filter((file) => file.endsWith('.md'))
-    .map(readPost)
+    .map((file) => readPost(directory, file))
     .filter((post): post is BlogPost => Boolean(post))
     .sort((a, b) => b.date.localeCompare(a.date))
-  return cache
+  caches.set(locale, posts)
+  return posts
 }
 
-export function getPost(slug: string): BlogPost | null {
-  return getAllPosts().find((post) => post.slug === slug) ?? null
+export function getPost(slug: string, locale: BlogLocale = 'it'): BlogPost | null {
+  return getAllPosts(locale).find((post) => post.slug === slug) ?? null
 }
 
-export function formatPostDate(date: string, locale: 'it' | 'en' = 'it'): string {
+export function formatPostDate(date: string, locale: BlogLocale = 'it'): string {
   return new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : 'it-IT', {
     day: 'numeric',
     month: 'long',

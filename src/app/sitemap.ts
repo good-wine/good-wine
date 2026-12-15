@@ -20,54 +20,58 @@ const allStaticPages = [
 
 const productionHidden = new Set(['/servizi', '/contatti'])
 
+type SitemapEntry = {
+  path: string
+  priority: number
+  changeFrequency: 'weekly' | 'monthly' | 'yearly'
+  lastModified?: Date
+}
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const production = isProductionSite()
   const staticPages = production
     ? allStaticPages.filter((page) => !productionHidden.has(page.path))
     : allStaticPages
 
-  const entries = [
-    ...staticPages.map((page) => ({
-      path: page.path,
-      priority: page.priority,
-      changeFrequency: page.changeFrequency,
-    })),
-    ...(!production
-      ? getServices('it').map((service) => ({
-          path: `/servizi/${service.slug}`,
-          priority: 0.7,
-          changeFrequency: 'monthly' as const,
-        }))
-      : []),
-    ...getProjects('it').map((project) => ({
-      path: `/portfolio/${project.slug}`,
-      priority: 0.6,
-      changeFrequency: 'monthly' as const,
-    })),
-    ...getAllPosts().map((post) => ({
-      path: `/blog/${post.slug}`,
-      priority: 0.7,
-      changeFrequency: 'monthly' as const,
-    })),
-  ]
+  const localized = (targetLocale: (typeof locales)[number], path: string) =>
+    new URL(path === '/' ? `/${targetLocale}` : `/${targetLocale}${path}`, site.domain).toString()
 
-  return locales.flatMap((locale) =>
-    entries.map(({ path, ...entry }) => {
-      const localized = (targetLocale: (typeof locales)[number]) =>
-        new URL(
-          path === '/' ? `/${targetLocale}` : `/${targetLocale}${path}`,
-          site.domain,
-        ).toString()
-      return {
-        url: localized(locale),
-        ...entry,
-        alternates: {
-          languages: {
-            ...Object.fromEntries(locales.map((l) => [l, localized(l)])),
-            'x-default': localized('it'),
-          },
+  return locales.flatMap((locale) => {
+    const entries: SitemapEntry[] = [
+      ...staticPages.map((page) => ({
+        path: page.path,
+        priority: page.priority,
+        changeFrequency: page.changeFrequency,
+      })),
+      ...(!production
+        ? getServices(locale).map((service) => ({
+            path: `/servizi/${service.slug}`,
+            priority: 0.7,
+            changeFrequency: 'monthly' as const,
+          }))
+        : []),
+      ...getProjects(locale).map((project) => ({
+        path: `/portfolio/${project.slug}`,
+        priority: 0.6,
+        changeFrequency: 'monthly' as const,
+      })),
+      ...getAllPosts(locale).map((post) => ({
+        path: `/blog/${post.slug}`,
+        priority: 0.7,
+        changeFrequency: 'monthly' as const,
+        lastModified: new Date(`${post.date}T12:00:00Z`),
+      })),
+    ]
+
+    return entries.map(({ path, ...entry }) => ({
+      url: localized(locale, path),
+      ...entry,
+      alternates: {
+        languages: {
+          ...Object.fromEntries(locales.map((l) => [l, localized(l, path)])),
+          'x-default': localized('it', path),
         },
-      }
-    }),
-  )
+      },
+    }))
+  })
 }

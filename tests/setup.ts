@@ -67,6 +67,8 @@ vi.mock('../src/lib/env', () => ({
   }),
   appUrl: (path = '') => `http://localhost:3000${path}`,
   isProduction: () => false,
+  isPlaceholderValue: (value?: string) =>
+    !value || /^REPLACE_WITH_|placeholder|changeme/i.test(value.trim()),
 }))
 
 beforeAll(async () => {

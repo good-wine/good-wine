@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState, type FormEvent } from 'react'
+import Image from 'next/image'
 import { LoaderCircle, Lock, Key, CheckCircle, Copy } from 'lucide-react'
 import {
   formControlClass,
@@ -145,9 +146,12 @@ export function MfaSettings({ user }: { user: { email: string; mfaEnabled: boole
             <div>
               <p className="text-sm font-medium mb-1">{t('portal', 'mfa-scan-qr')}</p>
               {qrDataUrl ? (
-                <img
+                <Image
                   src={qrDataUrl}
                   alt={t('portal', 'mfa-qr-alt')}
+                  width={240}
+                  height={240}
+                  unoptimized
                   className="rounded-xl border border-border"
                 />
               ) : (

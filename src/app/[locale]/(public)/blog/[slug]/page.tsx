@@ -16,7 +16,9 @@ import { PageHero } from '@/components/marketing/page-hero'
 import { isProductionSite } from '@/lib/runtime'
 
 export function generateStaticParams() {
-  return locales.flatMap((locale) => getAllPosts().map((post) => ({ slug: post.slug, locale })))
+  return locales.flatMap((locale) =>
+    getAllPosts(locale).map((post) => ({ slug: post.slug, locale })),
+  )
 }
 
 export async function generateMetadata({
@@ -25,12 +27,13 @@ export async function generateMetadata({
   params: Promise<{ slug: string; locale: string }>
 }): Promise<Metadata> {
   const { slug, locale } = await params
-  const post = getPost(slug)
+  const currentLocale = resolveLocale(locale)
+  const post = getPost(slug, currentLocale)
   if (!post) return {}
   return {
     title: post.title,
     description: post.excerpt,
-    alternates: localizedAlternates(resolveLocale(locale), `/blog/${post.slug}`),
+    alternates: localizedAlternates(currentLocale, `/blog/${post.slug}`),
     openGraph: {
       type: 'article',
       title: post.title,
@@ -48,12 +51,11 @@ export default async function BlogPostPage({
 }: {
   params: Promise<{ slug: string; locale: string }>
 }) {
-  const { slug } = await params
-  const post = getPost(slug)
+  const { slug, locale } = await params
+  const currentLocale = resolveLocale(locale)
+  const post = getPost(slug, currentLocale)
   if (!post) notFound()
 
-  const locale = (await params).locale
-  const currentLocale = resolveLocale(locale)
   const production = isProductionSite()
   const t = await getTranslations({ locale, namespace: 'articolo' })
 
@@ -66,6 +68,7 @@ export default async function BlogPostPage({
     author: { '@type': 'Person', name: site.name, url: site.domain },
     publisher: { '@type': 'Person', name: site.name, url: site.domain },
     mainEntityOfPage: `${site.domain}/${locale}/blog/${post.slug}`,
+    inLanguage: currentLocale === 'en' ? 'en-US' : 'it-IT',
     keywords: post.tags.join(', '),
   }
 

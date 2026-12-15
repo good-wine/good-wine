@@ -33,7 +33,7 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
   const currentLocale = resolveLocale(locale)
   const production = isProductionSite()
   const t = await getTranslations({ locale, namespace: 'blog' })
-  const posts = getAllPosts()
+  const posts = getAllPosts(currentLocale)
   const [featured, ...rest] = posts
   const allTags = [...new Set(posts.flatMap((post) => post.tags))]
 

@@ -80,7 +80,6 @@ export function SiteHeader() {
         {/* Logo + nome */}
         <Link
           href={hrefFor('/')}
-          aria-label={t('nav', 'torna-home')}
           className="group flex min-w-0 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <span className="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-primary font-display text-sm font-bold text-primary-foreground shadow-sm shadow-primary/25 ring-1 ring-primary/20 transition-all duration-500 group-hover:scale-105 group-hover:ring-primary/30">
@@ -96,6 +95,7 @@ export function SiteHeader() {
             </span>
             <span className="truncate text-xs font-normal text-muted-foreground">{site.role}</span>
           </span>
+          <span className="sr-only">{t('nav', 'torna-home')}</span>
         </Link>
 
         {/* Navigazione desktop */}

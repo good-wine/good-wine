@@ -10,12 +10,39 @@ export function json(data: unknown, status = 200, headers?: HeadersInit): Respon
   })
 }
 
+function requestOriginCandidates(request: Request): string[] {
+  const candidates: string[] = []
+  try {
+    candidates.push(new URL(request.url).origin)
+  } catch {
+    // URL non valido: si usano solo gli header inoltrati.
+  }
+  const host =
+    request.headers.get('x-forwarded-host')?.split(',')[0]?.trim() ||
+    request.headers.get('host')?.trim()
+  const forwardedProto = request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim()
+  const protocol =
+    forwardedProto ||
+    (() => {
+      try {
+        return new URL(request.url).protocol.replace(':', '')
+      } catch {
+        return 'https'
+      }
+    })()
+  if (host) candidates.push(`${protocol}://${host}`)
+  return candidates
+}
+
 export function assertSameOrigin(request: Request): void {
   const method = request.method.toUpperCase()
   if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') return
 
   const origin = request.headers.get('origin')
-  const allowedOrigin = new URL(env().APP_URL).origin
+  const allowedOrigins = new Set([
+    new URL(env().APP_URL).origin,
+    ...requestOriginCandidates(request),
+  ])
 
   if (!origin) {
     const fetchSite = request.headers.get('sec-fetch-site')
@@ -30,7 +57,7 @@ export function assertSameOrigin(request: Request): void {
     throw new AppError('CSRF', 'Origine della richiesta non valida.', 403)
   }
 
-  if (requestOrigin !== allowedOrigin) {
+  if (!allowedOrigins.has(requestOrigin)) {
     throw new AppError('CSRF', 'Origine della richiesta non consentita.', 403)
   }
 }

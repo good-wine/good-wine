@@ -1,6 +1,6 @@
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto'
 import { AppError } from '../errors'
-import { env } from '../env'
+import { env, isPlaceholderValue } from '../env'
 
 export type NexiCustomer = {
   email: string
@@ -54,6 +54,33 @@ function apiBasePath(): string {
   return configured.replace(/\/payments\/sessions$/, '') || '/api/v2'
 }
 
+function liveConfigProblems(): string[] {
+  const config = env()
+  if (config.NEXI_MODE === 'mock') return []
+  const problems: string[] = []
+  if (isPlaceholderValue(config.NEXI_API_KEY)) problems.push('NEXI_API_KEY reale')
+  if (isPlaceholderValue(config.NEXI_WEBHOOK_SECRET)) problems.push('NEXI_WEBHOOK_SECRET reale')
+  if (
+    /test\.paygate\.nexigroup\.com/i.test(config.NEXI_BASE_URL) ||
+    /localhost|127\.0\.0\.1/i.test(config.NEXI_BASE_URL)
+  ) {
+    problems.push('NEXI_BASE_URL di produzione')
+  }
+  return problems
+}
+
+function assertLiveNexiReady(): void {
+  const problems = liveConfigProblems()
+  if (problems.length > 0) {
+    console.error(`[nexi] configurazione live incompleta: ${problems.join(', ')}`)
+    throw new AppError(
+      'NEXI_NOT_CONFIGURED',
+      'Il servizio di pagamento non è ancora configurato. Contatta Giuliano.',
+      503,
+    )
+  }
+}
+
 function apiUrl(path: string): string {
   return `${env().NEXI_BASE_URL.replace(/\/$/, '')}${path}`
 }
@@ -99,6 +126,8 @@ export async function createNexiSession(
       raw: JSON.stringify({ mock: true, payId }),
     }
   }
+
+  assertLiveNexiReady()
 
   const body = {
     transId: input.transId,
@@ -183,6 +212,10 @@ export async function createNexiSession(
 
 export async function getNexiPaymentDetails(payId: string): Promise<NexiPaymentDetails | null> {
   if (env().NEXI_MODE === 'mock') return null
+  if (liveConfigProblems().length > 0) {
+    console.error('[nexi] configurazione live incompleta: verifica pagamento saltata.')
+    return null
+  }
   let response: Response
   try {
     response = await fetchWithTimeout(
@@ -231,7 +264,7 @@ export function verifyNexiWebhook(rawBody: string, headers: Headers): WebhookVer
     return { mode: 'enhanced', valid: false, reason: 'Header di firma incompleti.' }
   }
   const secret = env().NEXI_WEBHOOK_SECRET
-  if (!secret) {
+  if (!secret || isPlaceholderValue(secret)) {
     return { mode: 'enhanced', valid: false, reason: 'Webhook secret non configurato.' }
   }
   const timestampSeconds = Number(timestamp)

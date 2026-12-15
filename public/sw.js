@@ -1,59 +1,115 @@
-const CACHE_NAME = 'gb-v3'
-const ASSETS = [
-  '/',
-  '/servizi',
-  '/portfolio',
-  '/chi-sono',
-  '/contatti',
-  '/blog',
-  '/privacy',
-  '/cookie-policy',
-  '/note-legali',
-  '/opengraph-image.png',
+const CACHE_NAME = 'gb-v4'
+
+const STATIC_ASSETS = [
+  '/manifest.json',
   '/icon.svg',
+  '/favicon.ico',
+  '/opengraph-image.png',
+  '/icons/icon-192.png',
+  '/icons/icon-512.png',
+  '/icons/maskable-192.png',
+  '/icons/maskable-512.png',
+  '/icons/apple-touch-icon.png',
 ]
 
-// Install: metti in cache gli asset principali
+const PRECACHE_PAGES = [
+  '/it',
+  '/en',
+  '/it/portfolio',
+  '/en/portfolio',
+  '/it/blog',
+  '/en/blog',
+  '/it/chi-sono',
+  '/en/chi-sono',
+]
+
+const PRIVATE_PREFIXES = [
+  'dashboard',
+  'admin',
+  'accedi',
+  'registrati',
+  'password-dimenticata',
+  'reimposta-password',
+  'verifica-email',
+  'pagamento',
+]
+
+function isPrivatePath(pathname) {
+  const withoutLocale = pathname.replace(/^\/(it|en)(?=\/|$)/, '') || '/'
+  return PRIVATE_PREFIXES.some(
+    (prefix) => withoutLocale === `/${prefix}` || withoutLocale.startsWith(`/${prefix}/`),
+  )
+}
+
+function isStaticAsset(pathname) {
+  return (
+    pathname.startsWith('/_next/static/') ||
+    pathname.startsWith('/fonts/') ||
+    pathname.startsWith('/icons/') ||
+    STATIC_ASSETS.includes(pathname) ||
+    /\.(?:css|js|woff2?|png|jpe?g|webp|avif|svg|ico)$/i.test(pathname)
+  )
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)),
+    (async () => {
+      const cache = await caches.open(CACHE_NAME)
+      await Promise.allSettled(
+        [...STATIC_ASSETS, ...PRECACHE_PAGES].map(async (url) => {
+          try {
+            const response = await fetch(url, { cache: 'reload' })
+            if (response.ok && response.type === 'basic') {
+              await cache.put(url, response)
+            }
+          } catch {
+            // Un asset non disponibile non deve bloccare l'installazione.
+          }
+        }),
+      )
+      await self.skipWaiting()
+    })(),
   )
 })
 
-// Attiva: rimuovi cache vecchie
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key !== CACHE_NAME)
-          .map((key) => caches.delete(key)),
-      ),
-    ),
+    (async () => {
+      const keys = await caches.keys()
+      await Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
+      await self.clients.claim()
+    })(),
   )
 })
 
-// Fetch: strategia cache-first per asset statici, network-first per pagine HTML
 self.addEventListener('fetch', (event) => {
   const { request } = event
-  const url = new URL(request.url)
+  if (request.method !== 'GET') return
 
-  // Solo richieste same-origin
+  const url = new URL(request.url)
   if (url.origin !== self.location.origin) return
 
-  // Asset statici: cache-first
+  // API, service worker, HMR e richieste dati Next.js non vanno mai in cache.
   if (
-    request.destination === 'image' ||
-    request.destination === 'style' ||
-    request.destination === 'script' ||
-    request.destination === 'font'
+    url.pathname.startsWith('/api/') ||
+    url.pathname.startsWith('/_next/webpack-hmr') ||
+    url.pathname === '/sw.js' ||
+    request.headers.get('RSC') === '1' ||
+    request.headers.has('Next-Router-Prefetch') ||
+    request.headers.has('Next-Router-State-Tree')
   ) {
+    return
+  }
+
+  if (isStaticAsset(url.pathname)) {
     event.respondWith(
       caches.match(request).then((cached) => {
         if (cached) return cached
         return fetch(request).then((response) => {
-          const clone = response.clone()
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone))
+          if (response.ok && response.type === 'basic') {
+            const clone = response.clone()
+            void caches.open(CACHE_NAME).then((cache) => cache.put(request, clone))
+          }
           return response
         })
       }),
@@ -61,14 +117,32 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
-  // Pagine HTML e API: network-first con fallback cache
-  event.respondWith(
-    fetch(request)
-      .then((response) => {
-        const clone = response.clone()
-        caches.open(CACHE_NAME).then((cache) => cache.put(request, clone))
-        return response
-      })
-      .catch(() => caches.match(request)),
-  )
+  if (request.mode === 'navigate') {
+    if (isPrivatePath(url.pathname)) return
+
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (
+            response.ok &&
+            response.type === 'basic' &&
+            (response.headers.get('content-type') ?? '').includes('text/html')
+          ) {
+            const clone = response.clone()
+            void caches.open(CACHE_NAME).then((cache) => cache.put(request, clone))
+          }
+          return response
+        })
+        .catch(async () => {
+          const cached = await caches.match(request)
+          if (cached) return cached
+          const fallback = await caches.match(url.pathname === '/en' || url.pathname.startsWith('/en/') ? '/en' : '/it')
+          if (fallback) return fallback
+          return new Response('Offline', {
+            status: 503,
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+          })
+        }),
+    )
+  }
 })

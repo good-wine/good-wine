@@ -23,13 +23,15 @@ const generateSvg = (
 
 export async function GET(request: Request) {
   const { pathname } = new URL(request.url)
-  const slug = pathname.split('/').filter(Boolean).at(-2)
+  const segments = pathname.split('/').filter(Boolean)
+  const slug = segments.at(-2)
+  const locale = segments[0] === 'en' ? 'en' : 'it'
 
   if (!slug) {
     return new Response('Not found', { status: 404 })
   }
 
-  const post = getPost(slug)
+  const post = getPost(slug, locale)
   if (!post) {
     return new Response('Not found', { status: 404 })
   }

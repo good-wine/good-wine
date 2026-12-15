@@ -1,25 +1,11 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
-import { env } from '@/lib/env'
 
-const SITE_DOMAIN = 'www.goodwine.click'
-const SITE_URL = `https://${SITE_DOMAIN}`
 const LOCALES = ['it', 'en'] as const
 const DEFAULT_LOCALE = 'it'
 
 export function proxy(request: NextRequest) {
-  const { nextUrl, headers } = request
-  const host = headers.get('host') ?? ''
-  const proto = headers.get('x-forwarded-proto') ?? 'http'
-  const isHttps = proto === 'https'
-  const isDevelopment = env().NODE_ENV === 'development'
-  const isVercelHost = host.endsWith('.vercel.app')
-
-  // Redirect canonico host + HTTPS (solo in produzione, esclusi gli URL di deployment Vercel)
-  if (!isDevelopment && !isVercelHost && (host !== SITE_DOMAIN || !isHttps)) {
-    const target = `${SITE_URL}${nextUrl.pathname}${nextUrl.search}`
-    return NextResponse.redirect(target, 308)
-  }
+  const { nextUrl } = request
 
   const { pathname } = nextUrl
 

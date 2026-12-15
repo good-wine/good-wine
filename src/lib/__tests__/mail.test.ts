@@ -45,4 +45,24 @@ describe('SMTP transport security', () => {
       envSpy.mockRestore()
     }
   })
+
+  it('reports failure instead of pretending to send in production console mode', async () => {
+    const config = environment.env()
+    const envSpy = vi.spyOn(environment, 'env').mockReturnValue({
+      ...config,
+      NODE_ENV: 'production',
+      MAIL_MODE: 'console',
+    })
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    try {
+      const result = await sendMail({ to: 'recipient@example.test', subject: 'Test', text: 'Test' })
+      expect(result.ok).toBe(false)
+      expect(result.error).toContain('non configurato')
+      expect(consoleError).toHaveBeenCalled()
+    } finally {
+      envSpy.mockRestore()
+      consoleError.mockRestore()
+    }
+  })
 })

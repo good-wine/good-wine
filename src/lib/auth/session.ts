@@ -37,7 +37,7 @@ function sessionIdFromToken(token: string) {
 function cookieOptions() {
   return {
     httpOnly: true,
-    secure: env().APP_URL.startsWith('https://'),
+    secure: env().NODE_ENV === 'production' || env().APP_URL.startsWith('https://'),
     sameSite: 'lax' as const,
     path: '/',
     maxAge: env().SESSION_TTL_DAYS * 24 * 60 * 60,

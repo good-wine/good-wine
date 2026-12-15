@@ -1,14 +1,15 @@
 import type { NextConfig } from 'next'
-import { withSentryConfig } from '@sentry/nextjs'
 import createBundleAnalyzer from '@next/bundle-analyzer'
 
 const withBundleAnalyzer = createBundleAnalyzer({
   enabled: process.env.ANALYZE === 'true',
 })
 
+const isDevelopment = process.env.NODE_ENV === 'development'
+
 const cspDirectives = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+  `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "connect-src 'self'",
@@ -25,6 +26,9 @@ const securityHeaders = [
   { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'X-DNS-Prefetch-Control', value: 'on' },
+  { key: 'X-Permitted-Cross-Domain-Policies', value: 'none' },
+  { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+  { key: 'Cross-Origin-Resource-Policy', value: 'same-origin' },
   {
     key: 'Permissions-Policy',
     value: 'camera=(), microphone=(), geolocation=(), payment=(self), browsing-topics=()',
@@ -45,12 +49,25 @@ const nextConfig: NextConfig = {
   transpilePackages: ['@buonvino/react'],
   serverExternalPackages: [],
   allowedDevOrigins: ['192.168.188.47'],
-  turbopack: {},
+  turbopack: {
+    // Il pacchetto pubblicato espone la condizione `development` su `./src/index.ts`,
+    // che non fa parte del tarball npm: in dev aliasiamo direttamente il bundle ESM.
+    resolveAlias: {
+      '@buonvino/react': './node_modules/@buonvino/react/dist/index.js',
+    },
+  },
   images: {
     formats: ['image/avif', 'image/webp'],
   },
   async headers() {
     return [
+      {
+        source: '/sw.js',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' },
+          { key: 'Service-Worker-Allowed', value: '/' },
+        ],
+      },
       {
         source: '/:path*',
         headers: securityHeaders,
@@ -59,4 +76,4 @@ const nextConfig: NextConfig = {
   },
 }
 
-export default withSentryConfig(withBundleAnalyzer(nextConfig), { silent: true })
+export default withBundleAnalyzer(nextConfig)

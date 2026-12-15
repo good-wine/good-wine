@@ -64,6 +64,15 @@ export function parseEnvironment(source: NodeJS.ProcessEnv): Env {
   if (value.NODE_ENV === 'production' && !value.ADMIN_PASSWORD) {
     throw new Error('ADMIN_PASSWORD è obbligatoria in produzione.')
   }
+  if (
+    value.NODE_ENV === 'production' &&
+    (!value.APP_URL.startsWith('https://') ||
+      /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(value.APP_URL))
+  ) {
+    throw new Error(
+      'APP_URL deve essere un URL HTTPS pubblico in produzione (es. https://www.goodwine.click).',
+    )
+  }
   if (value.NODE_ENV === 'production' && value.NEXI_MODE === 'mock') {
     throw new Error('NEXI_MODE=mock non è ammesso in produzione. Configura NEXI_MODE=live.')
   }
@@ -91,8 +100,20 @@ export function parseEnvironment(source: NodeJS.ProcessEnv): Env {
   if (value.MAIL_MODE === 'smtp' && (!value.SMTP_USER || !value.SMTP_PASS)) {
     throw new Error('SMTP_USER e SMTP_PASS sono obbligatorie quando MAIL_MODE=smtp.')
   }
+  if (
+    value.NODE_ENV === 'production' &&
+    value.MAIL_MODE === 'smtp' &&
+    /@(?:[^@\s]+\.)?local\b/i.test(value.MAIL_FROM)
+  ) {
+    throw new Error('MAIL_FROM deve essere un indirizzo pubblico in produzione.')
+  }
 
   return value
+}
+
+export function isPlaceholderValue(value: string | undefined): boolean {
+  if (!value) return true
+  return /^REPLACE_WITH_|placeholder|changeme/i.test(value.trim())
 }
 
 export function env(): Env {

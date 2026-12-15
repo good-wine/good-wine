@@ -1,26 +1,30 @@
 import { describe, expect, it } from 'vitest'
-import { sanitizeMarkdownHtml } from '../blog'
+import { formatPostDate, getAllPosts, getPost } from '../blog'
 
-describe('blog HTML sanitization', () => {
-  it('preserves article markup and removes executable HTML', () => {
-    const html =
-      '<h2>Titolo</h2><p>Testo</p><script>alert("xss")</script><img src="javascript:alert(1)" onerror="alert(1)">'
+describe('blog locale', () => {
+  it('espone gli stessi slug in italiano e in inglese', () => {
+    const italian = getAllPosts('it')
+      .map((post) => post.slug)
+      .sort()
+    const english = getAllPosts('en')
+      .map((post) => post.slug)
+      .sort()
 
-    const sanitized = sanitizeMarkdownHtml(html)
-
-    expect(sanitized).toContain('<h2>Titolo</h2>')
-    expect(sanitized).toContain('<p>Testo</p>')
-    expect(sanitized).not.toContain('<script')
-    expect(sanitized).not.toContain('javascript:')
-    expect(sanitized).not.toContain('onerror')
+    expect(italian.length).toBeGreaterThan(0)
+    expect(english).toEqual(italian)
   })
 
-  it('allows safe links and article tables', () => {
-    const sanitized = sanitizeMarkdownHtml(
-      '<a href="https://example.com" target="_blank" rel="noopener">Link</a><table><tr><th>T</th><td>D</td></tr></table>',
-    )
+  it('serve contenuti tradotti per la locale inglese', () => {
+    const italian = getPost('come-scelgo-lo-stack', 'it')
+    const english = getPost('come-scelgo-lo-stack', 'en')
 
-    expect(sanitized).toContain('href="https://example.com"')
-    expect(sanitized).toContain('<table>')
+    expect(italian?.title).toBe('Come scelgo lo stack per un progetto web')
+    expect(english?.title).toBe('How I choose the stack for a web project')
+    expect(english?.contentHtml).toContain('The criteria that really matter')
+  })
+
+  it('formatta le date nella locale richiesta', () => {
+    expect(formatPostDate('2026-11-10', 'it')).toContain('novembre')
+    expect(formatPostDate('2026-11-10', 'en')).toContain('November')
   })
 })

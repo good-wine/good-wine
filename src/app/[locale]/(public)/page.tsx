@@ -261,7 +261,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     .slice(0, 4)
   const featuredProjects = getProjects(currentLocale).slice(0, 3)
   const skillGroups = getSkillGroups(currentLocale)
-  const posts = getAllPosts().slice(0, 3)
+  const posts = getAllPosts(currentLocale).slice(0, 3)
 
   return (
     <>

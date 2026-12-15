@@ -16,10 +16,12 @@ Use pnpm for project commands:
 - `pnpm format:check` - verify Prettier formatting.
 - `pnpm format` - format TypeScript, TSX, CSS, Markdown, and JSON files.
 - `pnpm test` - run the full Vitest suite.
-- `pnpm test:e2e` - run the Playwright browser smoke tests (Chromium).
+- `pnpm test:e2e` - run the Playwright browser smoke and accessibility tests (Chromium).
 - `pnpm test:watch` - run Vitest in watch mode.
 - `pnpm test:coverage` - run tests with V8 coverage.
-- `pnpm check` - run typecheck, lint, and tests in sequence.
+- `pnpm audit` - run `pnpm audit --prod --audit-level=high`.
+- `pnpm audit:prod` - run the production Playwright audit against `AUDIT_BASE_URL` (default `http://127.0.0.1:3200`).
+- `pnpm check` - run typecheck, lint, audit, and tests in sequence.
 
 Run one test file directly with `pnpm vitest run src/lib/services/booking-service.test.ts` (adjust the path). Vitest also accepts a test-name filter:
 
@@ -40,8 +42,8 @@ Database commands use Drizzle Kit:
 
 ## Architecture
 
-- `src/app/(public)/` contains public marketing, blog, portfolio, service, legal, and contact pages. `(public)/layout.tsx` supplies the shared `PageShell`, header, and footer.
-- `src/app/(auth)/` contains login, registration, email verification, and password recovery pages. `src/app/(account)/dashboard/` is the customer area; `src/app/(admin)/admin/` is the admin area.
+- `src/app/[locale]/(public)/` contains public marketing, blog, portfolio, service, legal, and contact pages. `(public)/layout.tsx` supplies the shared `PageShell`, header, and footer.
+- `src/app/[locale]/(auth)/` contains login, registration, email verification, and password recovery pages. `src/app/[locale]/(account)/dashboard/` is the customer area; `src/app/[locale]/(admin)/admin/` is the admin area.
 - `src/app/api/` contains Next.js route handlers. Route handlers are thin HTTP boundaries: validate and authorize the request, call a service, and return JSON.
 - `src/lib/services/` contains domain operations. Services receive a Drizzle `DatabaseClient`, keep booking, auth, company, availability, contact, admin, and payment behavior out of route handlers, and raise `AppError` for domain failures.
 - `src/lib/db/schema.ts` is the Drizzle schema source of truth. `src/lib/db/client.ts` configures SQLite, enables foreign keys/WAL/busy timeout, exposes the singleton database, and runs migrations.
@@ -50,7 +52,7 @@ Database commands use Drizzle Kit:
 - `src/lib/api.ts` provides `handleApi`, `parseBody`, `json`, `errorResponse`, same-origin CSRF checks, and API user/admin guards.
 - `src/config/` contains site metadata and the portfolio/catalog/service/skills content used by public pages.
 - `src/components/` contains shared marketing and site UI. UI primitives come from `@buonvino/react`; `src/components/providers.tsx` is the theme/toaster provider.
-- `public/` contains static assets. `src/app/sitemap.ts` generates the sitemap from current content, and `/api/health` checks database connectivity. `drizzle/` contains committed SQLite migrations.
+- `public/` contains static assets (manifest, icons, service worker). `src/app/sitemap.ts` generates the sitemap from current content, `src/app/robots.ts` generates localized robots rules, and `/api/health` checks database connectivity. `drizzle/` contains committed SQLite migrations.
 
 ## Code conventions
 
@@ -63,7 +65,7 @@ Database commands use Drizzle Kit:
 - Preserve the existing status and enum design in `src/lib/db/schema.ts` when changing domain state. Add or update Drizzle migrations instead of editing migrated database state directly.
 - Use the existing session and password helpers; raw session tokens are cookie values, while `sessions.id` stores a SHA-256 HMAC of the token.
 - Keep secrets and environment-dependent configuration in `src/lib/env.ts`; do not read arbitrary `process.env` values in route or service code.
-- The Nexi integration has `mock` and `live` modes. Live mode requires API/webhook configuration; production requires `NEXI_MODE=live` and rejects demo seed data.
-- Production requires an explicit `ADMIN_PASSWORD`. Authenticated SMTP connections must use TLS; port 465 uses implicit TLS and other ports require STARTTLS.
+- The Nexi integration has `mock` and `live` modes. Live mode requires API/webhook configuration; production requires `NEXI_MODE=live` and rejects demo seed data. Placeholder credentials or test base URLs block `live` payments with an explicit error instead of sending network requests.
+- Production requires an explicit `ADMIN_PASSWORD` and a public HTTPS `APP_URL`. Authenticated SMTP connections must use TLS; port 465 uses implicit TLS and other ports require STARTTLS. In production `MAIL_MODE=console` logs an error and returns `{ ok: false }` instead of claiming success.
 - User-facing copy is Italian. Preserve Italian validation and API messages unless the change explicitly targets an English surface.
 - Tests are Vitest files under `src/**/*.test.ts` or `tests/**/*.test.ts`. Shared setup mocks Next navigation/headers/themes and migrates an in-memory SQLite database before tests. Add database cleanup for new tables to `tests/setup.ts`.

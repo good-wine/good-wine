@@ -22,10 +22,11 @@ Sito personale + area clienti/admin: Next.js 16 App Router, React 19, TypeScript
 - `pnpm test` / `pnpm vitest run <file>` — Vitest. Un solo file: `pnpm vitest run src/lib/services/__tests__/booking-service.test.ts`; filtro per nome: `-t "nome"`. `@/` risolve su `src/`.
 - `pnpm check` — typecheck → lint → audit → test. Non include Playwright: per le modifiche UI esegui `pnpm test:e2e` a parte.
 - `pnpm test:e2e` — Playwright/Chromium (progetto singolo, `workers: 1`). Avvia `pnpm dev --hostname 127.0.0.1 --port 3100` da sé e riusa un server già attivo fuori CI; sovrascrivi con `PLAYWRIGHT_BASE_URL`.
-- `pnpm audit` — `|| true`, non blocca mai CI.
+- `pnpm audit` — `pnpm audit --prod --audit-level=high`, fallisce su vulnerabilità high/critical.
+- `pnpm audit:prod` — audit Playwright delle rotte in produzione (richiede un server già avviato e `AUDIT_BASE_URL`, default `http://127.0.0.1:3200`).
 - DB: `pnpm db:generate` (nuova migrazione da `src/lib/db/schema.ts`), `pnpm db:migrate` (applica `drizzle/`), `pnpm db:push` (evita: salta le migrazioni committate), `pnpm db:seed`, `pnpm db:reset` (solo file locale: cancella il DB), `pnpm setup` (migra e semina).
 
-CI esegue `pnpm check` poi `pnpm build`. Il deploy su Vercel parte solo se `VERCEL_TOKEN` è impostato.
+CI esegue `pnpm check`, `pnpm build`, Playwright (`pnpm test:e2e`) e l'audit produzione (`pnpm audit:prod`). Il deploy su Vercel parte solo se `VERCEL_TOKEN` è impostato.
 
 ## Database
 
@@ -41,11 +42,11 @@ CI esegue `pnpm check` poi `pnpm build`. Il deploy su Vercel parte solo se `VERC
 - Handler sottili: `handleApi(...)` (CSRF same-origin + errori JSON uniformi), `parseBody(request, schema)` con schemi da `src/lib/validation.ts`, `requireApiUser()`/`requireApiAdmin()`, poi il service.
 - Mai fidarsi di prezzo, stato pagamento o proprietà inviati dal client: prezzi e IVA derivano da `src/config/catalog.ts` (`priceFor`, `VAT_RATE = 22`).
 - Guardie pagine: `requireUser()`/`requireAdmin()` in `src/lib/auth/guards.ts`. I cookie di sessione contengono il token grezzo; `sessions.id` memorizza l'HMAC-SHA256 del token.
-- `src/lib/env.ts` è l'unico modulo dell'app che parse/valida `process.env` (produzione: `SESSION_SECRET` esplicita, `ADMIN_PASSWORD`, `NEXI_MODE=live`, niente `SEED_DEMO`). `drizzle.config.ts` legge `DATABASE_URL`/`DATABASE_PATH`/`DATABASE_AUTH_TOKEN` direttamente per le migrazioni: per `db:generate`/`db:migrate` esporta le variabili o carica `.env.local`. Aggiungi nuove variabili in `env.ts` e specchiale nel mock di `tests/setup.ts` (già leggermente fuori sync).
+- `src/lib/env.ts` è l'unico modulo dell'app che parse/valida `process.env` (produzione: `APP_URL` HTTPS pubblico, `SESSION_SECRET` esplicita, `ADMIN_PASSWORD`, `NEXI_MODE=live`, niente `SEED_DEMO`; con `NEXI_MODE=live` placeholder o URL di test bloccano i pagamenti con un errore esplicito). `drizzle.config.ts` legge `DATABASE_URL`/`DATABASE_PATH`/`DATABASE_AUTH_TOKEN` direttamente per le migrazioni: per `db:generate`/`db:migrate` esporta le variabili o carica `.env.local`. Aggiungi nuove variabili in `env.ts` e specchiale nel mock di `tests/setup.ts` (già leggermente fuori sync).
 - Header di sicurezza e CSP in `next.config.ts` (`headers()`); `src/proxy.ts` fa solo il redirect canonico host+HTTPS verso `www.goodwine.click` in produzione.
 - `@buonvino/react` sono le primitive UI (traspilate in `next.config.ts`); componenti dell'app in `src/components/`. `src/app/globals.css` contiene override intenzionali dei design token: non "ripulirli".
-- `next.config.ts` è avvolto da `withSentryConfig` (config `sentry.*.config.ts` in root): mantieni il wrapper se modifichi il config.
-- Post nel `content/blog/` (frontmatter `title`, `excerpt`, `date`; `draft: true` nasconde il post). Altri contenuti del sito in `src/config/`.
+- `next.config.ts` è avvolto da `withBundleAnalyzer` (attivo con `ANALYZE=true pnpm build`): mantieni il wrapper se modifichi il config.
+- Post nel `content/blog/` (italiano) e `content/blog/en/` (inglese, stessi slug; frontmatter `title`, `excerpt`, `date`; `draft: true` nasconde il post). Altri contenuti del sito in `src/config/`.
 - Form: react-hook-form + `zodResolver` + schemi da `src/lib/validation.ts`.
 
 ## Flusso di registrazione

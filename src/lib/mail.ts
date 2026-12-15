@@ -1,5 +1,5 @@
 import nodemailer, { type Transporter } from 'nodemailer'
-import { env, isProduction } from './env'
+import { env } from './env'
 
 export type MailInput = {
   to: string
@@ -38,11 +38,13 @@ export async function sendMail(input: MailInput): Promise<{ ok: boolean; error?:
   const config = env()
 
   if (config.MAIL_MODE === 'console') {
-    if (isProduction()) {
-      console.warn(`[mail] modalità console in produzione: email a ${input.to} non inviata.`)
-    } else {
-      console.info(`\n[mail] A: ${input.to}\nOggetto: ${input.subject}\n${input.text}\n`)
+    if (config.NODE_ENV === 'production') {
+      console.error(
+        `[mail] MAIL_MODE=console in produzione: email a ${input.to} non inviata. Configura SMTP_HOST/SMTP_USER/SMTP_PASS e MAIL_MODE=smtp.`,
+      )
+      return { ok: false, error: 'Trasporto email non configurato in produzione.' }
     }
+    console.info(`\n[mail] A: ${input.to}\nOggetto: ${input.subject}\n${input.text}\n`)
     return { ok: true }
   }
 

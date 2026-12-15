@@ -25,3 +25,56 @@ jobs:
 
       - run: pnpm check
       - run: pnpm build
+
+  e2e:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_PATH: ./data/ci.db
+      SESSION_SECRET: ci-session-secret-with-at-least-32-characters
+      ADMIN_PASSWORD: CiAdminPassword123!
+      MAIL_MODE: console
+      NEXI_MODE: mock
+      SEED_DEMO: 'false'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm exec playwright install --with-deps chromium
+
+      - run: pnpm db:migrate
+      - run: pnpm test:e2e
+
+      - name: Production build
+        env:
+          APP_URL: https://www.goodwine.click
+          NEXI_MODE: live
+          NEXI_API_KEY: ci-placeholder-key
+          NEXI_WEBHOOK_SECRET: ci-placeholder-webhook
+        run: pnpm build
+
+      - name: Production audit
+        env:
+          NODE_ENV: production
+          APP_URL: https://www.goodwine.click
+          NEXI_MODE: live
+          NEXI_API_KEY: ci-placeholder-key
+          NEXI_WEBHOOK_SECRET: ci-placeholder-webhook
+          DATABASE_PATH: ./data/audit.db
+        run: |
+          pnpm db:migrate
+          pnpm start --hostname 127.0.0.1 --port 3200 > /tmp/next-start.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:3200/api/health > /dev/null; then break; fi
+            sleep 1
+          done
+          AUDIT_BASE_URL=http://127.0.0.1:3200 pnpm audit:prod

@@ -6,6 +6,7 @@ import { parseEnvironment } from '../env'
 
 const productionConfig: NodeJS.ProcessEnv = {
   NODE_ENV: 'production',
+  APP_URL: 'https://www.goodwine.click',
   SESSION_SECRET: 'production-session-secret-with-at-least-32-characters',
   ADMIN_PASSWORD: 'UniqueProductionSecret123!',
   NEXI_MODE: 'live',
@@ -34,6 +35,22 @@ describe('environment validation', () => {
     expect(() => parseEnvironment({ ...productionConfig, SEED_DEMO: 'true' })).toThrow(
       'SEED_DEMO non è ammesso in produzione',
     )
+  })
+
+  it('requires an HTTPS public APP_URL in production', () => {
+    expect(() => parseEnvironment({ ...productionConfig, APP_URL: undefined })).toThrow(
+      'APP_URL deve essere un URL HTTPS pubblico in produzione',
+    )
+    expect(() =>
+      parseEnvironment({ ...productionConfig, APP_URL: 'http://www.goodwine.click' }),
+    ).toThrow('APP_URL deve essere un URL HTTPS pubblico in produzione')
+    expect(() =>
+      parseEnvironment({ ...productionConfig, APP_URL: 'https://localhost:3000' }),
+    ).toThrow('APP_URL deve essere un URL HTTPS pubblico in produzione')
+  })
+
+  it('accepts a complete production configuration', () => {
+    expect(parseEnvironment(productionConfig).APP_URL).toBe('https://www.goodwine.click')
   })
 
   it('does not provide a default administrator password outside production', () => {
