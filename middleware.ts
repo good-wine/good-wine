@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
-import { locales, defaultLocale, pathnames } from '@/i18n/routing'
+import { locales, defaultLocale } from './src/i18n/routing'
 
 export function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname
