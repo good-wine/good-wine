@@ -1,14 +1,13 @@
 'use client'
 
-import { ThemeProvider } from 'next-themes'
-import type { ReactNode } from 'react'
+import type React from 'react'
 import { Toaster } from '@buonvino/react'
 
-export function Providers({ children }: { children: ReactNode }) {
+export function Providers({ children }: { children: React.ReactNode }) {
   return (
-    <ThemeProvider attribute="class" disableTransitionOnChange>
+    <>
       {children}
       <Toaster position="top-right" richColors closeButton />
-    </ThemeProvider>
+    </>
   )
 }

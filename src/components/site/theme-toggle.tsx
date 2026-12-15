@@ -1,18 +1,19 @@
 'use client'
 
 import type React from 'react'
-import { useTheme } from 'next-themes'
 import { useEffect, useState } from 'react'
 import { Moon, Monitor, Sun } from 'lucide-react'
 import { Button } from '@buonvino/react'
 import { useT } from '@/i18n/TProvider'
 
 type Preference = 'auto' | 'light' | 'dark'
+type ResolvedTheme = 'light' | 'dark'
 
 const PREFERENCES: readonly Preference[] = ['auto', 'light', 'dark']
 const PREF_KEY = 'buonvino-theme-preference'
 
 function getStoredPreference(): Preference {
+  if (typeof window === 'undefined') return 'auto'
   try {
     const value = localStorage.getItem(PREF_KEY)
     return value === 'auto' || value === 'light' || value === 'dark' ? value : 'auto'
@@ -21,24 +22,58 @@ function getStoredPreference(): Preference {
   }
 }
 
-function isNight(): boolean {
+function resolveTheme(preference: Preference): ResolvedTheme {
+  if (preference === 'light') return 'light'
+  if (preference === 'dark') return 'dark'
   const hour = new Date().getHours()
-  return hour < 7 || hour >= 20
+  return hour < 7 || hour >= 20 ? 'dark' : 'light'
+}
+
+function applyTheme(theme: ResolvedTheme) {
+  if (typeof document === 'undefined') return
+  if (theme === 'dark') {
+    document.documentElement.classList.add('dark')
+  } else {
+    document.documentElement.classList.remove('dark')
+  }
+}
+
+export function useTheme() {
+  const [preference, setPreference] = useState<Preference>(getStoredPreference)
+
+  function setTheme(next: Preference) {
+    setPreference(next)
+    try {
+      localStorage.setItem(PREF_KEY, next)
+    } catch {}
+    applyTheme(resolveTheme(next))
+  }
+
+  // Applica il tema risolto dopo l'idratazione: evita mismatch con il server.
+  useEffect(() => {
+    applyTheme(resolveTheme(preference))
+  }, [preference])
+
+  return { setTheme, preference }
 }
 
 export function ThemeToggle() {
-  const { setTheme } = useTheme()
+  const { setTheme, preference } = useTheme()
   const { t } = useT()
-  const [preference, setPreference] = useState<Preference>(getStoredPreference)
 
-  // Applica la preferenza: in modalità auto si ricalcola in base all'ora corrente.
-  useEffect(() => {
-    const effective = preference === 'auto' ? (isNight() ? 'dark' : 'light') : preference
-    setTheme(effective)
-    try {
-      localStorage.setItem(PREF_KEY, preference)
-    } catch {}
-  }, [preference, setTheme])
+  if (typeof window === 'undefined') {
+    return (
+      <Button
+        variant="ghost"
+        size="icon"
+        className="touch-target"
+        aria-label={t('theme-toggle', 'caricamento-tema')}
+        disabled
+      >
+        <Moon className="size-5" />
+      </Button>
+    )
+  }
 
   const nextIndex = (PREFERENCES.indexOf(preference) + 1) % PREFERENCES.length
   const nextPreference: Preference = PREFERENCES[nextIndex]!
@@ -55,8 +90,6 @@ export function ThemeToggle() {
     dark: <Moon className="size-5" />,
   }
 
-  const effective = preference === 'auto' ? (isNight() ? 'dark' : 'light') : preference
-
   return (
     <Button
       variant="ghost"
@@ -64,9 +97,9 @@ export function ThemeToggle() {
       className="touch-target"
       suppressHydrationWarning
       aria-label={labels[nextPreference]}
-      onClick={() => setPreference(nextPreference)}
+      onClick={() => setTheme(nextPreference)}
     >
-      {icons[effective]}
+      {icons[preference]}
     </Button>
   )
 }
