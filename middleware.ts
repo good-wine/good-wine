@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
-import { locales, defaultLocale } from './src/i18n/routing'
+
+const locales = ['it', 'en'] as const
+const defaultLocale = 'it' as const
 
 export function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname
