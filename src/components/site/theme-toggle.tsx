@@ -7,50 +7,55 @@ import { Moon, Monitor, Sun } from 'lucide-react'
 import { Button } from '@buonvino/react'
 import { useT } from '@/i18n/TProvider'
 
-type Theme = 'system' | 'light' | 'dark'
+type Preference = 'auto' | 'light' | 'dark'
 
-const THEMES: readonly Theme[] = ['system', 'light', 'dark']
+const PREFERENCES: readonly Preference[] = ['auto', 'light', 'dark']
+const PREF_KEY = 'buonvino-theme-preference'
+
+function getStoredPreference(): Preference {
+  try {
+    const value = localStorage.getItem(PREF_KEY)
+    return value === 'auto' || value === 'light' || value === 'dark' ? value : 'auto'
+  } catch {
+    return 'auto'
+  }
+}
+
+function isNight(): boolean {
+  const hour = new Date().getHours()
+  return hour < 7 || hour >= 20
+}
 
 export function ThemeToggle() {
-  const { theme, setTheme } = useTheme()
+  const { setTheme } = useTheme()
   const { t } = useT()
-  const [mounted, setMounted] = useState(false)
+  const [preference, setPreference] = useState<Preference>(getStoredPreference)
 
+  // Applica la preferenza: in modalità auto si ricalcola in base all'ora corrente.
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMounted(true)
-  }, [])
+    const effective = preference === 'auto' ? (isNight() ? 'dark' : 'light') : preference
+    setTheme(effective)
+    try {
+      localStorage.setItem(PREF_KEY, preference)
+    } catch {}
+  }, [preference, setTheme])
 
-  if (!mounted) {
-    return (
-      <Button
-        variant="ghost"
-        size="icon"
-        className="touch-target"
-        aria-label={t('theme-toggle', 'caricamento-tema')}
-        disabled
-      >
-        <Moon className="size-5" />
-      </Button>
-    )
-  }
+  const nextIndex = (PREFERENCES.indexOf(preference) + 1) % PREFERENCES.length
+  const nextPreference: Preference = PREFERENCES[nextIndex]!
 
-  const resolved: Theme =
-    theme === 'system' || theme === 'light' || theme === 'dark' ? theme : 'system'
-  const nextIndex = (THEMES.indexOf(resolved) + 1) % THEMES.length
-  const next: Theme = THEMES[nextIndex]!
-
-  const labels: Record<Theme, string> = {
-    system: t('theme-toggle', 'usa-tema-sistema'),
+  const labels: Record<Preference, string> = {
+    auto: t('theme-toggle', 'tema-automatico'),
     light: t('theme-toggle', 'passa-tema-chiaro'),
     dark: t('theme-toggle', 'passa-tema-scuro'),
   }
 
-  const icons: Record<Theme, React.ReactElement> = {
-    system: <Monitor className="size-5" />,
+  const icons: Record<Preference, React.ReactElement> = {
+    auto: <Monitor className="size-5" />,
     light: <Sun className="size-5" />,
     dark: <Moon className="size-5" />,
   }
+
+  const effective = preference === 'auto' ? (isNight() ? 'dark' : 'light') : preference
 
   return (
     <Button
@@ -58,10 +63,10 @@ export function ThemeToggle() {
       size="icon"
       className="touch-target"
       suppressHydrationWarning
-      aria-label={labels[next]}
-      onClick={() => setTheme(next)}
+      aria-label={labels[nextPreference]}
+      onClick={() => setPreference(nextPreference)}
     >
-      {icons[next]}
+      {icons[effective]}
     </Button>
   )
 }

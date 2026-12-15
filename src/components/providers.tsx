@@ -6,7 +6,7 @@ import { Toaster } from '@buonvino/react'
 
 export function Providers({ children }: { children: ReactNode }) {
   return (
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+    <ThemeProvider attribute="class" defaultTheme="light" disableTransitionOnChange>
       {children}
       <Toaster position="top-right" richColors closeButton />
     </ThemeProvider>
