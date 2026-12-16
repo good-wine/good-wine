@@ -19,10 +19,15 @@ export function middleware(request: NextRequest) {
   }
 
   // In produzione blocca le rotte servizi e contatti (nascoste al pubblico)
-  if (
-    isProduction &&
-    (pathname.startsWith('/servizi/') || pathname.startsWith('/contatti/'))
-  ) {
+  // Gestisce sia /servizi/ che /it/servizi/ e /en/servizi/
+  const isHiddenRoute = LOCALES.some(
+    (locale) =>
+      pathname === `/${locale}/servizi` ||
+      pathname.startsWith(`/${locale}/servizi/`) ||
+      pathname === `/${locale}/contatti` ||
+      pathname.startsWith(`/${locale}/contatti/`),
+  )
+  if (isProduction && isHiddenRoute) {
     return NextResponse.rewrite(new URL('/it/pagina-inesistente', request.url))
   }
 
