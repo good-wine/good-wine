@@ -43,7 +43,7 @@ export default async function NewBookingPage({ params }: { params: Promise<{ loc
         <p className="mt-2 text-muted-foreground">{t('new-booking-desc')}</p>
       </header>
       {!permission.allowed ? (
-        <section className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-5">
+        <section className="rounded-xl border border-[var(--color-amber-500)]/40 bg-[var(--color-amber-500)]/10 p-5">
           <h2 className="font-semibold">{t('booking-unavailable-title')}</h2>
           <p className="mt-2 text-sm">{permission.reason}</p>
           {!user.emailVerifiedAt && (

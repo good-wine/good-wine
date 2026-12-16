@@ -52,6 +52,21 @@
   --radius-2xl: 1.5rem;
   --radius-full: 9999px;
 
+  /* Dimensioni tipografia coerenti */
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+
+  /* Colori di stato (warning, success) */
+  --color-amber-500: #f59e0b;
+  --color-amber-500/10: rgba(245, 158, 11, 0.1);
+  --color-amber-500/40: rgba(245, 158, 11, 0.4);
+  --color-emerald-500: #10b981;
+  --color-emerald-500/10: rgba(16, 185, 129, 0.1);
+  --color-emerald-600: #059669;
+  --color-emerald-700: #047857;
+  --color-emerald-900: #064e3b;
+
   --shadow-card: 0 1px 3px 0 rgb(26 25 24 / 0.08), 0 4px 12px -4px rgb(26 25 24 / 0.06);
   --shadow-card-hover: 0 10px 30px -10px rgb(26 25 24 / 0.12), 0 2px 8px -2px rgb(107 45 60 / 0.12);
   --shadow-glass: 0 8px 32px 0 rgba(26, 25, 24, 0.12);

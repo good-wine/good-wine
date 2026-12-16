@@ -29,7 +29,7 @@ function Toast({ id, title, description, variant = 'default', action, open = tru
     default: 'bg-background text-foreground border-border',
     destructive: 'bg-destructive text-destructive-foreground border-destructive/30',
     warning: 'bg-orange-500/10 text-orange-900 border-orange-500/30',
-    success: 'bg-emerald-500/10 text-emerald-900 border-emerald-500/30',
+    success: 'bg-[var(--color-emerald-500)]/10 text-emerald-900 border-emerald-500/30',
   }
 
   const handleDismiss = () => dismissToast(id)

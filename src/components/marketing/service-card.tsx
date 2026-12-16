@@ -47,7 +47,7 @@ export function ServiceCard({
   return (
     <Card
       className={cn(
-        'group relative flex h-full flex-col overflow-hidden border-border/80 bg-card/80 glass-panel fade-in-up hover-lift hover:shadow-card-hover transition-all duration-500',
+        'group relative flex h-full flex-col overflow-hidden border-border/80 bg-card/80 glass-panel-adaptive fade-in-up hover-lift hover:shadow-card-hover transition-all duration-500',
         className,
       )}
     >
@@ -63,7 +63,7 @@ export function ServiceCard({
           <Badge
             variant={service.featured ? 'outline' : 'secondary'}
             className={cn(
-              'shrink-0 text-[10px] font-semibold tracking-[0.12em] uppercase',
+              'shrink-0 font-semibold tracking-[0.12em] uppercase',
               service.featured
                 ? 'border-primary bg-primary/10 text-primary shadow-sm shadow-primary/20'
                 : 'border-border/50 bg-muted/40 text-muted-foreground',

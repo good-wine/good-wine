@@ -21,8 +21,8 @@ export async function generateMetadata({
 }
 
 const statusStyles: Record<string, string> = {
-  pending: 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300',
-  confirmed: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300',
+  pending: 'border-[var(--color-amber-500)]/30 bg-[var(--color-amber-500)]/10 text-[var(--color-amber-500)] dark:text-[var(--color-amber-500)]',
+  confirmed: 'border-emerald-500/30 bg-[var(--color-emerald-500)]/10 text-emerald-800 dark:text-emerald-300',
   cancelled: 'border-border bg-muted/40 text-muted-foreground',
   completed: 'border-primary/20 bg-primary/5 text-primary',
 }

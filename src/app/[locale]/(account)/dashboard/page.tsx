@@ -86,11 +86,11 @@ export default async function CustomerDashboardPage({
 
       {!user.emailVerifiedAt && (
         <section
-          className="flex flex-col gap-4 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-4 rounded-xl border border-[var(--color-amber-500)]/40 bg-[var(--color-amber-500)]/10 p-4 sm:flex-row sm:items-center sm:justify-between"
           aria-labelledby="verify-title"
         >
           <div className="flex items-start gap-3">
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--color-amber-500)]/15 text-[var(--color-amber-500)] dark:text-[var(--color-amber-500)]">
               <MailCheck className="size-4" aria-hidden />
             </span>
             <div>
@@ -104,9 +104,9 @@ export default async function CustomerDashboardPage({
         </section>
       )}
       {user.company?.status === 'pending' && (
-        <p className="flex items-start gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm">
+        <p className="flex items-start gap-3 rounded-xl border border-[var(--color-amber-500)]/40 bg-[var(--color-amber-500)]/10 p-4 text-sm">
           <Building2
-            className="mt-0.5 size-4 shrink-0 text-amber-700 dark:text-amber-300"
+            className="mt-0.5 size-4 shrink-0 text-[var(--color-amber-500)] dark:text-[var(--color-amber-500)]"
             aria-hidden
           />
           {t('company-pending')}
@@ -245,14 +245,14 @@ export default async function CustomerDashboardPage({
             {user.emailVerifiedAt ? (
               <>
                 <ShieldCheck
-                  className="size-3.5 text-emerald-600 dark:text-emerald-400"
+                  className="size-3.5 text-emerald-600 dark:text-[var(--color-emerald-500)]"
                   aria-hidden
                 />
                 {t('email-verified')}
               </>
             ) : (
               <>
-                <MailCheck className="size-3.5 text-amber-700 dark:text-amber-300" aria-hidden />
+                <MailCheck className="size-3.5 text-[var(--color-amber-500)] dark:text-[var(--color-amber-500)]" aria-hidden />
                 {t('email-unverified')}
               </>
             )}

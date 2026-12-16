@@ -86,7 +86,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
                   status="success"
                   label={tCommon('disponibilita')}
                   showDot
-                  className="border-emerald-700/25 bg-emerald-600/10 text-emerald-900 dark:border-emerald-300/25 dark:bg-emerald-400/10 dark:text-emerald-100"
+                  className="border-[var(--color-emerald-700)]/25 bg-[var(--color-emerald-600)]/10 text-emerald-900 dark:border-emerald-300/25 dark:bg-[var(--color-emerald-500)]/10 dark:text-[var(--color-emerald-500)]"
                 />
                 <CardTitle level={2} className="text-lg">
                   {t('riferimenti-professionali')}

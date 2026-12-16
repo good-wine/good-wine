@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { getTranslations } from '@/i18n/getTranslations'
 import { localizedAlternates } from '@/i18n/seo'
+
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import {
@@ -23,11 +24,7 @@ import { CtaBand } from '@/components/marketing/cta-band'
 import { PageHero } from '@/components/marketing/page-hero'
 import { isProductionSite } from '@/lib/runtime'
 
-export function generateStaticParams() {
-  return locales.flatMap((locale) =>
-    getServices(locale).map((service) => ({ slug: service.slug, locale })),
-  )
-}
+// No static params: servizi sono nascosti in produzione (middleware blocca le rotte)
 
 export async function generateMetadata({
   params,
@@ -83,9 +80,13 @@ export default async function ServiceDetailPage({
 }: {
   params: Promise<{ slug: string; locale: string }>
 }) {
-  const { slug, locale } = await params
-  if (isProductionSite()) notFound()
+  if (process.env.NODE_ENV === 'production') {
+    // eslint-disable-next-line no-console
+    console.error('[servizi] NODE_ENV=', process.env.NODE_ENV, '-> notFound()')
+    notFound()
+  }
 
+  const { slug, locale } = await params
   const currentLocale = resolveLocale(locale)
   const service = getService(slug, currentLocale)
   if (!service) notFound()

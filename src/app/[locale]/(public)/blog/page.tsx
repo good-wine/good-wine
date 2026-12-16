@@ -179,7 +179,7 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
                   {rest.map((post) => (
                     <Card
                       key={post.slug}
-                      className="group flex h-full flex-col border-border/80 bg-card/80 transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0_24px_48px_-24px_rgba(107,45,60,0.3)]"
+                      className="group flex h-full flex-col border-border/80 bg-card/80 transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-card-hover"
                     >
                       <CardHeader className="gap-2">
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">

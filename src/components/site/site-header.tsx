@@ -139,8 +139,8 @@ export function SiteHeader() {
           {/* Stato disponibilità */}
           <span className="hidden items-center gap-2 rounded-full border border-border/60 bg-background/60 px-3 py-1.5 text-xs font-medium text-muted-foreground xl:inline-flex">
             <span className="relative flex size-2" aria-hidden>
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500/40" />
-              <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-[var(--color-emerald-500)]/40" />
+              <span className="relative inline-flex size-2 rounded-full bg-[var(--color-emerald-500)]" />
             </span>
             {t('nav', 'disponibile')}
           </span>
@@ -261,8 +261,8 @@ export function SiteHeader() {
               <div className="space-y-4 border-t pt-5">
                 <p className="flex items-start gap-2 text-xs text-muted-foreground">
                   <span className="relative mt-1 flex size-2 shrink-0" aria-hidden>
-                    <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500/40" />
-                    <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+                    <span className="absolute inline-flex size-full animate-ping rounded-full bg-[var(--color-emerald-500)]/40" />
+                    <span className="relative inline-flex size-2 rounded-full bg-[var(--color-emerald-500)]" />
                   </span>
                   <span>
                     {t('nav', 'disponibile-progetti')} · {t('common', 'risposta-giorno')}

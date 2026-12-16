@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { ArrowUpRight, CheckCircle2, Clock3, Mail } from 'lucide-react'
 import { Button, Card, CardContent } from '@buonvino/react'
+import { cn } from '@/lib/cn'
 import { site } from '@/config/site'
 import { isProductionSite } from '@/lib/runtime'
 import { localizedPath } from '@/i18n/routing'
@@ -13,7 +14,11 @@ export function CtaBand({ title, description }: { title?: string; description?: 
   const production = isProductionSite()
 
   return (
-    <Card className="relative overflow-hidden border-primary/30 bg-primary text-primary-foreground shadow-[0_32px_64px_-32px_rgba(107,45,60,0.55)]">
+    <Card
+      className={cn(
+        'relative overflow-hidden border-primary/30 bg-primary text-primary-foreground shadow-[0_32px_64px_-32px_rgba(107,45,60,0.55)]',
+      )}
+    >
       <div className="noise absolute inset-0" aria-hidden />
       <div
         className="absolute -top-28 -right-20 size-80 rounded-full border border-primary-foreground/10"

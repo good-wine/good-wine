@@ -165,14 +165,14 @@ export function ChatRoom({
           className={cn(
             'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium max-[380px]:hidden',
             conversation.status === 'open'
-              ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+              ? 'border-emerald-500/30 bg-[var(--color-emerald-500)]/10 text-[var(--color-emerald-700)] dark:text-emerald-300'
               : 'border-border bg-muted text-muted-foreground',
           )}
         >
           <span
             className={cn(
               'size-1.5 rounded-full',
-              conversation.status === 'open' ? 'bg-emerald-500' : 'bg-muted-foreground',
+              conversation.status === 'open' ? 'bg-[var(--color-emerald-500)]' : 'bg-muted-foreground',
             )}
             aria-hidden
           />

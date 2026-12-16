@@ -83,8 +83,8 @@ function HeroVisual({ t }: { t: (key: string) => string }) {
 
       <div className="absolute -top-4 -right-3 z-20 hidden items-center gap-2 rounded-full border bg-background/90 px-3 py-1.5 text-xs font-medium shadow-soft backdrop-blur sm:flex">
         <span className="relative flex size-2">
-          <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500/50" />
-          <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+          <span className="absolute inline-flex size-full animate-ping rounded-full bg-[var(--color-emerald-500)]/50" />
+          <span className="relative inline-flex size-2 rounded-full bg-[var(--color-emerald-500)]" />
         </span>
         {t('prototipo-ui')}
       </div>
@@ -94,14 +94,14 @@ function HeroVisual({ t }: { t: (key: string) => string }) {
           <span className="flex gap-1.5">
             <span className="size-2 rounded-full bg-destructive/60" />
             <span className="size-2 rounded-full bg-accent/80" />
-            <span className="size-2 rounded-full bg-emerald-500/70" />
+            <span className="size-2 rounded-full bg-[var(--color-emerald-500)]/70" />
           </span>
           <span className="mx-auto flex items-center gap-1.5 rounded-md border bg-background/70 px-2.5 py-1 text-[10px] text-muted-foreground">
             <Lock className="size-2.5" aria-hidden />
             goodwine.click/dashboard
           </span>
-          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-400">
-            <span className="size-1.5 rounded-full bg-emerald-500" />
+          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-[var(--color-emerald-500)]/10 px-2 py-0.5 text-[10px] font-medium text-[var(--color-emerald-700)] dark:text-[var(--color-emerald-500)]">
+            <span className="size-1.5 rounded-full bg-[var(--color-emerald-500)]" />
             {t('ui-demo')}
           </span>
         </div>
@@ -124,14 +124,14 @@ function HeroVisual({ t }: { t: (key: string) => string }) {
           <div className="min-w-0 space-y-3.5 p-3.5 pb-10 sm:space-y-4 sm:p-5 sm:pb-12">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[9px] tracking-[0.16em] text-muted-foreground uppercase">
+                <p className="text-[10px] tracking-[0.16em] text-muted-foreground uppercase">
                   {t('area-cliente-esempio')}
                 </p>
                 <p className="font-display text-base font-bold sm:text-lg">
                   {t('riepilogo-attivita')}
                 </p>
               </div>
-              <span className="shrink-0 rounded-full border bg-background px-2 py-1 text-[9px] text-muted-foreground">
+              <span className="shrink-0 rounded-full border bg-background px-2 py-1 text-[10px] text-muted-foreground">
                 {t('dati-illustrativi')}
               </span>
             </div>
@@ -139,7 +139,7 @@ function HeroVisual({ t }: { t: (key: string) => string }) {
             <div className="grid grid-cols-3 gap-2">
               {stats.map((stat) => (
                 <div key={stat.label} className="rounded-lg border bg-background/70 px-2.5 py-2">
-                  <p className="text-[9px] tracking-wide text-muted-foreground uppercase">
+                  <p className="text-[10px] tracking-wide text-muted-foreground uppercase">
                     {stat.label}
                   </p>
                   <p className="font-display text-sm font-bold sm:text-base">{stat.value}</p>
@@ -163,7 +163,7 @@ function HeroVisual({ t }: { t: (key: string) => string }) {
                   />
                 ))}
               </div>
-              <div className="mt-2 flex justify-between text-[8px] text-muted-foreground sm:text-[9px]">
+              <div className="mt-2 flex justify-between text-[10px] text-muted-foreground sm:text-[10px]">
                 <span>{t('lun')}</span>
                 <span>{t('mer')}</span>
                 <span>{t('ven')}</span>
@@ -181,7 +181,7 @@ function HeroVisual({ t }: { t: (key: string) => string }) {
                     <row.icon className="size-3.5 text-primary" aria-hidden />
                     {row.label}
                   </span>
-                  <span className="flex items-center gap-1 text-[9px] text-emerald-600 dark:text-emerald-400 sm:text-[10px]">
+                  <span className="flex items-center gap-1 text-[10px] text-emerald-600 dark:text-[var(--color-emerald-500)] sm:text-[10px]">
                     <CheckCircle2 className="size-3" aria-hidden />
                     {row.value}
                   </span>
@@ -197,7 +197,7 @@ function HeroVisual({ t }: { t: (key: string) => string }) {
           <Zap className="size-4" aria-hidden />
         </span>
         <div>
-          <p className="text-[9px] tracking-wide text-muted-foreground uppercase">
+          <p className="text-[10px] tracking-wide text-muted-foreground uppercase">
             {t('anteprima')}
           </p>
           <p className="font-display text-sm font-bold">{t('ui-demo')}</p>

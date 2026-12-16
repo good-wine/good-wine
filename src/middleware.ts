@@ -3,10 +3,10 @@ import type { NextRequest } from 'next/server'
 
 const LOCALES = ['it', 'en'] as const
 const DEFAULT_LOCALE = 'it'
+const isProduction = process.env.NODE_ENV === 'production'
 
-export function proxy(request: NextRequest) {
+export function middleware(request: NextRequest) {
   const { nextUrl } = request
-
   const { pathname } = nextUrl
 
   // Lascia passare API, asset interni e file con estensione
@@ -16,6 +16,14 @@ export function proxy(request: NextRequest) {
     /\.[a-zA-Z0-9]+$/.test(pathname)
   ) {
     return NextResponse.next()
+  }
+
+  // In produzione blocca le rotte servizi e contatti (nascoste al pubblico)
+  if (
+    isProduction &&
+    (pathname.startsWith('/servizi/') || pathname.startsWith('/contatti/'))
+  ) {
+    return NextResponse.rewrite(new URL('/it/pagina-inesistente', request.url))
   }
 
   // Redirect alla lingua di default per richieste senza prefisso di locale

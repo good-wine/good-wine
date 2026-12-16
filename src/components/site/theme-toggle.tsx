@@ -135,20 +135,6 @@ export function ThemeToggle() {
   const { setTheme, preference } = useTheme()
   const { t } = useT()
 
-  if (typeof window === 'undefined') {
-    return (
-      <Button
-        variant="ghost"
-        size="icon"
-        className="touch-target"
-        aria-label={t('theme-toggle', 'caricamento-tema')}
-        disabled
-      >
-        {ICON_DARK}
-      </Button>
-    )
-  }
-
   const nextIndex = (PREFERENCES.indexOf(preference) + 1) % PREFERENCES.length
   const nextPreference: Preference = PREFERENCES[nextIndex]!
 
