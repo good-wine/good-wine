@@ -8,13 +8,40 @@ export const skillGroups: SkillGroup[] = [
   {
     title: 'Frontend',
     description: 'Interfacce accessibili, veloci e manutenibili, costruite su un design system.',
-    items: ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'HTML semantico', 'WCAG 2.2'],
+    items: [
+      'React',
+      'Next.js',
+      'TypeScript',
+      'Tailwind CSS',
+      'HTML semantico',
+      'WCAG 2.2',
+      'Vue',
+      'Angular',
+      'Nuxt',
+      'Tauri',
+    ],
   },
   {
     title: 'Backend e API',
     description:
       'Servizi affidabili, contratti chiari e validazione dei dati fin dal primo livello.',
-    items: ['Node.js', 'TypeScript', 'REST', 'GraphQL', 'Zod', 'Autenticazione e sessioni'],
+    items: [
+      'Node.js',
+      'TypeScript',
+      'REST',
+      'GraphQL',
+      'Zod',
+      'Autenticazione e sessioni',
+      'Python',
+      'Rust',
+      'Elixir',
+    ],
+  },
+  {
+    title: 'Altri linguaggi e sistemi critici',
+    description:
+      'Linguaggi per sistemi embedded, di sicurezza e alta affidabilità.',
+    items: ['Ada', 'SPARK'],
   },
   {
     title: 'Database',
@@ -48,12 +75,39 @@ export const skillGroupsEn: SkillGroup[] = [
   {
     title: 'Frontend',
     description: 'Accessible, fast and maintainable interfaces built on a design system.',
-    items: ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Semantic HTML', 'WCAG 2.2'],
+    items: [
+      'React',
+      'Next.js',
+      'TypeScript',
+      'Tailwind CSS',
+      'Semantic HTML',
+      'WCAG 2.2',
+      'Vue',
+      'Angular',
+      'Nuxt',
+      'Tauri',
+    ],
   },
   {
     title: 'Backend and APIs',
     description: 'Reliable services, clear contracts and data validation from the first layer.',
-    items: ['Node.js', 'TypeScript', 'REST', 'GraphQL', 'Zod', 'Authentication and sessions'],
+    items: [
+      'Node.js',
+      'TypeScript',
+      'REST',
+      'GraphQL',
+      'Zod',
+      'Authentication and sessions',
+      'Python',
+      'Rust',
+      'Elixir',
+    ],
+  },
+  {
+    title: 'Other languages and critical systems',
+    description:
+      'Languages for embedded, security and high-assurance systems.',
+    items: ['Ada', 'SPARK'],
   },
   {
     title: 'Database',
