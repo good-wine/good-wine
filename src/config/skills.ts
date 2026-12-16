@@ -51,7 +51,19 @@ export const skillGroups: SkillGroup[] = [
   {
     title: 'Deploy e infrastruttura',
     description: 'Pipeline ripetibili, ambienti documentati e monitoraggio essenziale.',
-    items: ['Docker', 'CI/CD', 'Vercel', 'Cloudflare', 'Linux', 'Backup e monitoraggio'],
+    items: [
+      'Docker',
+      'CI/CD',
+      'Vercel',
+      'Cloudflare',
+      'Linux',
+      'Backup e monitoraggio',
+      'AWS',
+      'Google Cloud',
+      'Microsoft Azure',
+      'Hetzner',
+      'Scaleway',
+    ],
   },
   {
     title: 'Integrazioni e pagamenti',
@@ -118,7 +130,19 @@ export const skillGroupsEn: SkillGroup[] = [
   {
     title: 'Deployment and infrastructure',
     description: 'Repeatable pipelines, documented environments and essential monitoring.',
-    items: ['Docker', 'CI/CD', 'Vercel', 'Cloudflare', 'Linux', 'Backups and monitoring'],
+    items: [
+      'Docker',
+      'CI/CD',
+      'Vercel',
+      'Cloudflare',
+      'Linux',
+      'Backups and monitoring',
+      'AWS',
+      'Google Cloud',
+      'Microsoft Azure',
+      'Hetzner',
+      'Scaleway',
+    ],
   },
   {
     title: 'Integrations and payments',
