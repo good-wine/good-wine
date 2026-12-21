@@ -41,6 +41,7 @@ const envSchema = z.object({
   NEXT_PUBLIC_ADSENSE_CLIENT_ID: optionalString,
   NEXT_PUBLIC_ADSENSE_VERIFICATION: optionalString,
   NEXT_PUBLIC_ADSENSE_ACCOUNT: optionalString,
+  NEXT_PUBLIC_AHREFS_ANALYTICS_KEY: optionalString,
 })
 
 export type Env = z.infer<typeof envSchema>

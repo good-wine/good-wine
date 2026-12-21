@@ -18,6 +18,7 @@ import { BackToTop } from '@/components/ui/back-to-top'
 import { PageTransition } from '@/components/ui/page-transition'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
+import { AhrefsAnalytics } from '@/components/site/ahrefs-analytics'
 
 export async function generateMetadata({
   params,
@@ -171,6 +172,8 @@ export default async function LocaleLayout({
               <Analytics />
               {/* Vercel Speed Insights */}
               <SpeedInsights />
+              {/* Ahrefs Analytics */}
+              <AhrefsAnalytics />
             </Providers>
           </PageTransition>
         </TProvider>

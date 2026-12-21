@@ -67,6 +67,7 @@ vi.mock('../src/lib/env', () => ({
     NEXT_PUBLIC_ADSENSE_CLIENT_ID: undefined,
     NEXT_PUBLIC_ADSENSE_VERIFICATION: undefined,
     NEXT_PUBLIC_ADSENSE_ACCOUNT: undefined,
+    NEXT_PUBLIC_AHREFS_ANALYTICS_KEY: undefined,
   }),
   appUrl: (path = '') => `http://localhost:3000${path}`,
   isProduction: () => false,

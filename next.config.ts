@@ -8,12 +8,13 @@ const withBundleAnalyzer = createBundleAnalyzer({
 const isDevelopment = process.env.NODE_ENV === 'development'
 
 const adSenseDomain = 'https://pagead2.googlesyndication.com'
+const ahrefsDomain = 'https://analytics.ahrefs.com'
 
 const scriptSrc = isDevelopment
-  ? `script-src 'self' 'unsafe-eval' ${adSenseDomain}`
-  : `script-src 'self' ${adSenseDomain}`
+  ? `script-src 'self' 'unsafe-eval' ${adSenseDomain} ${ahrefsDomain}`
+  : `script-src 'self' ${adSenseDomain} ${ahrefsDomain}`
 const styleSrc = isDevelopment ? "style-src 'self' 'unsafe-inline'" : "style-src 'self'"
-const connectSrc = `connect-src 'self' ${adSenseDomain}`
+const connectSrc = `connect-src 'self' ${adSenseDomain} ${ahrefsDomain}`
 
 const cspDirectives = [
   "default-src 'self'",
