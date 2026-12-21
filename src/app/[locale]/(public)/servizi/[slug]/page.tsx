@@ -16,15 +16,14 @@ import {
 import { Badge, Button, Card, CardContent, CardHeader, JsonLd, Section } from '@buonvino/react'
 import { CardTitle } from '@/components/ui/card-title'
 import { WideContainer as Container } from '@/components/site/wide-container'
-import { formatPrice, getService, getServices, priceFor } from '@/config/catalog'
+import { formatPrice, getService, priceFor } from '@/config/catalog'
 import { site } from '@/config/site'
-import { locales, resolveLocale } from '@/i18n/routing'
+import { resolveLocale } from '@/i18n/routing'
 import { Breadcrumb } from '@/components/marketing/breadcrumb'
 import { CtaBand } from '@/components/marketing/cta-band'
 import { PageHero } from '@/components/marketing/page-hero'
-import { isProductionSite } from '@/lib/runtime'
 
-// No static params: servizi sono nascosti in produzione (middleware blocca le rotte)
+// No static params: servizi sono nascosti in produzione (proxy blocca le rotte)
 
 export async function generateMetadata({
   params,
@@ -81,7 +80,6 @@ export default async function ServiceDetailPage({
   params: Promise<{ slug: string; locale: string }>
 }) {
   if (process.env.NODE_ENV === 'production') {
-    // eslint-disable-next-line no-console
     console.error('[servizi] NODE_ENV=', process.env.NODE_ENV, '-> notFound()')
     notFound()
   }

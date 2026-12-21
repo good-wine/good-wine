@@ -5,7 +5,7 @@ const LOCALES = ['it', 'en'] as const
 const DEFAULT_LOCALE = 'it'
 const isProduction = process.env.NODE_ENV === 'production'
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { nextUrl } = request
   const { pathname } = nextUrl
 
