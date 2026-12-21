@@ -52,6 +52,12 @@ CI esegue `pnpm check`, `pnpm build`, Playwright e `pnpm audit:prod`. Il deploy 
 - Metatags SEO (stato dell'arte 2026): helper condiviso `src/lib/seo.ts` (`buildPublicMetadata`) usato da layout, homepage, blog, servizi, portfolio, chi-sono, contatti, privacy, note legali, cookie policy. Include Open Graph completo (`website`/`article`/`product` con immagini, locale, alternateLocale, publishedTime, authors, section, tags), Twitter Card (`summary_large_image`, creator, site), robots (`index/follow`, `googleBot`), alternates linguistici con `x-default`, canonical URL, icone e manifest. Pagine private (auth/account/admin) non indicizzate.
 - Form: react-hook-form + `zodResolver` + schemi da `src/lib/validation.ts`.
 
+## Analytics
+
+- Vercel Web Analytics: pacchetto `@vercel/analytics`; componente `<Analytics />` da `@vercel/analytics/next` inserito nel root layout `src/app/[locale]/layout.tsx` (prima di `</Providers>`).
+- Attivare Web Analytics nella dashboard di Vercel (sidebar → Analytics → Enable) e deployare: le route `/_vercel/insights/*` vengono aggiunte automaticamente al prossimo deploy.
+- Richiede un progetto Vercel connesso al repo; i dati appaiono nella dashboard dopo le prime visite.
+
 ## Flusso di registrazione
 
 - `/contatti` è la pagina pubblica di registrazione (sostituisce `/registrati`, che reindirizza a `/contatti`). `RegistrationForm` (`src/components/forms/registration-form.tsx`) chiama `POST /api/auth/register`. Il vecchio `ContactForm` esiste ancora ma non è più la pagina pubblica di registrazione.

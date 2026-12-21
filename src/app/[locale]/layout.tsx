@@ -16,6 +16,7 @@ import { ServiceWorkerRegistration } from '@/components/site/service-worker-regi
 import { Toaster } from '@/components/ui/toaster'
 import { BackToTop } from '@/components/ui/back-to-top'
 import { PageTransition } from '@/components/ui/page-transition'
+import { Analytics } from '@vercel/analytics/next'
 
 export async function generateMetadata({
   params,
@@ -165,6 +166,8 @@ export default async function LocaleLayout({
               <BackToTop threshold={300} />
               {/* Google AdSense: sostituire lo slot con uno reale. Renderizza solo se NEXT_PUBLIC_ADSENSE_CLIENT_ID è impostato. */}
               <GoogleAdSense slot="sostituisci-con-il-tuo-slot-adsense" />
+              {/* Vercel Web Analytics */}
+              <Analytics />
             </Providers>
           </PageTransition>
         </TProvider>
