@@ -1,4 +1,5 @@
 import { ZodError, type ZodType } from 'zod'
+import { assertBotId } from './botid'
 import { AppError, errors, type FieldErrors } from './errors'
 import { env } from './env'
 import { getSessionUser, type SessionUser } from './auth/session'
@@ -115,6 +116,7 @@ export async function handleApi(
 ): Promise<Response> {
   try {
     if (options.sameOrigin !== false) assertSameOrigin(request)
+    await assertBotId(request)
     return await handler()
   } catch (error) {
     return errorResponse(error)

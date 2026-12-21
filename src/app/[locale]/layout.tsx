@@ -19,6 +19,8 @@ import { PageTransition } from '@/components/ui/page-transition'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import { AhrefsAnalytics } from '@/components/site/ahrefs-analytics'
+import { BotIdClient } from 'botid/client'
+import { BOT_ID_PROTECTED_ROUTES } from '@/lib/botid'
 
 export async function generateMetadata({
   params,
@@ -153,6 +155,7 @@ export default async function LocaleLayout({
           ${atkinson.className} ${lexend.className}
         `}
       >
+        <BotIdClient protect={BOT_ID_PROTECTED_ROUTES} />
         <TProvider locale={validLocale}>
           <PageTransition>
             <Providers>
