@@ -39,6 +39,7 @@ const envSchema = z.object({
   NEXI_TIMEOUT_MS: z.coerce.number().int().min(1000).max(60000).default(15000),
   BOOKING_CUTOFF_HOURS: z.coerce.number().int().min(0).max(336).default(24),
   NEXT_PUBLIC_ADSENSE_CLIENT_ID: optionalString,
+  NEXT_PUBLIC_ADSENSE_VERIFICATION: optionalString,
 })
 
 export type Env = z.infer<typeof envSchema>

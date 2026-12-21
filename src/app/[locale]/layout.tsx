@@ -6,6 +6,7 @@ import { atkinson, lexend } from '@/app/fonts'
 import { TProvider } from '@/i18n/TProvider'
 import { getTranslations } from '@/i18n/getTranslations'
 import { isLocale, type Locale } from '@/i18n/routing'
+import { env } from '@/lib/env'
 import { site, hasPlaceholderPhone, hasPlaceholderVat } from '@/config/site'
 import { JsonLd, SkipToContent } from '@buonvino/react'
 import { Providers } from '@/components/providers'
@@ -79,6 +80,9 @@ export async function generateMetadata({
       apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
     },
     manifest: '/manifest.json',
+      ...(env().NEXT_PUBLIC_ADSENSE_VERIFICATION
+        ? { other: { 'google-site-verification': env().NEXT_PUBLIC_ADSENSE_VERIFICATION as string } }
+        : {}),
   }
 }
 
