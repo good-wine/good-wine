@@ -66,6 +66,7 @@ vi.mock('../src/lib/env', () => ({
     BOOKING_MAX_ADVANCE_DAYS: 90,
     NEXT_PUBLIC_ADSENSE_CLIENT_ID: undefined,
     NEXT_PUBLIC_ADSENSE_VERIFICATION: undefined,
+    NEXT_PUBLIC_ADSENSE_ACCOUNT: undefined,
   }),
   appUrl: (path = '') => `http://localhost:3000${path}`,
   isProduction: () => false,

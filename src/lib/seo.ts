@@ -45,6 +45,7 @@ export async function buildPublicMetadata(input: PublicSEOInput): Promise<Metada
     : [{ url: site.ogImage, width: 1200, height: 630, alt: site.name }]
 
   const adsenseVerification = env().NEXT_PUBLIC_ADSENSE_VERIFICATION
+  const adsenseAccount = env().NEXT_PUBLIC_ADSENSE_ACCOUNT
 
   const articleProps =
     type === 'article'
@@ -106,6 +107,13 @@ export async function buildPublicMetadata(input: PublicSEOInput): Promise<Metada
       apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
     },
     manifest: '/manifest.json',
-    ...(adsenseVerification ? { other: { 'google-site-verification': adsenseVerification } } : {}),
+    ...(adsenseVerification || adsenseAccount
+      ? {
+          other: {
+            ...(adsenseVerification ? { 'google-site-verification': adsenseVerification } : {}),
+            ...(adsenseAccount ? { 'google-adsense-account': adsenseAccount } : {}),
+          },
+        }
+      : {}),
   }
 }
