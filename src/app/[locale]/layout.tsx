@@ -10,6 +10,7 @@ import { site, hasPlaceholderPhone, hasPlaceholderVat } from '@/config/site'
 import { JsonLd, SkipToContent } from '@buonvino/react'
 import { Providers } from '@/components/providers'
 import { CookieConsent } from '@/components/site/cookie-consent'
+import { GoogleAdSense } from '@/components/site/google-adsense'
 import { ServiceWorkerRegistration } from '@/components/site/service-worker-registration'
 import { Toaster } from '@/components/ui/toaster'
 import { BackToTop } from '@/components/ui/back-to-top'
@@ -211,6 +212,8 @@ export default async function LocaleLayout({
               <ServiceWorkerRegistration />
               <Toaster />
               <BackToTop threshold={300} />
+              {/* Google AdSense: sostituire lo slot con uno reale. Renderizza solo se NEXT_PUBLIC_ADSENSE_CLIENT_ID è impostato. */}
+              <GoogleAdSense slot="sostituisci-con-il-tuo-slot-adsense" />
             </Providers>
           </PageTransition>
         </TProvider>

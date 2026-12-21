@@ -64,6 +64,7 @@ vi.mock('../src/lib/env', () => ({
     NEXI_TIMEOUT_MS: 15000,
     BOOKING_CUTOFF_HOURS: 24,
     BOOKING_MAX_ADVANCE_DAYS: 90,
+    NEXT_PUBLIC_ADSENSE_CLIENT_ID: undefined,
   }),
   appUrl: (path = '') => `http://localhost:3000${path}`,
   isProduction: () => false,
