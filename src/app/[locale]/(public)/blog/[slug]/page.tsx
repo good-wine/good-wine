@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { getTranslations } from '@/i18n/getTranslations'
-import { localizedAlternates } from '@/i18n/seo'
 import { locales, resolveLocale } from '@/i18n/routing'
+import { buildPublicMetadata } from '@/lib/seo'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowRight, CalendarDays, Clock3 } from 'lucide-react'
@@ -30,20 +30,16 @@ export async function generateMetadata({
   const currentLocale = resolveLocale(locale)
   const post = getPost(slug, currentLocale)
   if (!post) return {}
-  return {
+  return buildPublicMetadata({
     title: post.title,
     description: post.excerpt,
-    alternates: localizedAlternates(currentLocale, `/blog/${post.slug}`),
-    openGraph: {
-      type: 'article',
-      title: post.title,
-      description: post.excerpt,
-      url: `/${locale}/blog/${post.slug}`,
-      publishedTime: post.date,
-      tags: post.tags,
-      images: [{ url: `/${locale}/blog/${post.slug}/opengraph-image` }],
-    },
-  }
+    path: `/blog/${post.slug}`,
+    locale: currentLocale,
+    type: 'article',
+    publishedTime: post.date,
+    tags: post.tags,
+    images: [{ url: `/${currentLocale}/blog/${post.slug}/opengraph-image` }],
+  })
 }
 
 export default async function BlogPostPage({

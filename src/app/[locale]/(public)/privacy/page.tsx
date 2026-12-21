@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Section } from '@buonvino/react'
 import { getTranslations } from '@/i18n/getTranslations'
-import { localizedAlternates } from '@/i18n/seo'
 import { resolveLocale } from '@/i18n/routing'
+import { buildPublicMetadata } from '@/lib/seo'
 import { WideContainer as Container } from '@/components/site/wide-container'
 import {
   hasPlaceholderPec,
@@ -21,12 +21,12 @@ export async function generateMetadata({
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'legal-privacy' })
   const tLegal = await getTranslations({ locale, namespace: 'legal' })
-  return {
+  return buildPublicMetadata({
     title: tLegal('privacy'),
     description: t('meta-description'),
-    alternates: localizedAlternates(resolveLocale(locale), '/privacy'),
-    robots: { index: true, follow: true },
-  }
+    path: '/privacy',
+    locale: resolveLocale(locale),
+  })
 }
 
 export default async function PrivacyPage({ params }: { params: Promise<{ locale: string }> }) {

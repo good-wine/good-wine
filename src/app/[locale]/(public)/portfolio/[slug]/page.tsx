@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import { getTranslations } from '@/i18n/getTranslations'
-import { localizedAlternates } from '@/i18n/seo'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowRight, ExternalLink, Target, TrendingUp, Workflow } from 'lucide-react'
@@ -11,6 +10,7 @@ import { getProject, projects } from '@/config/projects'
 import { isProductionSite } from '@/lib/runtime'
 import { site } from '@/config/site'
 import { locales, resolveLocale } from '@/i18n/routing'
+import { buildPublicMetadata } from '@/lib/seo'
 import { Breadcrumb } from '@/components/marketing/breadcrumb'
 import { CtaBand } from '@/components/marketing/cta-band'
 import { PageHero } from '@/components/marketing/page-hero'
@@ -27,11 +27,13 @@ export async function generateMetadata({
   const { slug, locale } = await params
   const project = getProject(slug, resolveLocale(locale))
   if (!project) return {}
-  return {
+  return buildPublicMetadata({
     title: project.title,
     description: project.summary,
-    alternates: localizedAlternates(resolveLocale(locale), `/portfolio/${project.slug}`),
-  }
+    path: `/portfolio/${project.slug}`,
+    locale: resolveLocale(locale),
+    images: [{ url: `/${resolveLocale(locale)}/portfolio/${project.slug}/opengraph-image` }],
+  })
 }
 
 export default async function ProjectDetailPage({

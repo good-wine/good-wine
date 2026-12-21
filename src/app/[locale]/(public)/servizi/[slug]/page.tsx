@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import { getTranslations } from '@/i18n/getTranslations'
-import { localizedAlternates } from '@/i18n/seo'
 
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -19,6 +18,7 @@ import { WideContainer as Container } from '@/components/site/wide-container'
 import { formatPrice, getService, priceFor } from '@/config/catalog'
 import { site } from '@/config/site'
 import { resolveLocale } from '@/i18n/routing'
+import { buildPublicMetadata } from '@/lib/seo'
 import { Breadcrumb } from '@/components/marketing/breadcrumb'
 import { CtaBand } from '@/components/marketing/cta-band'
 import { PageHero } from '@/components/marketing/page-hero'
@@ -35,17 +35,13 @@ export async function generateMetadata({
   const service = getService(slug, currentLocale)
   if (!service) return {}
   const path = `/servizi/${service.slug}`
-  return {
+  return buildPublicMetadata({
     title: service.name,
     description: service.shortDescription,
-    alternates: localizedAlternates(currentLocale, path),
-    openGraph: {
-      title: service.name,
-      description: service.shortDescription,
-      url: `/${currentLocale}${path}`,
-      images: [{ url: `/${currentLocale}${path}/opengraph-image` }],
-    },
-  }
+    path,
+    locale: currentLocale,
+    images: [{ url: `/${currentLocale}${path}/opengraph-image` }],
+  })
 }
 
 const kindLabels = {

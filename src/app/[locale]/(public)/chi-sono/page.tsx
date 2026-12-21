@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { getTranslations } from '@/i18n/getTranslations'
-import { localizedAlternates } from '@/i18n/seo'
 import { resolveLocale } from '@/i18n/routing'
+import { buildPublicMetadata } from '@/lib/seo'
 import Link from 'next/link'
 import {
   ArrowRight,
@@ -46,11 +46,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'chi-sono' })
-  return {
+  return buildPublicMetadata({
     title: t('meta-title'),
     description: t('meta-description'),
-    alternates: localizedAlternates(resolveLocale(locale), '/chi-sono'),
-  }
+    path: '/chi-sono',
+    locale: resolveLocale(locale),
+  })
 }
 
 const principles = [

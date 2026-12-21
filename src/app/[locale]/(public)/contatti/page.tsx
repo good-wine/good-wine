@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getTranslations } from '@/i18n/getTranslations'
-import { localizedAlternates } from '@/i18n/seo'
 import Link from 'next/link'
 import { Mail, MapPin, MessagesSquare, Phone, ShieldCheck, UserPlus } from 'lucide-react'
 import { Button, Card, CardContent, CardHeader, Section, StatusBadge } from '@buonvino/react'
@@ -14,6 +13,7 @@ import { GithubIcon, LinkedinIcon } from '@/components/site/brand-icons'
 import { Breadcrumb } from '@/components/marketing/breadcrumb'
 import { PageHero } from '@/components/marketing/page-hero'
 import { isProductionSite } from '@/lib/runtime'
+import { buildPublicMetadata } from '@/lib/seo'
 
 export async function generateMetadata({
   params,
@@ -22,11 +22,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'contatti' })
-  return {
+  return buildPublicMetadata({
     title: t('meta-title'),
     description: t('meta-description'),
-    alternates: localizedAlternates(resolveLocale(locale), '/contatti'),
-  }
+    path: '/contatti',
+    locale: resolveLocale(locale),
+    noindex: true,
+  })
 }
 
 export default async function ContactPage({ params }: { params: Promise<{ locale: string }> }) {

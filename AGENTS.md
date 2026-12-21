@@ -49,6 +49,7 @@ CI esegue `pnpm check`, `pnpm build`, Playwright e `pnpm audit:prod`. Il deploy 
 - `next.config.ts` è avvolto da `withBundleAnalyzer` (attivo con `ANALYZE=true pnpm build`): mantieni il wrapper se modifichi il config. Dev aliasa `@buonvino/react` a `./node_modules/@buonvino/react/dist/index.js` (turbopack `resolveAlias`).
 - `src/app/globals.css` contiene override intenzionali dei design token: non "ripulirli".
 - Sitemap/robots generati da `src/app/sitemap.ts` e `src/app/robots.ts`. Post in `content/blog/` (it) e `content/blog/en/` (stessi slug; frontmatter `title`, `excerpt`, `date`; `draft: true` nasconde il post). Altri contenuti in `src/config/`.
+- Metatags SEO (stato dell'arte 2026): helper condiviso `src/lib/seo.ts` (`buildPublicMetadata`) usato da layout, homepage, blog, servizi, portfolio, chi-sono, contatti, privacy, note legali, cookie policy. Include Open Graph completo (`website`/`article`/`product` con immagini, locale, alternateLocale, publishedTime, authors, section, tags), Twitter Card (`summary_large_image`, creator, site), robots (`index/follow`, `googleBot`), alternates linguistici con `x-default`, canonical URL, icone e manifest. Pagine private (auth/account/admin) non indicizzate.
 - Form: react-hook-form + `zodResolver` + schemi da `src/lib/validation.ts`.
 
 ## Flusso di registrazione

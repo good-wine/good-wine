@@ -6,7 +6,7 @@ import { atkinson, lexend } from '@/app/fonts'
 import { TProvider } from '@/i18n/TProvider'
 import { getTranslations } from '@/i18n/getTranslations'
 import { isLocale, type Locale } from '@/i18n/routing'
-import { env } from '@/lib/env'
+import { buildPublicMetadata } from '@/lib/seo'
 import { site, hasPlaceholderPhone, hasPlaceholderVat } from '@/config/site'
 import { JsonLd, SkipToContent } from '@buonvino/react'
 import { Providers } from '@/components/providers'
@@ -25,65 +25,12 @@ export async function generateMetadata({
   const { locale } = await params
   if (!isLocale(locale)) notFound()
 
-  const tHome = await getTranslations({ locale, namespace: 'home' })
-  const description = tHome('meta-description')
-  const title = `${site.name} — ${site.role}`
-  const ogLocale = locale === 'en' ? 'en_US' : 'it_IT'
-
-  return {
-    metadataBase: new URL(site.domain),
-    title: {
-      default: title,
-      template: `%s · ${site.name}`,
-    },
-    description,
-    applicationName: site.name,
-    authors: [{ name: site.name, url: site.domain }],
-    creator: site.name,
-    publisher: site.legalName,
-    keywords: [...site.seo.keywords[locale]],
-    category: 'technology',
-    alternates: {
-      languages: {
-        it: `${site.domain}/it`,
-        en: `${site.domain}/en`,
-        'x-default': `${site.domain}/it`,
-      },
-    },
-    openGraph: {
-      type: 'website',
-      locale: ogLocale,
-      alternateLocale: [locale === 'en' ? 'it_IT' : 'en_US'],
-      url: `${site.domain}/${locale}`,
-      siteName: site.name,
-      title,
-      description,
-      images: [{ url: site.ogImage, width: 1200, height: 630, alt: site.name }],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-      images: [site.ogImage],
-    },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: { index: true, follow: true, 'max-image-preview': 'large' },
-    },
-    icons: {
-      icon: [
-        { url: '/icon.svg', type: 'image/svg+xml' },
-        { url: '/favicon.ico' },
-        { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-      ],
-      apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
-    },
-    manifest: '/manifest.json',
-      ...(env().NEXT_PUBLIC_ADSENSE_VERIFICATION
-        ? { other: { 'google-site-verification': env().NEXT_PUBLIC_ADSENSE_VERIFICATION as string } }
-        : {}),
-  }
+  return buildPublicMetadata({
+    title: `${site.name} — ${site.role}`,
+    description: site.description,
+    path: `/${locale}`,
+    locale,
+  })
 }
 
 export const viewport: Viewport = {

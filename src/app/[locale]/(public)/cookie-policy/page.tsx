@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Section } from '@buonvino/react'
 import { getTranslations } from '@/i18n/getTranslations'
-import { localizedAlternates } from '@/i18n/seo'
 import { resolveLocale } from '@/i18n/routing'
+import { buildPublicMetadata } from '@/lib/seo'
 import { WideContainer as Container } from '@/components/site/wide-container'
 import { site } from '@/config/site'
 
@@ -15,11 +15,12 @@ export async function generateMetadata({
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'legal-cookie' })
   const tLegal = await getTranslations({ locale, namespace: 'legal' })
-  return {
+  return buildPublicMetadata({
     title: tLegal('cookie-policy'),
     description: t('meta-description'),
-    alternates: localizedAlternates(resolveLocale(locale), '/cookie-policy'),
-  }
+    path: '/cookie-policy',
+    locale: resolveLocale(locale),
+  })
 }
 
 export default async function CookiePolicyPage({

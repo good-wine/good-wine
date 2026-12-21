@@ -27,9 +27,9 @@ import { CardTitle } from '@/components/ui/card-title'
 import { WideContainer as Container } from '@/components/site/wide-container'
 import { cn } from '@/lib/cn'
 import { locales, resolveLocale } from '@/i18n/routing'
-import { localizedAlternates } from '@/i18n/seo'
 import { site } from '@/config/site'
 import { getServices } from '@/config/catalog'
+import { buildPublicMetadata } from '@/lib/seo'
 import { getProjects } from '@/config/projects'
 import { getSkillGroups } from '@/config/skills'
 import { getAllPosts, formatPostDate } from '@/lib/blog'
@@ -216,34 +216,12 @@ export async function generateMetadata({
   const currentLocale = resolveLocale(locale)
   const t = await getTranslations({ locale, namespace: 'home' })
 
-  const ogLocale = currentLocale === 'en' ? 'en_US' : 'it_IT'
-
-  return {
-    metadataBase: new URL(site.domain),
-    title: {
-      default: t('meta-title'),
-      template: `%s · ${site.name}`,
-    },
+  return buildPublicMetadata({
+    title: t('meta-title'),
     description: t('meta-description'),
-    keywords: [...site.seo.keywords[currentLocale]],
-    alternates: localizedAlternates(currentLocale, '/'),
-    openGraph: {
-      type: 'website',
-      locale: ogLocale,
-      url: `${site.domain}/${currentLocale}`,
-      siteName: site.name,
-      title: t('meta-title'),
-      description: t('meta-description'),
-      images: [{ url: site.ogImage, width: 1200, height: 630, alt: site.name }],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: t('meta-title'),
-      description: t('meta-description'),
-      images: [site.ogImage],
-    },
-    robots: { index: true, follow: true },
-  }
+    path: '/',
+    locale: currentLocale,
+  })
 }
 
 export function generateStaticParams() {
