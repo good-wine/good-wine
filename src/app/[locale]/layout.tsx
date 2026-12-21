@@ -17,6 +17,7 @@ import { Toaster } from '@/components/ui/toaster'
 import { BackToTop } from '@/components/ui/back-to-top'
 import { PageTransition } from '@/components/ui/page-transition'
 import { Analytics } from '@vercel/analytics/next'
+import { SpeedInsights } from '@vercel/speed-insights/next'
 
 export async function generateMetadata({
   params,
@@ -168,6 +169,8 @@ export default async function LocaleLayout({
               <GoogleAdSense slot="sostituisci-con-il-tuo-slot-adsense" />
               {/* Vercel Web Analytics */}
               <Analytics />
+              {/* Vercel Speed Insights */}
+              <SpeedInsights />
             </Providers>
           </PageTransition>
         </TProvider>

@@ -58,6 +58,12 @@ CI esegue `pnpm check`, `pnpm build`, Playwright e `pnpm audit:prod`. Il deploy 
 - Attivare Web Analytics nella dashboard di Vercel (sidebar → Analytics → Enable) e deployare: le route `/_vercel/insights/*` vengono aggiunte automaticamente al prossimo deploy.
 - Richiede un progetto Vercel connesso al repo; i dati appaiono nella dashboard dopo le prime visite.
 
+## Speed Insights
+
+- Vercel Speed Insights: pacchetto `@vercel/speed-insights`; componente `<SpeedInsights />` da `@vercel/speed-insights/next` inserito nel root layout `src/app/[locale]/layout.tsx` (accanto a `<Analytics />`).
+- Attivare Speed Insights nella dashboard di Vercel (sidebar → Speed Insights) e deployare: le route `/_vercel/speed-insights/*` vengono aggiunte automaticamente al prossimo deploy.
+- Richiede un progetto Vercel connesso al repo; le Core Web Vitals appaiono nella dashboard dopo le prime visite.
+
 ## Flusso di registrazione
 
 - `/contatti` è la pagina pubblica di registrazione (sostituisce `/registrati`, che reindirizza a `/contatti`). `RegistrationForm` (`src/components/forms/registration-form.tsx`) chiama `POST /api/auth/register`. Il vecchio `ContactForm` esiste ancora ma non è più la pagina pubblica di registrazione.
