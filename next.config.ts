@@ -8,6 +8,11 @@ const withBundleAnalyzer = createBundleAnalyzer({
 const isDevelopment = process.env.NODE_ENV === 'development'
 
 const adSenseDomain = 'https://pagead2.googlesyndication.com'
+const adSenseFrameDomains = [
+  'https://googleads.g.doubleclick.net',
+  'https://partner.googleadservices.com',
+  'https://www.googletagservices.com',
+]
 const ahrefsDomain = 'https://analytics.ahrefs.com'
 
 const scriptSrc = isDevelopment
@@ -15,12 +20,14 @@ const scriptSrc = isDevelopment
   : `script-src 'self' ${adSenseDomain} ${ahrefsDomain}`
 const styleSrc = isDevelopment ? "style-src 'self' 'unsafe-inline'" : "style-src 'self'"
 const connectSrc = `connect-src 'self' ${adSenseDomain} ${ahrefsDomain}`
+const frameSrc = `frame-src 'self' ${adSenseFrameDomains.join(' ')}`
 
 const cspDirectives = [
   "default-src 'self'",
   scriptSrc,
   styleSrc,
   connectSrc,
+  frameSrc,
   "img-src 'self' data: blob:",
   "font-src 'self'",
   "object-src 'none'",
