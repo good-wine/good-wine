@@ -1,6 +1,3 @@
-'use client'
-
-import Script from 'next/script'
 import { env } from '@/lib/env'
 
 export function AhrefsAnalytics() {
@@ -9,11 +6,11 @@ export function AhrefsAnalytics() {
   if (!key) return null
 
   return (
-    <Script
+    <script
       src="https://analytics.ahrefs.com/analytics.js"
       data-key={key}
       async
-      strategy="afterInteractive"
+      defer
     />
   )
 }
