@@ -1,6 +1,3 @@
-'use client'
-
-import Script from 'next/script'
 import { env } from '@/lib/env'
 
 export function GoogleAdSense({
@@ -16,10 +13,10 @@ export function GoogleAdSense({
 
   return (
     <>
-      <Script
+      <script
         src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${clientId}`}
         async
-        strategy="afterInteractive"
+        defer
       />
       <ins
         className="adsbygoogle"
