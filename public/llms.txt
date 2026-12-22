@@ -1,0 +1,25 @@
+# Giuliano Buonvino
+
+Full Stack Developer e consulente digitale. Progetta e sviluppa software e soluzioni digitali per aziende e professionisti, dall'analisi al rilascio, con perimetro e priorità condivisi.
+
+## Pagine principali
+
+- [Homepage (it)](https://www.goodwine.click/it) — Presentazione principale
+- [Homepage (en)](https://www.goodwine.click/en) — Homepage in inglese
+- [Chi sono](https://www.goodwine.click/it/chi-sono) — Profilo, competenze e principi
+- [Servizi](https://www.goodwine.click/it/servizi) — Servizi di sviluppo software e web
+- [Portfolio](https://www.goodwine.click/it/portfolio) — Progetti e case study
+- [Blog](https://www.goodwine.click/it/blog) — Articoli tecnici e guide
+- [Contatti](https://www.goodwine.click/it/contatti) — Richiesta preventivo e contatto
+
+## Contenuti tecnici
+
+- Articoli su software development, Next.js, TypeScript, accessibilità, database
+- Case study su progetti reali per clienti e aziende
+
+## Contatti
+
+- Email: info@e.goodwine.click
+- Sito web: https://www.goodwine.click
+- LinkedIn: https://www.linkedin.com/in/buonvino
+- GitHub: https://github.com/good-wine
