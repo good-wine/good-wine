@@ -109,7 +109,12 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
                 </div>
               </div>
 
-              <StatusBadge status="success" label={tCommon('disponibilita')} showDot />
+              <StatusBadge
+                status="success"
+                label={tCommon('disponibilita')}
+                showDot
+                className="text-emerald-700 dark:text-emerald-300"
+              />
 
               <div className="grid gap-3 text-sm sm:grid-cols-2">
                 <div className="flex items-start gap-2">

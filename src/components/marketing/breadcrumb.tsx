@@ -91,7 +91,7 @@ export function Breadcrumb({ items: providedItems }: BreadcrumbProps) {
           const isLast = index === items.length - 1
           const className = cn(
             'inline-flex min-h-10 min-w-0 items-center rounded-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
-            isLast ? 'font-medium text-foreground' : 'text-muted-foreground/70 hover:text-primary',
+            isLast ? 'font-medium text-foreground' : 'text-muted-foreground hover:text-primary',
           )
 
           return (

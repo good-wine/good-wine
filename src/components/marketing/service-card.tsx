@@ -47,17 +47,13 @@ export function ServiceCard({
   return (
     <Card
       className={cn(
-        'group relative flex h-full flex-col overflow-hidden border-border/80 bg-card/80 glass-panel-adaptive fade-in-up hover-lift hover:shadow-card-hover transition-all duration-500',
+        'group relative flex h-full flex-col overflow-hidden border-border/70 bg-card transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-1 hover:border-primary/35 hover:shadow-card-hover',
         className,
       )}
     >
-      <span
-        className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-transparent via-primary/70 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-        aria-hidden
-      />
       <CardHeader className="gap-4 pb-0">
         <div className="flex items-start justify-between gap-3">
-          <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-primary/15 bg-primary/10 text-primary shadow-sm shadow-primary/20">
+          <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-primary/15 bg-primary/5 text-primary">
             <Icon className="size-5" aria-hidden />
           </span>
           <Badge
@@ -96,11 +92,11 @@ export function ServiceCard({
       </CardHeader>
 
       <CardContent className="mt-auto flex flex-1 flex-col gap-4 pt-5">
-        <div className="rounded-xl border border-border/70 bg-muted/30 px-3 py-2.5">
+        <div className="border-y border-border/70 py-3">
           <p className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <span
               className={cn(
-                'font-display text-2xl font-bold tracking-tight',
+                'font-display text-2xl font-semibold tracking-tight',
                 service.featured ? 'text-primary' : 'text-foreground',
               )}
             >
@@ -130,7 +126,7 @@ export function ServiceCard({
         </ul>
       </CardContent>
 
-      <CardFooter className="border-t border-border/60 pt-4">
+      <CardFooter className="border-t border-border/70 pt-4">
         <Link
           href={detailHref}
           className={cn(

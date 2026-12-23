@@ -9,7 +9,7 @@ import { useT } from '@/i18n/TProvider'
 import { cn } from '@/lib/cn'
 
 const linkClass =
-  'inline-flex min-h-8 items-center gap-1.5 rounded-sm text-xs text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring 4xl:text-sm'
+  'inline-flex min-h-9 items-center gap-1.5 rounded-sm text-xs text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring sm:text-sm'
 
 const legalLinks = [
   { href: '/privacy', labelKey: 'privacy' },
@@ -37,7 +37,7 @@ export function SiteFooter() {
         <div className="flex flex-col gap-6 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between 3xl:gap-10 4xl:py-0">
           {/* Sinistra: copyright + legali (non duplicati altrove) */}
           <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-6">
-            <p className="text-[0.625rem] leading-relaxed text-muted-foreground 4xl:text-xs">
+            <p className="text-xs leading-relaxed text-muted-foreground">
               {t('footer', 'copyright', {
                 year,
                 legalName: site.legalName,
@@ -47,7 +47,7 @@ export function SiteFooter() {
 
             <nav
               aria-label={t('footer', 'legale')}
-              className="flex flex-wrap gap-4 text-[0.625rem] text-muted-foreground 4xl:text-xs"
+              className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground"
             >
               {legalLinks.map((link) => (
                 <Link key={link.href} href={localizedPath(locale, link.href)} className={linkClass}>
@@ -67,9 +67,9 @@ export function SiteFooter() {
                 target="_blank"
                 rel="noreferrer noopener"
                 aria-label={t('footer', labelKey)}
-                className="grid size-8 place-items-center rounded-md border border-border/30 text-muted-foreground transition-colors hover:border-primary hover:bg-primary/5 hover:text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring 4xl:size-9"
+                className="grid size-9 place-items-center rounded-sm border border-border/50 text-muted-foreground transition-colors hover:border-primary hover:bg-primary/5 hover:text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
               >
-                <Icon className="size-3.5 4xl:size-4" />
+                <Icon className="size-4" />
               </a>
             ))}
           </div>

@@ -3,6 +3,7 @@ import { SiteHeader } from '@/components/site/site-header'
 import { SiteFooter } from '@/components/site/site-footer'
 import { ReadingProgress } from '@/components/ui/reading-progress'
 import { MobilePublicNavigation } from '@/components/site/mobile-public-navigation'
+import { SeasonalEffects } from '@/components/site/seasonal-effects'
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -14,6 +15,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
         </main>
       </PageShell>
       <MobilePublicNavigation />
+      <SeasonalEffects />
     </>
   )
 }

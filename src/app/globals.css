@@ -309,6 +309,16 @@
     padding-inline: clamp(1rem, 2.5vw, 4rem);
   }
 
+  .home-hero {
+    background:
+      radial-gradient(
+        ellipse at 82% 38%,
+        color-mix(in oklab, var(--color-primary) 7%, transparent),
+        transparent 38%
+      ),
+      var(--color-background);
+  }
+
   @media (min-width: 1920px) {
     .container-responsive {
       max-width: min(90vw, 128rem);
@@ -837,5 +847,109 @@
     transition: none !important;
     opacity: 1 !important;
     transform: none !important;
+  }
+}
+
+.seasonal-effects {
+  position: fixed;
+  z-index: 35;
+  overflow: hidden;
+  pointer-events: none;
+  inset: 0;
+}
+
+.seasonal-effects--christmas {
+  opacity: 0.55;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgb(255 255 255 / 0.9) 1px, transparent 2px),
+    radial-gradient(circle at 70% 40%, rgb(174 194 204 / 0.8) 1.5px, transparent 2.5px),
+    radial-gradient(circle at 40% 75%, rgb(255 255 255 / 0.75) 2px, transparent 3px);
+  background-position:
+    0 -120px,
+    30px -80px,
+    60px -160px;
+  background-size:
+    120px 140px,
+    170px 190px,
+    230px 240px;
+  animation: seasonal-snowfall 18s linear infinite;
+}
+
+.seasonal-effects__firework {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  color: #d4a64b;
+  opacity: 0;
+  box-shadow:
+    0 -2.75rem currentColor,
+    0 2.75rem currentColor,
+    2.75rem 0 currentColor,
+    -2.75rem 0 currentColor,
+    1.95rem 1.95rem currentColor,
+    -1.95rem -1.95rem currentColor,
+    1.95rem -1.95rem currentColor,
+    -1.95rem 1.95rem currentColor,
+    0 -1.5rem #f1d18b,
+    0 1.5rem #f1d18b,
+    1.5rem 0 #f1d18b,
+    -1.5rem 0 #f1d18b;
+  animation: seasonal-firework 3.2s ease-out infinite;
+}
+
+.seasonal-effects__firework:nth-child(1) {
+  top: 26%;
+  left: 19%;
+}
+
+.seasonal-effects__firework:nth-child(2) {
+  top: 34%;
+  left: 79%;
+  color: #a94b61;
+  animation-delay: 1.1s;
+}
+
+.seasonal-effects__firework:nth-child(3) {
+  top: 62%;
+  left: 54%;
+  color: #638b80;
+  animation-delay: 2.2s;
+}
+
+@keyframes seasonal-snowfall {
+  to {
+    background-position:
+      0 100vh,
+      30px calc(100vh + 110px),
+      60px calc(100vh + 80px);
+  }
+}
+
+@keyframes seasonal-firework {
+  0% {
+    opacity: 0;
+    transform: scale(0.15);
+  }
+
+  20% {
+    opacity: 0.7;
+    transform: scale(0.65);
+  }
+
+  70% {
+    opacity: 0.3;
+    transform: scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seasonal-effects {
+    display: none;
   }
 }
