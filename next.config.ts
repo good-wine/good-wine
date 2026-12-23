@@ -5,39 +5,6 @@ const withBundleAnalyzer = createBundleAnalyzer({
   enabled: process.env.ANALYZE === 'true',
 })
 
-const isDevelopment = process.env.NODE_ENV === 'development'
-
-const adSenseDomain = 'https://pagead2.googlesyndication.com'
-const adSenseFrameDomains = [
-  'https://googleads.g.doubleclick.net',
-  'https://partner.googleadservices.com',
-  'https://www.googletagservices.com',
-]
-const ahrefsDomain = 'https://analytics.ahrefs.com'
-const vercelAnalyticsDomain = 'https://va.vercel-scripts.com'
-
-const scriptSrc = isDevelopment
-  ? `script-src 'self' 'unsafe-inline' 'unsafe-eval' ${adSenseDomain} ${ahrefsDomain} ${vercelAnalyticsDomain}`
-  : `script-src 'self' ${adSenseDomain} ${ahrefsDomain} ${vercelAnalyticsDomain}`
-const styleSrc = isDevelopment ? "style-src 'self' 'unsafe-inline'" : "style-src 'self'"
-const connectSrc = `connect-src 'self' ${adSenseDomain} ${ahrefsDomain} ${vercelAnalyticsDomain}`
-const frameSrc = `frame-src 'self' ${adSenseFrameDomains.join(' ')}`
-
-const cspDirectives = [
-  "default-src 'self'",
-  scriptSrc,
-  styleSrc,
-  connectSrc,
-  frameSrc,
-  "img-src 'self' data: blob:",
-  "font-src 'self'",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-  'upgrade-insecure-requests',
-].join('; ')
-
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'X-Frame-Options', value: 'DENY' },
@@ -53,10 +20,6 @@ const securityHeaders = [
   {
     key: 'Strict-Transport-Security',
     value: 'max-age=63072000; includeSubDomains; preload',
-  },
-  {
-    key: 'Content-Security-Policy',
-    value: cspDirectives,
   },
 ]
 

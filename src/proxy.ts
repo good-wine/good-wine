@@ -1,13 +1,54 @@
+import { randomUUID } from 'node:crypto'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
 const LOCALES = ['it', 'en'] as const
 const DEFAULT_LOCALE = 'it'
 const isProduction = process.env.NODE_ENV === 'production'
+const adSenseDomain = 'https://pagead2.googlesyndication.com'
+const adSenseFrameDomains = [
+  'https://googleads.g.doubleclick.net',
+  'https://partner.googleadservices.com',
+  'https://www.googletagservices.com',
+]
+const ahrefsDomain = 'https://analytics.ahrefs.com'
+const vercelAnalyticsDomain = 'https://va.vercel-scripts.com'
+
+function contentSecurityPolicy(nonce: string): string {
+  const isDevelopment = process.env.NODE_ENV === 'development'
+  const styleSrc = isDevelopment
+    ? "style-src 'self' 'unsafe-inline'"
+    : `style-src 'self' 'nonce-${nonce}'`
+
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' ${adSenseDomain} ${ahrefsDomain} ${vercelAnalyticsDomain}${isDevelopment ? " 'unsafe-eval'" : ''}`,
+    styleSrc,
+    `connect-src 'self' ${adSenseDomain} ${ahrefsDomain} ${vercelAnalyticsDomain}`,
+    `frame-src 'self' ${adSenseFrameDomains.join(' ')}`,
+    "img-src 'self' data: blob:",
+    "font-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+    'upgrade-insecure-requests',
+  ].join('; ')
+}
 
 export function proxy(request: NextRequest) {
   const { nextUrl } = request
   const { pathname } = nextUrl
+  const nonce = Buffer.from(randomUUID()).toString('base64')
+  const csp = contentSecurityPolicy(nonce)
+  const requestHeaders = new Headers(request.headers)
+  requestHeaders.set('x-nonce', nonce)
+  requestHeaders.set('Content-Security-Policy', csp)
+  const next = () => {
+    const response = NextResponse.next({ request: { headers: requestHeaders } })
+    response.headers.set('Content-Security-Policy', csp)
+    return response
+  }
 
   // Lascia passare API, asset interni e file con estensione
   if (
@@ -15,7 +56,7 @@ export function proxy(request: NextRequest) {
     pathname.startsWith('/_next/') ||
     /\.[a-zA-Z0-9]+$/.test(pathname)
   ) {
-    return NextResponse.next()
+    return next()
   }
 
   // In produzione blocca le rotte servizi e contatti (nascoste al pubblico)
@@ -28,7 +69,11 @@ export function proxy(request: NextRequest) {
       pathname.startsWith(`/${locale}/contatti/`),
   )
   if (isProduction && isHiddenRoute) {
-    return NextResponse.rewrite(new URL('/it/pagina-inesistente', request.url))
+    const response = NextResponse.rewrite(new URL('/it/pagina-inesistente', request.url), {
+      request: { headers: requestHeaders },
+    })
+    response.headers.set('Content-Security-Policy', csp)
+    return response
   }
 
   // Redirect alla lingua di default per richieste senza prefisso di locale
@@ -38,10 +83,12 @@ export function proxy(request: NextRequest) {
   if (!hasLocale) {
     const url = nextUrl.clone()
     url.pathname = `/${DEFAULT_LOCALE}${pathname === '/' ? '' : pathname}`
-    return NextResponse.redirect(url, 307)
+    const response = NextResponse.redirect(url, 307)
+    response.headers.set('Content-Security-Policy', csp)
+    return response
   }
 
-  return NextResponse.next()
+  return next()
 }
 
 export const config = {

@@ -40,6 +40,7 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
   return (
     <>
       <PageHero
+        className="[&>[data-slot=container]]:py-2 sm:[&>[data-slot=container]]:py-8"
         eyebrow={t('eyebrow')}
         title={t('title')}
         description={t('desc')}

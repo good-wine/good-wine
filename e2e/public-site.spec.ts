@@ -48,6 +48,43 @@ test('registration form has accessible required fields', async ({ page }) => {
   await expect(page.getByRole('heading', { name: /Crea il tuo account/ })).toBeVisible()
 })
 
+test('mobile menu remains interactive and blog article titles remain available', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/it/blog')
+
+  const menuButton = page.getByRole('button', { name: 'Apri menu' })
+  await menuButton.click()
+
+  const menu = page.getByRole('dialog', { name: /Giuliano Buonvino/ })
+  await expect(menu).toBeVisible()
+  await expect(menu.getByRole('link', { name: /Blog/ })).toBeVisible()
+  await menu.getByRole('link', { name: /Blog/ }).click()
+  await expect(page.getByRole('button', { name: 'Apri menu' })).toBeVisible()
+
+  const cookieDialog = page.getByRole('dialog', { name: 'Cookie e privacy' })
+  const cookieHeight = await cookieDialog.evaluate(
+    (element) => element.getBoundingClientRect().height,
+  )
+  expect(cookieHeight).toBeLessThan(180)
+
+  const featuredTitle = page.getByRole('heading', {
+    name: /SQLite in produzione: perché l'ho scelto per questo sito/,
+  })
+  await expect(featuredTitle).toBeVisible()
+  const featuredTitleBottom = await featuredTitle.evaluate(
+    (element) => element.getBoundingClientRect().bottom,
+  )
+  const cookieTop = await cookieDialog.evaluate((element) => element.getBoundingClientRect().top)
+  expect(featuredTitleBottom).toBeLessThanOrEqual(cookieTop)
+  await expect(
+    page.getByRole('heading', {
+      name: 'Web accessibile dal primo giorno: i controlli che non salto',
+    }),
+  ).toBeAttached()
+})
+
 test('authentication entry points are usable and protected pages redirect', async ({ page }) => {
   await page.goto('/it/accedi', { waitUntil: 'domcontentloaded' })
   await expect(page.getByRole('heading', { name: 'Bentornato' })).toBeVisible()
@@ -262,6 +299,30 @@ test('blog post pages have dynamic Open Graph images', async ({ page }) => {
   const ogImageResp = await page.request.fetch('/it/blog/come-scelgo-lo-stack/opengraph-image')
   expect(ogImageResp.ok()).toBeTruthy()
   expect(ogImageResp.headers()['content-type']).toContain('image/svg+xml')
+})
+
+test('blog article content renders through the nonce-based content security policy', async ({
+  page,
+}) => {
+  const cspErrors: string[] = []
+  page.on('console', (message) => {
+    if (
+      message.type() === 'error' &&
+      /Executing inline script violates.*Content Security Policy/i.test(message.text())
+    ) {
+      cspErrors.push(message.text())
+    }
+  })
+
+  const response = await page.goto('/it/blog/sqlite-per-la-produzione')
+  expect(response).not.toBeNull()
+  expect(response?.headers()['content-security-policy']).toMatch(/'nonce-[A-Za-z0-9+/=]+'/)
+  await expect(page.locator('script[nonce]')).not.toHaveCount(0)
+  await expect(page.locator('article')).toContainText(
+    'Quando racconto che questo sito gira su SQLite',
+  )
+  await expect(page.locator('main .animate-pulse')).toHaveCount(0)
+  expect(cspErrors).toEqual([])
 })
 
 test('service detail pages have dynamic Open Graph images', async ({ page }) => {
