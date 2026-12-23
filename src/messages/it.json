@@ -62,7 +62,13 @@
     "github": "GitHub",
     "linkedin": "LinkedIn",
     "legale": "Legale",
-    "copyright-plain": "© {year} {legalName}. Tutti i diritti riservati."
+    "copyright-plain": "© {year} {legalName}. Tutti i diritti riservati.",
+    "intro": "Sviluppo software e soluzioni digitali su misura, dall’analisi al rilascio. Scelte tecniche chiare, attenzione alle persone e continuità nel tempo.",
+    "navigazione": "Navigazione footer",
+    "esplora": "Esplora",
+    "contatto": "Contatto",
+    "scrivimi": "Parliamo del tuo progetto",
+    "luogo": "Cervia (RA), Italia · Clienti in tutta Italia da remoto"
   },
   "cookie-consent": {
     "title": "Cookie e privacy",

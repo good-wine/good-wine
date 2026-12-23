@@ -62,7 +62,13 @@
     "github": "GitHub",
     "linkedin": "LinkedIn",
     "legale": "Legal",
-    "copyright-plain": "© {year} {legalName}. All rights reserved."
+    "copyright-plain": "© {year} {legalName}. All rights reserved.",
+    "intro": "I build custom software and digital products from discovery to delivery—with clear technical choices, people in mind, and long-term maintainability.",
+    "navigazione": "Footer navigation",
+    "esplora": "Explore",
+    "contatto": "Get in touch",
+    "scrivimi": "Tell me about your project",
+    "luogo": "Cervia (RA), Italy · Working remotely across Italy"
   },
   "cookie-consent": {
     "title": "Cookies and privacy",

@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { getTranslations } from '@/i18n/getTranslations'
 import Link from 'next/link'
 import { Mail, MapPin, MessagesSquare, Phone, ShieldCheck, UserPlus } from 'lucide-react'
-import { Button, Card, CardContent, CardHeader, Section, StatusBadge } from '@buonvino/react'
+import { Card, CardContent, CardHeader, Section, StatusBadge } from '@buonvino/react'
 import { CardTitle } from '@/components/ui/card-title'
 import { WideContainer as Container } from '@/components/site/wide-container'
 import { hasPlaceholderPhone, hasPlaceholderVat, site } from '@/config/site'
@@ -40,32 +40,30 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
   return (
     <>
       <PageHero
+        className="[&>[data-slot=container]]:py-6 [&>[data-slot=container]>div]:gap-8 sm:[&>[data-slot=container]]:py-16 lg:[&>[data-slot=container]]:py-20 lg:[&>[data-slot=container]>div]:gap-10"
         eyebrow={t('eyebrow')}
         title={t('title')}
         description={t('desc')}
         breadcrumb={<Breadcrumb />}
-      >
-        <Button asChild size="lg">
-          <Link href={`/${locale}/accedi`}>{t('già-account')}</Link>
-        </Button>
-      </PageHero>
+        aside={
+          <Card className="border-border/80 bg-card/90 shadow-soft">
+            <CardHeader>
+              <CardTitle level={2} className="flex items-center gap-2 text-2xl">
+                <UserPlus className="size-4" aria-hidden />
+                {t('registrazione')}
+              </CardTitle>
+              <p className="text-sm text-muted-foreground">{t('registrazione-desc')}</p>
+            </CardHeader>
+            <CardContent>
+              <RegistrationForm />
+            </CardContent>
+          </Card>
+        }
+      />
 
       <Section spacing="lg">
         <Container className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
-          <div className="space-y-5">
-            <Card className="border-border/80 bg-card/80">
-              <CardHeader>
-                <CardTitle level={2} className="text-2xl flex items-center gap-2">
-                  <UserPlus className="size-4" aria-hidden />
-                  {t('registrazione')}
-                </CardTitle>
-                <p className="text-sm text-muted-foreground">{t('registrazione-desc')}</p>
-              </CardHeader>
-              <CardContent>
-                <RegistrationForm />
-              </CardContent>
-            </Card>
-
+          <div className="space-y-4">
             <Card className="border-primary/20 bg-primary/5">
               <CardHeader className="flex items-start gap-3">
                 <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-primary/20 bg-primary text-primary-foreground text-sm font-medium">
@@ -79,9 +77,34 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
                 </div>
               </CardHeader>
             </Card>
+
+            <Card className="bg-muted/30">
+              <CardHeader>
+                <CardTitle level={2} className="flex items-center gap-2 text-lg">
+                  <MessagesSquare className="size-4 text-primary" aria-hidden />
+                  {t('dopo-la-registrazione')}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ol className="space-y-3 text-sm text-muted-foreground">
+                  <li className="flex gap-3">
+                    <span className="font-display text-xs font-semibold text-primary">01</span>
+                    {t('passo-1-reg')}
+                  </li>
+                  <li className="flex gap-3">
+                    <span className="font-display text-xs font-semibold text-primary">02</span>
+                    {t('passo-2-reg')}
+                  </li>
+                  <li className="flex gap-3">
+                    <span className="font-display text-xs font-semibold text-primary">03</span>
+                    {t('passo-3-reg')}
+                  </li>
+                </ol>
+              </CardContent>
+            </Card>
           </div>
 
-          <aside className="space-y-4 lg:sticky lg:top-24">
+          <aside className="space-y-4">
             <Card className="border-primary/20 bg-card/80">
               <CardHeader className="gap-3">
                 <StatusBadge
@@ -156,31 +179,6 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
                     {t('codice-aggiornamenti')}
                   </span>
                 </div>
-              </CardContent>
-            </Card>
-
-            <Card className="bg-muted/30">
-              <CardHeader>
-                <CardTitle level={2} className="flex items-center gap-2 text-lg">
-                  <MessagesSquare className="size-4 text-primary" aria-hidden />
-                  {t('dopo-la-registrazione')}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ol className="space-y-3 text-sm text-muted-foreground">
-                  <li className="flex gap-3">
-                    <span className="font-display text-xs font-semibold text-primary">01</span>
-                    {t('passo-1-reg')}
-                  </li>
-                  <li className="flex gap-3">
-                    <span className="font-display text-xs font-semibold text-primary">02</span>
-                    {t('passo-2-reg')}
-                  </li>
-                  <li className="flex gap-3">
-                    <span className="font-display text-xs font-semibold text-primary">03</span>
-                    {t('passo-3-reg')}
-                  </li>
-                </ol>
               </CardContent>
             </Card>
 
