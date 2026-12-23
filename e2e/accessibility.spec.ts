@@ -1,7 +1,15 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
-const routes = ['/it', '/it/portfolio', '/it/chi-sono', '/it/blog', '/en', '/en/blog']
+const routes = [
+  '/it',
+  '/it/portfolio',
+  '/it/chi-sono',
+  '/it/blog',
+  '/it/contatti',
+  '/en',
+  '/en/blog',
+]
 
 test.use({ reducedMotion: 'reduce' })
 
