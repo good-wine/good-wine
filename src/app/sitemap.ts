@@ -66,6 +66,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     return entries.map(({ path, ...entry }) => ({
       url: localized(locale, path),
       ...entry,
+      ...(path.startsWith('/blog/')
+        ? {
+            images: [`${site.domain}/${locale}${path}/opengraph-image`],
+          }
+        : {}),
       alternates: {
         languages: {
           ...Object.fromEntries(locales.map((l) => [l, localized(l, path)])),

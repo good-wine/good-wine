@@ -288,6 +288,17 @@
       transition-duration: 0.01ms !important;
     }
   }
+
+  @media (prefers-contrast: more) {
+    :root {
+      --color-border: #5f5a55;
+    }
+
+    .glass-panel-adaptive,
+    .glass-panel {
+      backdrop-filter: none;
+    }
+  }
 }
 
 @layer components {

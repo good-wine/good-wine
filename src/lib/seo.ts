@@ -43,6 +43,12 @@ export async function buildPublicMetadata(input: PublicSEOInput): Promise<Metada
   const ogImages = images?.length
     ? images
     : [{ url: site.ogImage, width: 1200, height: 630, alt: site.name }]
+  const absoluteOgImages = ogImages.map((image) => ({
+    ...image,
+    url: /^https?:\/\//.test(image.url)
+      ? image.url
+      : new URL(image.url.startsWith('/') ? image.url : `/${image.url}`, site.domain).toString(),
+  }))
 
   const adsenseVerification = env().NEXT_PUBLIC_ADSENSE_VERIFICATION
   const adsenseAccount = env().NEXT_PUBLIC_ADSENSE_ACCOUNT
@@ -72,7 +78,7 @@ export async function buildPublicMetadata(input: PublicSEOInput): Promise<Metada
 
   return {
     metadataBase: new URL(site.domain),
-    title: { default: title, template: `%s · ${site.name}` },
+    title: { absolute: title },
     description,
     applicationName: site.name,
     authors: [{ name: site.name, url: site.domain }],
@@ -81,14 +87,17 @@ export async function buildPublicMetadata(input: PublicSEOInput): Promise<Metada
     keywords: [...site.seo.keywords[locale]],
     category: 'technology',
     alternates: localizedAlternates(locale, path),
-    openGraph,
+    openGraph: {
+      ...openGraph,
+      images: absoluteOgImages,
+    },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
       creator: site.name,
       site: site.name,
-      images: ogImages.map((img) => img.url),
+      images: absoluteOgImages.map((img) => img.url),
     },
     robots: {
       index: !noindex,

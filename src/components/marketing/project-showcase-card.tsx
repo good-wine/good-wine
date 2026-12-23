@@ -84,7 +84,7 @@ export function ProjectShowcaseCard({ project }: { project: Project }) {
         </div>
 
         <CardHeader className="flex-1 gap-2 pb-3">
-          <h3 className="font-display text-lg leading-snug font-bold transition-colors group-hover:text-primary sm:text-xl">
+          <h3 className="font-display text-lg leading-snug font-bold text-foreground group-hover:underline group-hover:decoration-primary/40 group-hover:underline-offset-4 sm:text-xl">
             {project.title}
           </h3>
           <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">

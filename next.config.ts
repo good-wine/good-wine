@@ -14,12 +14,13 @@ const adSenseFrameDomains = [
   'https://www.googletagservices.com',
 ]
 const ahrefsDomain = 'https://analytics.ahrefs.com'
+const vercelAnalyticsDomain = 'https://va.vercel-scripts.com'
 
 const scriptSrc = isDevelopment
-  ? `script-src 'self' 'unsafe-eval' ${adSenseDomain} ${ahrefsDomain}`
-  : `script-src 'self' ${adSenseDomain} ${ahrefsDomain}`
+  ? `script-src 'self' 'unsafe-inline' 'unsafe-eval' ${adSenseDomain} ${ahrefsDomain} ${vercelAnalyticsDomain}`
+  : `script-src 'self' ${adSenseDomain} ${ahrefsDomain} ${vercelAnalyticsDomain}`
 const styleSrc = isDevelopment ? "style-src 'self' 'unsafe-inline'" : "style-src 'self'"
-const connectSrc = `connect-src 'self' ${adSenseDomain} ${ahrefsDomain}`
+const connectSrc = `connect-src 'self' ${adSenseDomain} ${ahrefsDomain} ${vercelAnalyticsDomain}`
 const frameSrc = `frame-src 'self' ${adSenseFrameDomains.join(' ')}`
 
 const cspDirectives = [

@@ -54,6 +54,11 @@ export default async function BlogPostPage({
 
   const production = isProductionSite()
   const t = await getTranslations({ locale, namespace: 'articolo' })
+  const textContent = post.contentHtml
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+  const wordCount = textContent ? textContent.split(' ').length : 0
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -61,11 +66,16 @@ export default async function BlogPostPage({
     headline: post.title,
     description: post.excerpt,
     datePublished: post.date,
+    dateModified: post.date,
+    image: `${site.domain}/${locale}/blog/${post.slug}/opengraph-image`,
     author: { '@type': 'Person', name: site.name, url: site.domain },
     publisher: { '@type': 'Person', name: site.name, url: site.domain },
     mainEntityOfPage: `${site.domain}/${locale}/blog/${post.slug}`,
     inLanguage: currentLocale === 'en' ? 'en-US' : 'it-IT',
     keywords: post.tags.join(', '),
+    wordCount,
+    articleSection: post.tags[0],
+    isAccessibleForFree: true,
   }
 
   return (

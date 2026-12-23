@@ -12,6 +12,7 @@ import {
   Button,
   Card,
   CardContent,
+  JsonLd,
   Section,
 } from '@buonvino/react'
 import { WideContainer as Container } from '@/components/site/wide-container'
@@ -73,8 +74,21 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
   const { locale } = await params
   const currentLocale = resolveLocale(locale)
   const t = await getTranslations({ locale, namespace: 'servizi' })
+  const faqJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((faq) => ({
+      '@type': 'Question',
+      name: t(faq.question),
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: t(faq.answer),
+      },
+    })),
+  }
   return (
     <>
+      <JsonLd id="servizi-faq" data={faqJsonLd} />
       <PageHero
         eyebrow={t('eyebrow')}
         title={t('title')}

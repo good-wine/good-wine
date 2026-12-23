@@ -37,6 +37,8 @@ function Toast({ id, title, description, variant = 'default', action, open = tru
   return (
     <div
       data-slot="toast"
+      role={variant === 'destructive' ? 'alert' : 'status'}
+      aria-live={variant === 'destructive' ? 'assertive' : 'polite'}
       className={cn(
         'group relative flex w-full items-center justify-between space-x-4 overflow-hidden rounded-xl border p-4 pr-3 shadow-lg transition-all duration-300',
         variantConfig[variant],
@@ -86,14 +88,14 @@ function Toast({ id, title, description, variant = 'default', action, open = tru
             action.onClick()
             handleDismiss()
           }}
-          className="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          className="inline-flex min-h-11 items-center justify-center rounded-md px-2 text-sm font-medium transition-colors hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
           {action.label} <ChevronRight className="size-4 ml-1" />
         </button>
       )}
       <button
         onClick={handleDismiss}
-        className="absolute right-1 top-1 rounded-md p-1 text-muted-foreground transition-colors hover:text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+        className="absolute right-1 top-1 grid size-11 place-items-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
         aria-label={t('common', 'chiudi-notifica')}
       >
         <span className="sr-only">{t('common', 'chiudi-notifica')}</span>

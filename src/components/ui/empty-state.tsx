@@ -30,7 +30,9 @@ export function EmptyState({ icon, title, description, action, className }: Empt
         )}
         <h3 className="font-display text-lg font-bold">{title}</h3>
         {description && (
-          <p className="mt-2 max-w-xs text-sm leading-relaxed text-muted-foreground">{description}</p>
+          <p className="mt-2 max-w-xs text-sm leading-relaxed text-muted-foreground">
+            {description}
+          </p>
         )}
         {action && (
           <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -45,8 +47,8 @@ export function EmptyState({ icon, title, description, action, className }: Empt
               <Button
                 onClick={action.onClick}
                 variant="default"
-                size="icon"
-                className="touch-target"
+                size="lg"
+                className="touch-target min-w-44"
               >
                 {action.label}
               </Button>

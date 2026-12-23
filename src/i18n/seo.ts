@@ -6,7 +6,7 @@ export function localizedAlternates(locale: Locale, path: string) {
   const absolute = (targetLocale: Locale) => `${site.domain}/${targetLocale}${suffix}`
 
   return {
-    canonical: localizedPath(locale, path),
+    canonical: absolute(locale),
     languages: {
       it: absolute('it'),
       en: absolute('en'),
