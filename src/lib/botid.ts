@@ -38,9 +38,7 @@ export const BOT_ID_PROTECTED_ROUTES: Array<{
 
 function matchRoute(pathname: string, pattern: string): boolean {
   // Converte un pattern tipo /api/bookings/* in una regex
-  const regexPattern = pattern
-    .replace(/[.+^${}()|[\]\\]/g, '\\$&')
-    .replace(/\*/g, '[^/]+')
+  const regexPattern = pattern.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^/]+')
   return new RegExp(`^${regexPattern}$`).test(pathname)
 }
 

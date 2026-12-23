@@ -39,8 +39,7 @@ export const skillGroups: SkillGroup[] = [
   },
   {
     title: 'Altri linguaggi e sistemi critici',
-    description:
-      'Linguaggi per sistemi embedded, di sicurezza e alta affidabilità.',
+    description: 'Linguaggi per sistemi embedded, di sicurezza e alta affidabilità.',
     items: ['Ada', 'SPARK'],
   },
   {
@@ -117,8 +116,7 @@ export const skillGroupsEn: SkillGroup[] = [
   },
   {
     title: 'Other languages and critical systems',
-    description:
-      'Languages for embedded, security and high-assurance systems.',
+    description: 'Languages for embedded, security and high-assurance systems.',
     items: ['Ada', 'SPARK'],
   },
   {

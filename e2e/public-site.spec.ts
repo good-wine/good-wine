@@ -316,7 +316,14 @@ test('blog article content renders through the nonce-based content security poli
 
   const response = await page.goto('/it/blog/sqlite-per-la-produzione')
   expect(response).not.toBeNull()
-  expect(response?.headers()['content-security-policy']).toMatch(/'nonce-[A-Za-z0-9+/=]+'/)
+  const csp = response?.headers()['content-security-policy'] ?? ''
+  expect(csp).toMatch(/'nonce-[A-Za-z0-9+/=]+'/)
+  expect(csp).toMatch(/script-src[^;]*https:\/\/cloud\.umami\.is/)
+  expect(csp).toMatch(/connect-src[^;]*https:\/\/gateway\.umami\.is/)
+  await expect(page.locator('script[src="https://cloud.umami.is/script.js"]')).toHaveAttribute(
+    'data-website-id',
+    'fb7a5949-755a-4fe9-818a-c025cfeae748',
+  )
   await expect(page.locator('script[nonce]')).not.toHaveCount(0)
   await expect(page.locator('article')).toContainText(
     'Quando racconto che questo sito gira su SQLite',

@@ -25,7 +25,7 @@ pnpm dev
 ## Comandi
 
 ```bash
-pnpm check          # typecheck, lint, audit e test
+pnpm check          # formattazione, typecheck, lint, audit e test
 pnpm build          # build di produzione
 pnpm test:e2e       # smoke test browser
 pnpm db:generate    # genera una migrazione Drizzle

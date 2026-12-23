@@ -5,12 +5,5 @@ export function AhrefsAnalytics() {
 
   if (!key) return null
 
-  return (
-    <script
-      src="https://analytics.ahrefs.com/analytics.js"
-      data-key={key}
-      async
-      defer
-    />
-  )
+  return <script src="https://analytics.ahrefs.com/analytics.js" data-key={key} async defer />
 }
