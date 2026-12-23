@@ -70,30 +70,26 @@ export function SiteHeader() {
   return (
     <header
       className={cn(
-        'sticky top-0 z-50 border-b transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300',
-        scrolled
-          ? 'border-border/60 bg-background/90 shadow-soft backdrop-blur-md supports-[backdrop-filter]:bg-background/80'
-          : 'border-transparent bg-background/60 backdrop-blur-sm',
+        'sticky top-0 z-50 border-b border-border/70 bg-background/95 transition-shadow duration-300 supports-[backdrop-filter]:bg-background/90 supports-[backdrop-filter]:backdrop-blur-lg',
+        scrolled ? 'shadow-[0_8px_24px_-20px_rgba(26,25,24,0.35)]' : 'shadow-none',
       )}
     >
-      <div className="container-responsive flex h-16 items-center justify-between gap-4">
+      <div className="container-responsive flex h-[4.5rem] items-center justify-between gap-4">
         {/* Logo + nome */}
         <Link
           href={hrefFor('/')}
-          className="group flex min-w-0 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="group flex min-w-0 items-center gap-2.5 rounded-sm focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
-          <span className="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-primary font-display text-sm font-bold text-primary-foreground shadow-sm shadow-primary/25 ring-1 ring-primary/20 transition-all duration-500 group-hover:scale-105 group-hover:ring-primary/30">
-            <span
-              className="absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-black/10"
-              aria-hidden
-            />
-            <span className="relative">{site.monogram}</span>
+          <span className="grid size-10 shrink-0 place-items-center rounded-sm bg-primary font-display text-sm font-semibold text-primary-foreground transition-colors group-hover:bg-primary/90">
+            {site.monogram}
           </span>
           <span className="flex min-w-0 flex-col leading-tight">
             <span className="truncate font-display text-sm font-semibold tracking-tight">
               {site.name}
             </span>
-            <span className="truncate text-xs font-normal text-muted-foreground">{site.role}</span>
+            <span className="hidden truncate text-xs font-normal text-muted-foreground sm:block">
+              {site.role}
+            </span>
           </span>
           <span className="sr-only">{t('nav', 'torna-home')}</span>
         </Link>
@@ -113,18 +109,18 @@ export function SiteHeader() {
                 href={href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'relative inline-flex h-9 items-center px-3 text-sm font-medium whitespace-nowrap transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1',
+                  'relative inline-flex h-10 items-center px-3 text-sm font-medium whitespace-nowrap transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1',
                   isAction
-                    ? 'rounded-lg bg-primary text-primary-foreground shadow-sm shadow-primary/20 hover:bg-primary/90 hover:shadow-primary/30'
+                    ? 'rounded-sm bg-primary text-primary-foreground hover:bg-primary/90'
                     : active
-                      ? 'rounded-lg bg-primary/5 text-foreground'
-                      : 'rounded-lg text-muted-foreground hover:bg-muted/30 hover:text-foreground',
+                      ? 'text-primary'
+                      : 'text-muted-foreground hover:text-foreground',
                 )}
               >
                 {t('nav', item.labelKey)}
                 <span
                   className={cn(
-                    'absolute inset-x-0 -bottom-px h-px rounded-full bg-primary transition-all duration-300',
+                    'absolute inset-x-3 -bottom-px h-0.5 bg-primary transition-all duration-200',
                     active ? 'scale-x-100 opacity-100' : 'scale-x-0 opacity-0',
                   )}
                   aria-hidden
@@ -138,14 +134,15 @@ export function SiteHeader() {
         <div className="flex shrink-0 items-center gap-1.5">
           {/* Stato disponibilità */}
           <span className="hidden items-center gap-2 rounded-full border border-border/60 bg-background/60 px-3 py-1.5 text-xs font-medium text-muted-foreground xl:inline-flex">
-            <span className="relative flex size-2" aria-hidden>
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-[var(--color-emerald-500)]/40" />
-              <span className="relative inline-flex size-2 rounded-full bg-[var(--color-emerald-500)]" />
-            </span>
+            <span className="size-1.5 rounded-full bg-[var(--color-emerald-500)]" aria-hidden />
             {t('nav', 'disponibile')}
           </span>
 
-          {!production && <LanguageSwitcher />}
+          {!production && (
+            <span className="hidden lg:inline-flex">
+              <LanguageSwitcher />
+            </span>
+          )}
 
           <ThemeToggle />
 
@@ -311,7 +308,10 @@ export function SiteHeader() {
                   >
                     {site.email}
                   </a>
-                  <ThemeToggle />
+                  <div className="flex shrink-0 items-center gap-1">
+                    {!production && <LanguageSwitcher />}
+                    <ThemeToggle />
+                  </div>
                 </div>
               </div>
             </SheetContent>

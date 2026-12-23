@@ -12,6 +12,39 @@ test('homepage metadata and primary navigation work', async ({ page }) => {
   await expect(page.locator('h1')).toContainText('Un percorso chiaro')
 })
 
+test('Christmas effects appear only on December 24 and 25', async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 11, 23, 12) })
+  await page.goto('/it')
+
+  const seasonalEffect = page.locator('[data-seasonal-effect]')
+  await expect(seasonalEffect).toHaveCount(0)
+
+  await page.clock.setFixedTime(new Date(2026, 11, 24, 12))
+  await page.reload()
+  await expect(page.locator('[data-seasonal-effect="christmas"]')).toBeAttached()
+
+  await page.clock.setFixedTime(new Date(2026, 11, 25, 12))
+  await page.reload()
+  await expect(page.locator('[data-seasonal-effect="christmas"]')).toBeAttached()
+
+  await page.clock.setFixedTime(new Date(2026, 11, 26, 12))
+  await page.reload()
+  await expect(seasonalEffect).toHaveCount(0)
+})
+
+test('New Year effects span midnight and end on January 2', async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 11, 31, 23, 59) })
+  await page.goto('/it')
+  const seasonalEffect = page.locator('[data-seasonal-effect]')
+  await expect(page.locator('[data-seasonal-effect="new-year"]')).toBeAttached()
+
+  await page.clock.runFor(2 * 60 * 1000)
+  await expect(page.locator('[data-seasonal-effect="new-year"]')).toBeAttached()
+
+  await page.clock.runFor(24 * 60 * 60 * 1000)
+  await expect(seasonalEffect).toHaveCount(0)
+})
+
 test('english locale renders translated content and localized links', async ({ page }) => {
   await page.goto('/en')
   await page.waitForLoadState('networkidle')
@@ -209,11 +242,32 @@ test('widescreen layouts expand while preserving card contrast and avoiding over
     expect(layout.content).toBeLessThanOrEqual(layout.viewport)
     expect(layout.container).toBeGreaterThan(1280)
 
-    const cardBackground = await page
+    const cardContrast = await page
       .locator('[class*="aspect-[16/10]"]')
       .first()
-      .evaluate((element) => getComputedStyle(element).backgroundImage)
-    expect(cardBackground).toContain('linear-gradient')
+      .evaluate((element) => {
+        const title = element.querySelector('h3')
+        if (!title) return 0
+
+        const channels = (value: string): [number, number, number] => {
+          const values = value.match(/[\d.]+/g) ?? []
+          return [Number(values[0]), Number(values[1]), Number(values[2])]
+        }
+        const luminance = (value: string) => {
+          const [red, green, blue] = channels(value)
+          const linear = (channel: number) => {
+            const normalized = channel / 255
+            return normalized <= 0.04045
+              ? normalized / 12.92
+              : ((normalized + 0.055) / 1.055) ** 2.4
+          }
+          return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue)
+        }
+        const background = luminance(getComputedStyle(element).backgroundColor)
+        const foreground = luminance(getComputedStyle(title).color)
+        return (Math.max(background, foreground) + 0.05) / (Math.min(background, foreground) + 0.05)
+      })
+    expect(cardContrast).toBeGreaterThanOrEqual(4.5)
   }
 })
 
@@ -407,13 +461,6 @@ test('cookie consent is available after hydration and persists a choice', async 
 test('reduced-motion preference disables animated decoration', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/it')
-
-  const animationName = await page
-    .locator('.marquee-track')
-    .first()
-    .evaluate((element) => {
-      return getComputedStyle(element).animationName
-    })
-
-  expect(animationName).toBe('none')
+  await page.waitForLoadState('networkidle')
+  await expect(page.locator('main .opacity-0')).toHaveCount(0)
 })

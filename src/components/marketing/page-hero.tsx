@@ -21,10 +21,8 @@ export function PageHero({
   className?: string
 }) {
   return (
-    <section className={cn('relative isolate overflow-hidden border-b', className)}>
-      <div className="hero-glow absolute inset-0 -z-10" aria-hidden />
-      <div className="surface-grid absolute inset-0 -z-10 opacity-50" aria-hidden />
-      <Container className="relative py-14 sm:py-16 lg:py-20">
+    <section className={cn('relative overflow-hidden border-b bg-muted/20', className)}>
+      <Container className="relative py-8 sm:py-16 lg:py-20">
         <div
           className={cn(
             'grid gap-10',
@@ -37,9 +35,21 @@ export function PageHero({
             {eyebrow && (
               <p className={cn('eyebrow', align === 'center' && 'justify-center')}>{eyebrow}</p>
             )}
-            <h1 className="text-balance text-[clamp(2.4rem,4.8vw,4rem)]">{title}</h1>
+            <h1
+              className={cn(
+                'max-w-[18ch] text-balance text-[clamp(2.6rem,5.4vw,5rem)] leading-[0.98] tracking-[-0.05em]',
+                align === 'center' && 'mx-auto',
+              )}
+            >
+              {title}
+            </h1>
             {description && (
-              <p className="max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
+              <p
+                className={cn(
+                  'max-w-[60ch] text-lg leading-relaxed text-muted-foreground sm:text-xl',
+                  align === 'center' && 'mx-auto',
+                )}
+              >
                 {description}
               </p>
             )}

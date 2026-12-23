@@ -9,91 +9,69 @@ import { localizedPath } from '@/i18n/routing'
 import { useT } from '@/i18n/TProvider'
 
 const accentClass: Record<Project['accent'], string> = {
-  burgundy: 'from-[#7A3446] via-[#4A1E2F] to-[#241017]',
-  gold: 'from-[#8A6A1F] via-[#5C4415] to-[#241B08]',
-  rose: 'from-[#A25A6B] via-[#6B2D3C] to-[#2A1219]',
-  merlot: 'from-[#5A2438] via-[#33121F] to-[#17080D]',
-}
-
-const glowClass: Record<Project['accent'], string> = {
-  burgundy: 'bg-[#E6A1B5]/30',
-  gold: 'bg-[#E6C96B]/25',
-  rose: 'bg-[#F0B8C6]/25',
-  merlot: 'bg-[#C9748C]/25',
+  burgundy: 'bg-[#321722]',
+  gold: 'bg-[#3c2f16]',
+  rose: 'bg-[#3a2027]',
+  merlot: 'bg-[#26131b]',
 }
 
 export function ProjectShowcaseCard({ project }: { project: Project }) {
   const { locale, t } = useT()
 
   return (
-    <Card className="group relative flex h-full flex-col overflow-hidden border-border/80 glass-panel fade-in-up hover-lift hover:shadow-card-hover transition-all duration-500">
+    <Card className="group relative flex h-full flex-col overflow-hidden border-border/70 bg-card transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-1 hover:border-primary/35 hover:shadow-card-hover">
       <Link
         href={localizedPath(locale, `/portfolio/${project.slug}`)}
         className="flex h-full flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         <div
           className={cn(
-            'relative aspect-[16/10] overflow-hidden bg-gradient-to-br p-5 text-white',
+            'relative aspect-[16/10] overflow-hidden p-5 text-white sm:p-7',
             accentClass[project.accent],
           )}
         >
+          <div className="absolute inset-y-0 left-[62%] w-px bg-white/10" aria-hidden />
           <div
-            className="absolute inset-0 opacity-15 [background-image:linear-gradient(to_right,white_1px,transparent_1px),linear-gradient(to_bottom,white_1px,transparent_1px)] [background-size:28px_28px]"
+            className="absolute -right-14 -top-16 size-64 rounded-full border border-white/10"
             aria-hidden
           />
           <div
-            className={cn(
-              'absolute -top-16 -right-16 size-56 rounded-full blur-3xl',
-              glowClass[project.accent],
-            )}
+            className="absolute -right-6 -top-8 size-40 rounded-full border border-white/10"
             aria-hidden
           />
-          <div
-            className="absolute -top-10 -right-10 size-40 rounded-full border border-white/15"
-            aria-hidden
-          />
-          <div
-            className="absolute -right-2 -bottom-16 size-52 rounded-full border border-white/10"
-            aria-hidden
-          />
+          <div className="absolute bottom-0 left-0 h-px w-2/3 bg-white/10" aria-hidden />
 
           <div className="relative flex h-full flex-col justify-between">
             <div className="flex items-start justify-between gap-3">
-              <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[10px] font-semibold tracking-[0.16em] text-white/85 uppercase backdrop-blur">
+              <span className="font-mono text-[10px] font-medium tracking-[0.12em] text-white/70 uppercase">
                 {project.eyebrow}
               </span>
-              <span className="grid size-9 place-items-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur transition-all duration-300 group-hover:scale-110 group-hover:bg-white group-hover:text-primary">
+              <span className="grid size-9 place-items-center rounded-full border border-white/30 text-white transition-colors group-hover:bg-white group-hover:text-primary">
                 <ArrowUpRight className="size-4" aria-hidden />
               </span>
             </div>
 
-            <div className="flex items-end justify-between gap-4">
+            <div className="max-w-[26rem]">
               <div>
-                <p className="font-display text-xl leading-tight font-bold tracking-tight text-white/95 sm:text-2xl">
-                  {project.typeLabel}
+                <p className="font-mono text-[10px] leading-relaxed text-white/60">
+                  {project.typeLabel} · {project.role}
                 </p>
-                <p className="mt-2 text-xs text-white/70">
-                  {t('portfolio', 'ambito')}: {project.role}
-                </p>
+                <h3 className="mt-3 font-display text-2xl leading-tight font-semibold tracking-[-0.04em] text-white text-balance sm:text-3xl">
+                  {project.title}
+                </h3>
               </div>
-              <span className="mb-1 hidden rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[10px] text-white/80 backdrop-blur sm:inline-flex">
-                {t('portfolio', 'fonte-pubblica')}
-              </span>
             </div>
           </div>
         </div>
 
-        <CardHeader className="flex-1 gap-2 pb-3">
-          <h3 className="font-display text-lg leading-snug font-bold text-foreground group-hover:underline group-hover:decoration-primary/40 group-hover:underline-offset-4 sm:text-xl">
-            {project.title}
-          </h3>
-          <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+        <CardHeader className="flex-1 gap-2 pb-4">
+          <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
             {project.summary}
           </p>
         </CardHeader>
 
-        <CardContent className="mt-auto space-y-4 border-t pt-4">
-          <p className="text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+        <CardContent className="mt-auto space-y-4 border-t border-border/70 pt-4">
+          <p className="font-mono text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
             {t('portfolio', 'tecnologie-e-ambiti')}
           </p>
           <div className="flex flex-wrap items-center gap-1.5">
@@ -101,7 +79,7 @@ export function ProjectShowcaseCard({ project }: { project: Project }) {
               <Badge
                 key={tech}
                 variant="outline"
-                className="h-5 border-border/80 px-2 text-[10px] font-medium"
+                className="h-6 border-border/80 px-2 text-[10px] font-medium"
               >
                 {tech}
               </Badge>
@@ -114,7 +92,7 @@ export function ProjectShowcaseCard({ project }: { project: Project }) {
           <div className="flex items-end justify-between gap-4">
             <div className="flex flex-wrap gap-x-5 gap-y-2">
               {project.highlights.slice(0, 2).map((highlight) => (
-                <span key={highlight} className="text-xs text-muted-foreground">
+                <span key={highlight} className="text-xs leading-relaxed text-muted-foreground">
                   {highlight}
                 </span>
               ))}
