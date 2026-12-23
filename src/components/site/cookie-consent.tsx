@@ -78,12 +78,15 @@ export function CookieConsent() {
       role="dialog"
       aria-modal="false"
       aria-labelledby="cookie-title"
-      className="fixed inset-x-3 bottom-3 z-[70] mx-auto w-auto max-w-4xl sm:inset-x-6 sm:bottom-6"
+      className="fixed inset-x-3 bottom-3 z-[45] mx-auto w-auto max-w-4xl sm:inset-x-6 sm:bottom-6"
     >
       <Card className="border-primary/25 bg-background/95 shadow-2xl backdrop-blur-md">
-        <CardContent className="space-y-3 p-4 sm:p-5">
+        <CardContent className="gap-2 space-y-2 p-3 pb-3 sm:gap-3 sm:space-y-3 sm:p-5">
           <div className="flex items-start gap-2.5">
-            <span className="mt-0.5 rounded-full bg-primary/10 p-1.5 text-primary" aria-hidden>
+            <span
+              className="mt-0.5 hidden rounded-full bg-primary/10 p-1.5 text-primary sm:block"
+              aria-hidden
+            >
               <Cookie className="size-4" />
             </span>
             <div className="min-w-0 space-y-0.5">
