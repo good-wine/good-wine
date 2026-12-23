@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { Trash2, AlertCircle } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import { Button } from '@buonvino/react'
@@ -27,18 +27,38 @@ export function ConfirmDialog({
   children?: React.ReactNode
 }) {
   const confirmRef = useRef<HTMLButtonElement>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
 
   const handleConfirm = useCallback(() => {
     onConfirm()
     onOpenChange(false)
   }, [onConfirm, onOpenChange])
 
+  useEffect(() => {
+    if (!open) return
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onOpenChange(false)
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [open, onOpenChange])
+
+  useEffect(() => {
+    if (open) confirmRef.current?.focus()
+  }, [open])
+
+  if (!open) return null
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center"
-      aria-hidden={!open}
-      aria-modal={open}
+      aria-hidden={false}
+      aria-modal="true"
       role="dialog"
+      aria-labelledby="confirm-dialog-title"
+      ref={dialogRef}
     >
       <div
         className={cn(
@@ -70,7 +90,9 @@ export function ConfirmDialog({
                 <Trash2 className="size-5" aria-hidden />
               )}
             </div>
-            <h3 className="font-display text-lg font-bold">{title}</h3>
+            <h3 id="confirm-dialog-title" className="font-display text-lg font-bold">
+              {title}
+            </h3>
           </div>
           {description && (
             <p className="text-sm leading-relaxed text-muted-foreground">{description}</p>

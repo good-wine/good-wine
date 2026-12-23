@@ -108,7 +108,7 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
                   >
                     <div className="space-y-4 p-6 sm:p-8">
                       <p className="eyebrow">{t('in-evidenza')}</p>
-                      <h2 className="font-display text-balance text-2xl leading-tight font-bold transition-colors group-hover:text-primary sm:text-3xl">
+                      <h2 className="font-display text-balance text-2xl leading-tight font-bold text-foreground group-hover:underline group-hover:decoration-primary/40 group-hover:underline-offset-4 sm:text-3xl">
                         {featured.title}
                       </h2>
                       <p className="max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
@@ -190,7 +190,7 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
                         <CardTitle className="text-xl leading-snug">
                           <Link
                             href={`/${locale}/blog/${post.slug}`}
-                            className="transition-colors group-hover:text-primary"
+                            className="text-foreground transition-colors group-hover:underline group-hover:decoration-primary/40 group-hover:underline-offset-4"
                           >
                             {post.title}
                           </Link>

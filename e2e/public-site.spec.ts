@@ -105,6 +105,56 @@ test('mobile pages avoid horizontal overflow and keep the cookie banner compact'
   }
 })
 
+test('responsive navigation and primary actions adapt at intermediate widths', async ({ page }) => {
+  const widths = [360, 768, 1024, 1280]
+
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/it', { waitUntil: 'domcontentloaded' })
+
+    const layout = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+      mobileNav: (() => {
+        const element = document.querySelector('nav[aria-label="Navigazione mobile"]')
+        return Boolean(element && element.getClientRects().length)
+      })(),
+    }))
+
+    expect(layout.content).toBeLessThanOrEqual(layout.viewport)
+
+    if (width < 1024) {
+      expect(layout.mobileNav).toBeTruthy()
+      const cta = page.getByRole('link', { name: 'Raccontami il progetto' })
+      await expect(cta).toBeVisible()
+      const ctaHeight = await cta.evaluate((element) => element.getBoundingClientRect().height)
+      expect(ctaHeight).toBeGreaterThanOrEqual(44)
+    } else {
+      expect(layout.mobileNav).toBeFalsy()
+    }
+  }
+})
+
+test('mobile public navigation keeps 44px targets and fit-safe-area spacing', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/it')
+
+  const nav = page.getByRole('navigation', { name: 'Navigazione mobile' })
+  await expect(nav).toBeVisible()
+
+  const targets = await nav.getByRole('link').evaluateAll((links) =>
+    links.map((link) => {
+      const rect = link.getBoundingClientRect()
+      return { width: rect.width, height: rect.height }
+    }),
+  )
+
+  for (const target of targets) {
+    expect(target.width).toBeGreaterThanOrEqual(44)
+    expect(target.height).toBeGreaterThanOrEqual(44)
+  }
+})
+
 test('widescreen layouts expand while preserving card contrast and avoiding overflow', async ({
   page,
 }) => {

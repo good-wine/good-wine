@@ -74,7 +74,7 @@ export function SearchFilter<T>({
               setQuery('')
               setOpen(false)
             }}
-            className="shrink-0 p-1 text-muted-foreground hover:text-foreground"
+            className="grid size-11 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-label={t('common', 'cancella-ricerca')}
           >
             <X className="size-4" aria-hidden />

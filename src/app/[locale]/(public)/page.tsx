@@ -580,7 +580,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                       <CardTitle className="text-lg leading-snug">
                         <Link
                           href={`/${locale}/blog/${post.slug}`}
-                          className="transition-colors hover:text-primary"
+                          className="text-foreground transition-colors hover:underline hover:decoration-primary/40 hover:underline-offset-4"
                         >
                           {post.title}
                         </Link>

@@ -14,6 +14,9 @@ const COOKIE_OPTIONS = 'path=/; max-age=31536000; SameSite=Lax'
 function resolveTheme(preference: Preference): ResolvedTheme {
   if (preference === 'light') return 'light'
   if (preference === 'dark') return 'dark'
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  }
   const hour = new Date().getHours()
   return hour < 7 || hour >= 20 ? 'dark' : 'light'
 }
@@ -33,9 +36,22 @@ function getCookieValue(): ResolvedTheme | null {
   return match ? (match[1] as ResolvedTheme) : null
 }
 
+function getPreferenceCookie(): Preference | null {
+  if (typeof document === 'undefined') return null
+  const match = document.cookie.match(/(?:^|; )theme-preference=([^;]+)/)
+  if (!match) return null
+  const value = decodeURIComponent(match[1]!)
+  return PREFERENCES.includes(value as Preference) ? (value as Preference) : null
+}
+
 function setCookie(theme: ResolvedTheme) {
   if (typeof document === 'undefined') return
   document.cookie = `theme=${theme}; ${COOKIE_OPTIONS}`
+}
+
+function setPreferenceCookie(preference: Preference) {
+  if (typeof document === 'undefined') return
+  document.cookie = `theme-preference=${encodeURIComponent(preference)}; ${COOKIE_OPTIONS}`
 }
 
 const ICON_AUTO = (
@@ -106,26 +122,43 @@ function getIcon(preference: Preference): React.ReactElement {
 export function useTheme() {
   const [preference, setPreference] = useState<Preference>('auto')
 
-  // Dopo l'idratazione: se non c'è cookie, determina il tema dall'ora del
-  // cliente e salvalo in cookie. Se c'è già un cookie, usa il suo valore.
+  // Dopo l'idratazione: ripristina una preferenza esplicita o segue il sistema.
   useEffect(() => {
+    const savedPreference = getPreferenceCookie()
     const cookieTheme = getCookieValue()
-    if (cookieTheme) {
-      const next: Preference = cookieTheme === 'dark' ? 'dark' : 'light'
+    if (savedPreference) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
+      setPreference(savedPreference)
+      applyTheme(resolveTheme(savedPreference))
+    } else if (cookieTheme) {
+      const next: Preference = cookieTheme
       setPreference(next)
-      applyTheme(cookieTheme)
+      applyTheme(next)
     } else {
       const theme = resolveTheme('auto')
+      setPreference('auto')
       applyTheme(theme)
       setCookie(theme)
+      setPreferenceCookie('auto')
     }
   }, [])
 
+  useEffect(() => {
+    if (preference !== 'auto' || typeof window.matchMedia !== 'function') return
+
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
+    const onChange = () => applyTheme(resolveTheme('auto'))
+    onChange()
+    mediaQuery.addEventListener('change', onChange)
+    return () => mediaQuery.removeEventListener('change', onChange)
+  }, [preference])
+
   function setTheme(next: Preference) {
     setPreference(next)
-    applyTheme(resolveTheme(next))
-    setCookie(resolveTheme(next))
+    const resolved = resolveTheme(next)
+    applyTheme(resolved)
+    setCookie(resolved)
+    setPreferenceCookie(next)
   }
 
   return { setTheme, preference }

@@ -77,6 +77,7 @@ export default async function LocaleLayout({
     description: homeDescription,
     url: `${site.domain}/${validLocale}`,
     email: site.email,
+    image: `${site.domain}${site.ogImage}`,
     ...(!hasPlaceholderPhone() ? { telephone: site.phone } : {}),
     ...(!hasPlaceholderVat() ? { taxID: site.vatNumber } : {}),
     address: {
@@ -117,6 +118,7 @@ export default async function LocaleLayout({
     name: site.legalName,
     url: site.domain,
     logo: `${site.domain}${site.logo}`,
+    taxID: !hasPlaceholderVat() ? site.vatNumber : undefined,
     sameAs: [site.socials.github, site.socials.linkedin].filter(Boolean),
     email: site.email,
     contactPoint: {
