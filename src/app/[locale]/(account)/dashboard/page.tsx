@@ -252,7 +252,10 @@ export default async function CustomerDashboardPage({
               </>
             ) : (
               <>
-                <MailCheck className="size-3.5 text-[var(--color-amber-500)] dark:text-[var(--color-amber-500)]" aria-hidden />
+                <MailCheck
+                  className="size-3.5 text-[var(--color-amber-500)] dark:text-[var(--color-amber-500)]"
+                  aria-hidden
+                />
                 {t('email-unverified')}
               </>
             )}

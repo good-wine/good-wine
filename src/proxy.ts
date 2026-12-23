@@ -12,6 +12,8 @@ const adSenseFrameDomains = [
   'https://www.googletagservices.com',
 ]
 const ahrefsDomain = 'https://analytics.ahrefs.com'
+const umamiScriptDomain = 'https://cloud.umami.is'
+const umamiApiDomain = 'https://gateway.umami.is'
 const vercelAnalyticsDomain = 'https://va.vercel-scripts.com'
 
 function contentSecurityPolicy(nonce: string): string {
@@ -22,9 +24,9 @@ function contentSecurityPolicy(nonce: string): string {
 
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' ${adSenseDomain} ${ahrefsDomain} ${vercelAnalyticsDomain}${isDevelopment ? " 'unsafe-eval'" : ''}`,
+    `script-src 'self' 'nonce-${nonce}' ${adSenseDomain} ${ahrefsDomain} ${umamiScriptDomain} ${vercelAnalyticsDomain}${isDevelopment ? " 'unsafe-eval'" : ''}`,
     styleSrc,
-    `connect-src 'self' ${adSenseDomain} ${ahrefsDomain} ${vercelAnalyticsDomain}`,
+    `connect-src 'self' ${adSenseDomain} ${ahrefsDomain} ${umamiApiDomain} ${vercelAnalyticsDomain}`,
     `frame-src 'self' ${adSenseFrameDomains.join(' ')}`,
     "img-src 'self' data: blob:",
     "font-src 'self'",

@@ -20,7 +20,7 @@ Sito personale + area clienti/admin: Next.js 16 App Router, React 19, TypeScript
 - `pnpm lint` — ESLint su tutto il repo.
 - `pnpm format` / `pnpm format:check` — Prettier (no punti e virgola, singole virgolette, `printWidth: 100`, `tabWidth: 2`, trailing comma "all").
 - `pnpm test` / `pnpm vitest run <file>` — Vitest. Filtro per nome: `-t "nome"`. `@/` risolve su `src/`.
-- `pnpm check` — typecheck → lint → audit → test. Non include Playwright: `pnpm test:e2e` a parte.
+- `pnpm check` — formattazione → typecheck → lint → audit → test. Non include Playwright: `pnpm test:e2e` a parte.
 - `pnpm test:e2e` — Playwright/Chromium (`workers: 1`). Avvia `pnpm dev --hostname 127.0.0.1 --port 3100` da sé e riusa un server già attivo fuori CI; sovrascrivi con `PLAYWRIGHT_BASE_URL`.
 - `pnpm audit` — `pnpm audit --prod --audit-level=high`.
 - `pnpm audit:prod` — `node scripts/audit-production.mjs` (richiede server attivo e `AUDIT_BASE_URL`, default `http://127.0.0.1:3200`).
@@ -94,7 +94,7 @@ Prima di creare UI nuova, controlla `src/components/ui/`: esistono già `Skeleto
 
 - Vitest include solo `src/**/*.test.ts` e `tests/**/*.test.ts` (niente `.tsx`). I test di componente sono file `.test.ts` con `// @vitest-environment jsdom` (default: node).
 - Playwright copre rotte pubbliche, `/api/health`, consenso cookie e layout da 320px a 5K. `e2e/public-site.spec.ts` verifica dettagli legali e URL della sitemap: le modifiche ai contenuti possono richiedere l'aggiornamento dei test.
-- 4 test e2e sono preesistentemente fallenti (auth entry points, mobile/cookie-banner, portfolio case study, cookie consent) indipendentemente da `pnpm setup` e dalle modifiche di sicurezza: non correlati agli aggiornamenti pacchetti o alla CSP, vanno investigati separatamente con `playwright show-trace`.
+- Playwright richiede Chromium installato localmente (`pnpm exec playwright install --with-deps chromium`); la CI installa il browser e le relative dipendenze prima dei test.
 
 <!-- BEGIN:nextjs-agent-upgrade -->
 

@@ -172,7 +172,9 @@ export function ChatRoom({
           <span
             className={cn(
               'size-1.5 rounded-full',
-              conversation.status === 'open' ? 'bg-[var(--color-emerald-500)]' : 'bg-muted-foreground',
+              conversation.status === 'open'
+                ? 'bg-[var(--color-emerald-500)]'
+                : 'bg-muted-foreground',
             )}
             aria-hidden
           />

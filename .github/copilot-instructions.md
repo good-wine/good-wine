@@ -21,7 +21,7 @@ Use pnpm for project commands:
 - `pnpm test:coverage` - run tests with V8 coverage.
 - `pnpm audit` - run `pnpm audit --prod --audit-level=high`.
 - `pnpm audit:prod` - run the production Playwright audit against `AUDIT_BASE_URL` (default `http://127.0.0.1:3200`).
-- `pnpm check` - run typecheck, lint, audit, and tests in sequence.
+- `pnpm check` - run formatting, typecheck, lint, audit, and tests in sequence.
 
 Run one test file directly with `pnpm vitest run src/lib/services/booking-service.test.ts` (adjust the path). Vitest also accepts a test-name filter:
 

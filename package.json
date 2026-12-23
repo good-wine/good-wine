@@ -29,7 +29,7 @@
     "setup": "pnpm db:migrate && pnpm db:seed",
     "audit": "pnpm audit --prod --audit-level=high",
     "analyze": "ANALYZE=true next build",
-    "check": "pnpm typecheck && pnpm lint && pnpm audit && pnpm test"
+    "check": "pnpm format:check && pnpm typecheck && pnpm lint && pnpm audit && pnpm test"
   },
   "dependencies": {
     "@buonvino/react": "1.2.0",

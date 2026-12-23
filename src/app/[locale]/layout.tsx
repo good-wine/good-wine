@@ -179,6 +179,12 @@ export default async function LocaleLayout({
               <SpeedInsights />
               {/* Ahrefs Analytics */}
               <AhrefsAnalytics />
+              {/* Umami Analytics */}
+              <script
+                defer
+                src="https://cloud.umami.is/script.js"
+                data-website-id="fb7a5949-755a-4fe9-818a-c025cfeae748"
+              />
             </Providers>
           </PageTransition>
         </TProvider>
