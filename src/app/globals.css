@@ -866,9 +866,9 @@
 .seasonal-effects--christmas {
   opacity: 0.55;
   background-image:
-    radial-gradient(circle at 20% 20%, rgb(255 255 255 / 0.9) 1px, transparent 2px),
-    radial-gradient(circle at 70% 40%, rgb(174 194 204 / 0.8) 1.5px, transparent 2.5px),
-    radial-gradient(circle at 40% 75%, rgb(255 255 255 / 0.75) 2px, transparent 3px);
+    radial-gradient(circle at 20% 20%, rgb(26 25 24 / 0.85) 1px, transparent 2px),
+    radial-gradient(circle at 70% 40%, rgb(82 96 110 / 0.75) 1.5px, transparent 2.5px),
+    radial-gradient(circle at 40% 75%, rgb(26 25 24 / 0.65) 2px, transparent 3px);
   background-position:
     0 -120px,
     30px -80px,
@@ -878,6 +878,13 @@
     170px 190px,
     230px 240px;
   animation: seasonal-snowfall 18s linear infinite;
+}
+
+.dark .seasonal-effects--christmas {
+  background-image:
+    radial-gradient(circle at 20% 20%, rgb(255 255 255 / 0.9) 1px, transparent 2px),
+    radial-gradient(circle at 70% 40%, rgb(174 194 204 / 0.8) 1.5px, transparent 2.5px),
+    radial-gradient(circle at 40% 75%, rgb(255 255 255 / 0.75) 2px, transparent 3px);
 }
 
 .seasonal-effects__firework {
