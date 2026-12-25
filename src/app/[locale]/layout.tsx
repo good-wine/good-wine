@@ -160,6 +160,16 @@ export default async function LocaleLayout({
           ${atkinson.className} ${lexend.className}
         `}
       >
+        {nonce ? (
+          <script
+            nonce={nonce}
+            // react-style-singleton (react-remove-scroll-bar) legge __webpack_nonce__
+            // per assegnare il nonce ai <style> iniettati a runtime (es. blocco scroll Sheet).
+            dangerouslySetInnerHTML={{
+              __html: `window.__webpack_nonce__=${JSON.stringify(nonce)}`,
+            }}
+          />
+        ) : null}
         <BotIdClient protect={BOT_ID_PROTECTED_ROUTES} nonce={nonce} />
         <NonceProvider nonce={nonce}>
           <TProvider locale={validLocale}>
