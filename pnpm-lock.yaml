@@ -9,7 +9,9 @@ overrides:
   '@esbuild-kit/core-utils>esbuild': '>=0.25.0'
 
 patchedDependencies:
-  botid@1.5.16: 3a147405846b11a6f10bc8a9fa10374441efd3efc46f4a2bd62d57620adbfd0d
+  botid@1.5.16:
+    hash: 3a147405846b11a6f10bc8a9fa10374441efd3efc46f4a2bd62d57620adbfd0d
+    path: patches/botid@1.5.16.patch
 
 importers:
 
