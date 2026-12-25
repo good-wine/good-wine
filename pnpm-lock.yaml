@@ -8,6 +8,9 @@ overrides:
   zod: ^4.6.7
   '@esbuild-kit/core-utils>esbuild': '>=0.25.0'
 
+patchedDependencies:
+  botid@1.5.16: 3a147405846b11a6f10bc8a9fa10374441efd3efc46f4a2bd62d57620adbfd0d
+
 importers:
 
   .:
@@ -32,7 +35,7 @@ importers:
         version: 2.1.1(next@16.5.3(@babel/core@7.29.21)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       botid:
         specifier: ^1.5.16
-        version: 1.5.16(next@16.5.3(@babel/core@7.29.21)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        version: 1.5.16(patch_hash=3a147405846b11a6f10bc8a9fa10374441efd3efc46f4a2bd62d57620adbfd0d)(next@16.5.3(@babel/core@7.29.21)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       class-variance-authority:
         specifier: 0.7.1
         version: 0.7.1
@@ -6740,7 +6743,7 @@ snapshots:
       is-alphanumerical: 2.0.1
       is-decimal: 2.0.1
 
-  botid@1.5.16(next@16.5.3(@babel/core@7.29.21)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1):
+  botid@1.5.16(patch_hash=3a147405846b11a6f10bc8a9fa10374441efd3efc46f4a2bd62d57620adbfd0d)(next@16.5.3(@babel/core@7.29.21)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1):
     optionalDependencies:
       next: 16.5.3(@babel/core@7.29.21)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1

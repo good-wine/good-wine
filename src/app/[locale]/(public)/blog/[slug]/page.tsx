@@ -2,10 +2,12 @@ import type { Metadata } from 'next'
 import { getTranslations } from '@/i18n/getTranslations'
 import { locales, resolveLocale } from '@/i18n/routing'
 import { buildPublicMetadata } from '@/lib/seo'
+import { getNonce } from '@/lib/csp'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowRight, CalendarDays, Clock3 } from 'lucide-react'
-import { Badge, Button, Card, CardContent, JsonLd, Section } from '@buonvino/react'
+import { Badge, Button, Card, CardContent, Section } from '@buonvino/react'
+import { JsonLd } from '@/components/site/json-ld'
 import { WideContainer as Container } from '@/components/site/wide-container'
 import { formatPostDate, getAllPosts, getPost } from '@/lib/blog'
 import { site } from '@/config/site'
@@ -54,6 +56,7 @@ export default async function BlogPostPage({
 
   const production = isProductionSite()
   const t = await getTranslations({ locale, namespace: 'articolo' })
+  const nonce = await getNonce()
   const textContent = post.contentHtml
     .replace(/<[^>]*>/g, ' ')
     .replace(/\s+/g, ' ')
@@ -80,7 +83,7 @@ export default async function BlogPostPage({
 
   return (
     <>
-      <JsonLd id={`post-${post.slug}`} data={jsonLd} />
+      <JsonLd id={`post-${post.slug}`} data={jsonLd} nonce={nonce} />
       <ReadingProgress />
       <PageHero
         breadcrumb={

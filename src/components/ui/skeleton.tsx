@@ -5,12 +5,10 @@ import { cn } from '@/lib/cn'
 export function Skeleton({
   className,
   classNameVariant,
-  delay,
   ...props
 }: {
   className?: string
   classNameVariant?: string
-  delay?: number
 } & React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
@@ -21,7 +19,6 @@ export function Skeleton({
         className,
         'border-skeleton',
       )}
-      style={{ ...(delay ? { animationDelay: `${delay}ms` } : undefined) }}
       {...props}
     />
   )

@@ -628,6 +628,11 @@
 }
 
 @layer utilities {
+  .reading-progress-bar {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
   /*
    * The design-system Section wraps its content in an 80rem container.
    * When the page already provides a fluid .container-responsive, let the

@@ -1,12 +1,6 @@
 import { env } from '@/lib/env'
 
-export function GoogleAdSense({
-  slot,
-  style = { display: 'block' },
-}: {
-  slot: string
-  style?: React.CSSProperties
-}) {
+export function GoogleAdSense({ slot, nonce }: { slot: string; nonce?: string }) {
   const clientId = env().NEXT_PUBLIC_ADSENSE_CLIENT_ID
 
   if (!clientId) return null
@@ -17,13 +11,9 @@ export function GoogleAdSense({
         src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${clientId}`}
         async
         defer
+        nonce={nonce}
       />
-      <ins
-        className="adsbygoogle"
-        style={style}
-        data-ad-client={clientId}
-        data-ad-slot={slot}
-      ></ins>
+      <ins className="adsbygoogle block" data-ad-client={clientId} data-ad-slot={slot}></ins>
     </>
   )
 }

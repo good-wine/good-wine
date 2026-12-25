@@ -87,13 +87,15 @@ export function useReveal({
     }
   }, [handleIntersection, once, threshold, rootMargin])
 
+  useEffect(() => {
+    const element = elementRef.current
+    if (!element || delay <= 0) return
+    // CSSOM: evitiamo l'attributo style nell'HTML SSR, bloccato dalla CSP strict.
+    element.style.transitionDelay = `${delay}ms`
+  }, [delay])
+
   const isRevealed = once ? hasTriggered || !isHidden : !isHidden
   const shouldAnimate = isHidden || hasTriggered
-
-  const style: React.CSSProperties = {}
-  if (delay > 0) {
-    style.transitionDelay = `${delay}ms`
-  }
 
   return {
     elementRef,
@@ -101,6 +103,5 @@ export function useReveal({
     className: `${shouldAnimate ? 'transition-all duration-700 ease-out' : ''} ${
       isRevealed ? visibleClasses[variant] : hiddenClasses[variant]
     }`,
-    style,
   }
 }

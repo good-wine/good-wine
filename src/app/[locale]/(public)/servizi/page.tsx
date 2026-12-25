@@ -12,11 +12,12 @@ import {
   Button,
   Card,
   CardContent,
-  JsonLd,
   Section,
 } from '@buonvino/react'
+import { JsonLd } from '@/components/site/json-ld'
 import { WideContainer as Container } from '@/components/site/wide-container'
 import { getServices } from '@/config/catalog'
+import { getNonce } from '@/lib/csp'
 import { locales, resolveLocale } from '@/i18n/routing'
 import { isProductionSite } from '@/lib/runtime'
 
@@ -74,6 +75,7 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
   const { locale } = await params
   const currentLocale = resolveLocale(locale)
   const t = await getTranslations({ locale, namespace: 'servizi' })
+  const nonce = await getNonce()
   const faqJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -88,7 +90,7 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
   }
   return (
     <>
-      <JsonLd id="servizi-faq" data={faqJsonLd} />
+      <JsonLd id="servizi-faq" data={faqJsonLd} nonce={nonce} />
       <PageHero
         eyebrow={t('eyebrow')}
         title={t('title')}

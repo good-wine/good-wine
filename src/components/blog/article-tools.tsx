@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Check, Link2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@buonvino/react'
@@ -8,13 +8,17 @@ import { LinkedinIcon } from '@/components/site/brand-icons'
 import { useT } from '@/i18n/TProvider'
 
 export function ReadingProgress() {
-  const [progress, setProgress] = useState(0)
+  const barRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    const bar = barRef.current
+    if (!bar) return
+
     const update = () => {
       const scrollable = document.documentElement.scrollHeight - window.innerHeight
       const value = scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0
-      setProgress(Math.min(100, Math.max(0, value)))
+      // CSSOM: consentito dalla CSP anche senza 'unsafe-inline' sugli attributi style.
+      bar.style.width = `${Math.min(100, Math.max(0, value))}%`
     }
 
     update()
@@ -29,8 +33,8 @@ export function ReadingProgress() {
   return (
     <div aria-hidden className="fixed inset-x-0 top-0 z-[60] h-0.5 bg-transparent">
       <div
-        className="h-full bg-primary transition-[width] duration-150 ease-out"
-        style={{ width: `${progress}%` }}
+        ref={barRef}
+        className="h-full w-0 bg-primary transition-[width] duration-150 ease-out"
       />
     </div>
   )

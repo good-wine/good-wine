@@ -12,12 +12,14 @@ import {
   MapPin,
   MessageCircle,
 } from 'lucide-react'
-import { Badge, Button, Card, CardContent, CardHeader, JsonLd, Section } from '@buonvino/react'
+import { Badge, Button, Card, CardContent, CardHeader, Section } from '@buonvino/react'
 import { CardTitle } from '@/components/ui/card-title'
+import { JsonLd } from '@/components/site/json-ld'
 import { WideContainer as Container } from '@/components/site/wide-container'
 import { formatPrice, getService, priceFor } from '@/config/catalog'
 import { site } from '@/config/site'
 import { resolveLocale } from '@/i18n/routing'
+import { getNonce } from '@/lib/csp'
 import { buildPublicMetadata } from '@/lib/seo'
 import { Breadcrumb } from '@/components/marketing/breadcrumb'
 import { CtaBand } from '@/components/marketing/cta-band'
@@ -87,6 +89,7 @@ export default async function ServiceDetailPage({
 
   const t = await getTranslations({ locale, namespace: 'servizio' })
   const tService = await getTranslations({ locale, namespace: 'servizio-comune' })
+  const nonce = await getNonce()
   const unitLabel = service.unitLabel ?? (currentLocale === 'en' ? 'unit' : 'unità')
 
   const b2c = priceFor(service, 'b2c')
@@ -131,7 +134,7 @@ export default async function ServiceDetailPage({
 
   return (
     <>
-      <JsonLd id={`service-${service.slug}`} data={jsonLd} />
+      <JsonLd id={`service-${service.slug}`} data={jsonLd} nonce={nonce} />
       <PageHero
         breadcrumb={
           <Breadcrumb

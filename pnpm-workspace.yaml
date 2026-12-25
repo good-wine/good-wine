@@ -11,3 +11,6 @@ minimumReleaseAgeExclude:
 overrides:
   zod: ^4.6.7
   '@esbuild-kit/core-utils>esbuild': '>=0.25.0'
+
+patchedDependencies:
+  botid@1.5.16: patches/botid@1.5.16.patch

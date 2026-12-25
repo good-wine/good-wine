@@ -27,6 +27,13 @@ export async function generateMetadata({
   return { title: t('meta-dashboard'), robots: { index: false, follow: false } }
 }
 
+const staggerClasses = [
+  'fade-in-up',
+  'fade-in-up-delay-1',
+  'fade-in-up-delay-2',
+  'fade-in-up-delay-3',
+] as const
+
 const metricIcons: Record<string, LucideIcon> = {
   'metric-pending-bookings': CalendarDays,
   'metric-pending-companies': Building2,
@@ -101,8 +108,7 @@ export default async function AdminDashboardPage({
             <Link
               key={metric.key}
               href={metricHref(metric.key, locale)}
-              className="group rounded-xl border border-border bg-background p-5 fade-in-up transition-colors hover:border-primary/30 hover:bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              style={{ animationDelay: `${idx * 0.08}s` }}
+              className={`group rounded-xl border border-border bg-background p-5 ${staggerClasses[idx] ?? 'fade-in-up-delay-3'} transition-colors hover:border-primary/30 hover:bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none`}
             >
               <div className="flex items-center justify-between gap-3">
                 <div>

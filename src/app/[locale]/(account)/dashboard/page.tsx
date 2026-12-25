@@ -35,6 +35,13 @@ export async function generateMetadata({
   return { title: t('meta-title'), robots: { index: false, follow: false } }
 }
 
+const staggerClasses = [
+  'fade-in-up',
+  'fade-in-up-delay-1',
+  'fade-in-up-delay-2',
+  'fade-in-up-delay-3',
+] as const
+
 function isUpcoming(date: Date) {
   return date.getTime() >= Date.now()
 }
@@ -191,8 +198,7 @@ export default async function CustomerDashboardPage({
               return (
                 <li
                   key={item.id}
-                  className="flex items-start gap-3 rounded-lg border border-border/70 bg-muted/20 p-3 fade-in-up"
-                  style={{ animationDelay: `${idx * 0.08}s` }}
+                  className={`flex items-start gap-3 rounded-lg border border-border/70 bg-muted/20 p-3 ${staggerClasses[idx] ?? 'fade-in-up-delay-3'}`}
                 >
                   <div className="flex w-12 shrink-0 flex-col items-center rounded-md bg-primary/10 py-2 text-primary">
                     <span className="text-lg leading-none font-bold tabular-nums">{when.day}</span>

@@ -7,7 +7,8 @@ import { ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import { isLocale, localizedPath } from '@/i18n/routing'
 import { useT } from '@/i18n/TProvider'
-import { JsonLd } from '@buonvino/react'
+import { JsonLd } from '@/components/site/json-ld'
+import { useNonce } from '@/components/site/nonce-provider'
 import { site } from '@/config/site'
 
 export interface BreadcrumbItem {
@@ -32,6 +33,7 @@ const rootLabelKeys: Record<string, BreadcrumbLabelKey> = {
 export function Breadcrumb({ items: providedItems }: BreadcrumbProps) {
   const pathname = usePathname()
   const { locale, t } = useT()
+  const nonce = useNonce()
 
   const segments = pathname.split('/').filter(Boolean)
   const withoutLocale = isLocale(segments[0]) ? segments.slice(1) : segments
@@ -69,6 +71,7 @@ export function Breadcrumb({ items: providedItems }: BreadcrumbProps) {
   return (
     <>
       <JsonLd
+        nonce={nonce}
         id={`breadcrumb-${cleanPath.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'home'}`}
         data={{
           '@context': 'https://schema.org',

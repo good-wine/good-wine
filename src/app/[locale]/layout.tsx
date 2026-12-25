@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { notFound } from 'next/navigation'
-import { cookies } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 import '../globals.css'
 import { atkinson, lexend } from '@/app/fonts'
 import { TProvider } from '@/i18n/TProvider'
@@ -8,9 +8,11 @@ import { getTranslations } from '@/i18n/getTranslations'
 import { isLocale, type Locale } from '@/i18n/routing'
 import { buildPublicMetadata } from '@/lib/seo'
 import { site, hasPlaceholderPhone, hasPlaceholderVat } from '@/config/site'
-import { JsonLd, SkipToContent } from '@buonvino/react'
+import { SkipToContent } from '@buonvino/react'
 import { Providers } from '@/components/providers'
 import { CookieConsent } from '@/components/site/cookie-consent'
+import { JsonLd } from '@/components/site/json-ld'
+import { NonceProvider } from '@/components/site/nonce-provider'
 import { GoogleAdSense } from '@/components/site/google-adsense'
 import { ServiceWorkerRegistration } from '@/components/site/service-worker-registration'
 import { Toaster } from '@/components/ui/toaster'
@@ -59,7 +61,8 @@ export default async function LocaleLayout({
   if (!isLocale(locale)) notFound()
   const validLocale: Locale = locale
 
-  const cookieStore = await cookies()
+  const [cookieStore, requestHeaders] = await Promise.all([cookies(), headers()])
+  const nonce = requestHeaders.get('x-nonce') ?? undefined
   const themeCookie = cookieStore.get('theme')?.value
   const isDarkFromCookie = themeCookie === 'dark'
 
@@ -157,37 +160,40 @@ export default async function LocaleLayout({
           ${atkinson.className} ${lexend.className}
         `}
       >
-        <BotIdClient protect={BOT_ID_PROTECTED_ROUTES} />
-        <TProvider locale={validLocale}>
-          <PageTransition>
-            <Providers>
-              <SkipToContent targetId="contenuto" label={tCommon('vai-al-contenuto')} />
-              {children}
-              <CookieConsent />
-              <JsonLd id="person" data={personJsonLd} />
-              <JsonLd id="website" data={websiteJsonLd} />
-              <JsonLd id="organization" data={organizationJsonLd} />
-              <JsonLd id="professionalService" data={professionalServiceJsonLd} />
-              <ServiceWorkerRegistration />
-              <Toaster />
-              <BackToTop threshold={300} />
-              {/* Google AdSense: sostituire lo slot con uno reale. Renderizza solo se NEXT_PUBLIC_ADSENSE_CLIENT_ID è impostato. */}
-              <GoogleAdSense slot="sostituisci-con-il-tuo-slot-adsense" />
-              {/* Vercel Web Analytics */}
-              <Analytics />
-              {/* Vercel Speed Insights */}
-              <SpeedInsights />
-              {/* Ahrefs Analytics */}
-              <AhrefsAnalytics />
-              {/* Umami Analytics */}
-              <script
-                defer
-                src="https://cloud.umami.is/script.js"
-                data-website-id="fb7a5949-755a-4fe9-818a-c025cfeae748"
-              />
-            </Providers>
-          </PageTransition>
-        </TProvider>
+        <BotIdClient protect={BOT_ID_PROTECTED_ROUTES} nonce={nonce} />
+        <NonceProvider nonce={nonce}>
+          <TProvider locale={validLocale}>
+            <PageTransition>
+              <Providers>
+                <SkipToContent targetId="contenuto" label={tCommon('vai-al-contenuto')} />
+                {children}
+                <CookieConsent />
+                <JsonLd id="person" data={personJsonLd} nonce={nonce} />
+                <JsonLd id="website" data={websiteJsonLd} nonce={nonce} />
+                <JsonLd id="organization" data={organizationJsonLd} nonce={nonce} />
+                <JsonLd id="professionalService" data={professionalServiceJsonLd} nonce={nonce} />
+                <ServiceWorkerRegistration />
+                <Toaster />
+                <BackToTop threshold={300} />
+                {/* Google AdSense: sostituire lo slot con uno reale. Renderizza solo se NEXT_PUBLIC_ADSENSE_CLIENT_ID è impostato. */}
+                <GoogleAdSense slot="sostituisci-con-il-tuo-slot-adsense" nonce={nonce} />
+                {/* Vercel Web Analytics */}
+                <Analytics />
+                {/* Vercel Speed Insights */}
+                <SpeedInsights />
+                {/* Ahrefs Analytics */}
+                <AhrefsAnalytics nonce={nonce} />
+                {/* Umami Analytics */}
+                <script
+                  defer
+                  src="https://cloud.umami.is/script.js"
+                  data-website-id="fb7a5949-755a-4fe9-818a-c025cfeae748"
+                  nonce={nonce}
+                />
+              </Providers>
+            </PageTransition>
+          </TProvider>
+        </NonceProvider>
       </body>
     </html>
   )

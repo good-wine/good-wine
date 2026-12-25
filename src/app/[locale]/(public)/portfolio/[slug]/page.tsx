@@ -3,13 +3,15 @@ import { getTranslations } from '@/i18n/getTranslations'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowRight, ExternalLink, Target, TrendingUp, Workflow } from 'lucide-react'
-import { Badge, Button, Card, CardContent, CardHeader, JsonLd, Section } from '@buonvino/react'
+import { Badge, Button, Card, CardContent, CardHeader, Section } from '@buonvino/react'
 import { CardTitle } from '@/components/ui/card-title'
+import { JsonLd } from '@/components/site/json-ld'
 import { WideContainer as Container } from '@/components/site/wide-container'
 import { getProject, projects } from '@/config/projects'
 import { isProductionSite } from '@/lib/runtime'
 import { site } from '@/config/site'
 import { locales, resolveLocale } from '@/i18n/routing'
+import { getNonce } from '@/lib/csp'
 import { buildPublicMetadata } from '@/lib/seo'
 import { Breadcrumb } from '@/components/marketing/breadcrumb'
 import { CtaBand } from '@/components/marketing/cta-band'
@@ -49,6 +51,7 @@ export default async function ProjectDetailPage({
   const production = isProductionSite()
   const t = await getTranslations({ locale, namespace: 'progetto' })
   const tPortfolio = await getTranslations({ locale, namespace: 'portfolio' })
+  const nonce = await getNonce()
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -62,7 +65,7 @@ export default async function ProjectDetailPage({
 
   return (
     <>
-      <JsonLd id={`project-${project.slug}`} data={jsonLd} />
+      <JsonLd id={`project-${project.slug}`} data={jsonLd} nonce={nonce} />
       <PageHero
         breadcrumb={
           <Breadcrumb

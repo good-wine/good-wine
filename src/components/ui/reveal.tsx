@@ -25,11 +25,7 @@ export function Reveal({
   rootMargin = '0px 0px -10% 0px',
   delay,
 }: RevealProps) {
-  const {
-    elementRef,
-    className: revealClassName,
-    style,
-  } = useReveal({
+  const { elementRef, className: revealClassName } = useReveal({
     variant,
     once,
     threshold,
@@ -38,7 +34,7 @@ export function Reveal({
   })
 
   return (
-    <div ref={elementRef} className={cn(revealClassName, className)} style={style}>
+    <div ref={elementRef} className={cn(revealClassName, className)}>
       {children}
     </div>
   )
