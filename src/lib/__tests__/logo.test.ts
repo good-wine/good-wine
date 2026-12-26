@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import { LogoBadge, LogoMark } from '@/components/site/logo'
 import { LOGO_PATHS, LOGO_VIEWBOX } from '@/lib/logo'
 import { site } from '@/config/site'
 
@@ -64,8 +67,40 @@ describe('logo', () => {
     expect(css).toContain('--logo-accent: var(--wine-rose)')
     expect(css).toContain('--logo-highlight: var(--accent)')
 
+    expect(css).toMatch(
+      /\.logo-mark\s*\{[^}]*--logo-mark-height:\s*clamp\([^;]+;[^}]*height:\s*var\(--logo-mark-height\);/s,
+    )
+    expect(css).toContain('.logo-mark--sm')
+    expect(css).toContain('.logo-mark--lg')
+    expect(css).toMatch(/\.logo-badge\s*\{[^}]*--logo-badge-size:\s*clamp\(/s)
+    for (const size of ['xs', 'sm', 'lg', 'xl']) {
+      expect(css).toContain(`.logo-badge--${size}`)
+    }
+
     expect(LOGO_VIEWBOX).toBe('48 85 416 342')
     expect(site.logo).toBe('/logo.svg')
+  })
+
+  it('espone varianti dimensionali fluide per marchio e badge', () => {
+    const defaultMark = renderToStaticMarkup(createElement(LogoMark))
+    expect(defaultMark).toContain('logo-mark')
+    expect(defaultMark).not.toMatch(/logo-mark--(?:sm|lg)/)
+
+    for (const size of ['sm', 'lg'] as const) {
+      expect(renderToStaticMarkup(createElement(LogoMark, { size }))).toContain(
+        `logo-mark--${size}`,
+      )
+    }
+
+    const defaultBadge = renderToStaticMarkup(createElement(LogoBadge))
+    expect(defaultBadge).toContain('logo-badge')
+    expect(defaultBadge).not.toMatch(/logo-badge--(?:xs|sm|lg|xl)/)
+
+    for (const size of ['xs', 'sm', 'lg', 'xl'] as const) {
+      expect(renderToStaticMarkup(createElement(LogoBadge, { size }))).toContain(
+        `logo-badge--${size}`,
+      )
+    }
   })
 
   it('serve SVG minificati, senza risorse esterne né contenuti attivi', () => {

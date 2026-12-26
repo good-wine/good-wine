@@ -130,7 +130,7 @@ export default async function BlogPostPage({
 
           <Card className="border-border/80 bg-muted/20">
             <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
-              <LogoBadge className="size-12 rounded-xl" />
+              <LogoBadge className="rounded-xl" />
               <div className="min-w-0 flex-1">
                 <p className="text-[10px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
                   {t('scritto-da')}

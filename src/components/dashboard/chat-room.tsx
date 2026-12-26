@@ -156,7 +156,7 @@ export function ChatRoom({
             {counterpartyInitial}
           </span>
         ) : (
-          <LogoBadge className="size-9 rounded-full" />
+          <LogoBadge size="sm" className="rounded-full" />
         )}
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">{conversation.subject}</p>
@@ -225,7 +225,7 @@ export function ChatRoom({
                       {counterpartyInitial}
                     </span>
                   ) : (
-                    <LogoBadge className="mt-5 size-7 self-start rounded-full" />
+                    <LogoBadge size="xs" className="mt-5 self-start rounded-full" />
                   ))}
                 <div className={cn('max-w-[85%] sm:max-w-[75%]', mine && 'items-end text-right')}>
                   <div

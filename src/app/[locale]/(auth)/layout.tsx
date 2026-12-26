@@ -46,7 +46,7 @@ export default async function AuthLayout({
               href={homeHref}
               className="inline-flex items-center gap-3 rounded-xl focus-visible:ring-3 focus-visible:ring-primary-foreground/40 focus-visible:outline-none"
             >
-              <LogoMark tone="on-primary" className="h-10 w-auto shrink-0" />
+              <LogoMark tone="on-primary" />
               <span className="flex flex-col leading-tight">
                 <span className="font-display text-sm font-semibold">{site.name}</span>
                 <span className="text-xs text-primary-foreground/80">
@@ -104,7 +104,7 @@ export default async function AuthLayout({
               href={homeHref}
               className="flex items-center gap-2.5 rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
-              <LogoMark className="h-9 w-auto shrink-0" />
+              <LogoMark size="sm" />
               <span className="flex flex-col leading-tight">
                 <span className="font-display text-sm font-semibold">{site.name}</span>
                 <span className="text-[11px] text-muted-foreground">{site.role}</span>

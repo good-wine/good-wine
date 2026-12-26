@@ -205,6 +205,66 @@ test('responsive navigation and primary actions adapt at intermediate widths', a
   }
 })
 
+test('logo scales fluidly across screens and resolutions without overflow', async ({ page }) => {
+  await page.goto('/it', { waitUntil: 'domcontentloaded' })
+  await page.waitForLoadState('networkidle')
+
+  const widths = [320, 768, 1024, 1440, 1920, 2560, 3440, 3840, 5120]
+  const snapshots = []
+
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 900 })
+    const snapshot = await page.evaluate(() => {
+      const measure = (selector: string) => {
+        const element = document.querySelector(selector)
+        if (!element) return null
+        const rect = element.getBoundingClientRect()
+        return { width: rect.width, height: rect.height }
+      }
+
+      return {
+        viewport: document.documentElement.clientWidth,
+        content: document.documentElement.scrollWidth,
+        header: measure('header .logo-mark'),
+        footer: measure('footer .logo-mark'),
+        badge: measure('.logo-badge'),
+      }
+    })
+
+    expect(snapshot.content).toBeLessThanOrEqual(snapshot.viewport)
+    expect(snapshot.header).not.toBeNull()
+    expect(snapshot.footer).not.toBeNull()
+    expect(snapshot.badge).not.toBeNull()
+
+    const header = snapshot.header!
+    const footer = snapshot.footer!
+    const badge = snapshot.badge!
+
+    expect(header.height).toBeGreaterThanOrEqual(36)
+    expect(header.width / header.height).toBeGreaterThan(1.2)
+    expect(header.width / header.height).toBeLessThan(1.23)
+    expect(footer.height).toBeGreaterThan(header.height)
+    expect(footer.width / footer.height).toBeGreaterThan(1.2)
+    expect(footer.width / footer.height).toBeLessThan(1.23)
+    expect(badge.width).toBeCloseTo(badge.height, 1)
+
+    snapshots.push({ width, header: header.height, footer: footer.height, badge: badge.height })
+  }
+
+  for (const metric of ['header', 'footer', 'badge'] as const) {
+    for (let index = 1; index < snapshots.length; index++) {
+      expect(snapshots[index]![metric]).toBeGreaterThanOrEqual(snapshots[index - 1]![metric])
+    }
+    expect(snapshots.at(-1)![metric]).toBeGreaterThan(snapshots[0]![metric] * 1.5)
+  }
+
+  const byWidth = new Map(snapshots.map((snapshot) => [snapshot.width, snapshot]))
+  expect(byWidth.get(1024)!.header).toBeGreaterThan(byWidth.get(768)!.header)
+  expect(byWidth.get(1440)!.header).toBeGreaterThan(byWidth.get(1024)!.header)
+  expect(byWidth.get(1920)!.header).toBeGreaterThan(byWidth.get(1440)!.header)
+  expect(byWidth.get(5120)!.header).toBeGreaterThan(byWidth.get(3840)!.header)
+})
+
 test('mobile public navigation keeps 44px targets and fit-safe-area spacing', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/it')

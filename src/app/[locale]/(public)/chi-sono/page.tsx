@@ -99,7 +99,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
             </div>
             <div className="space-y-4 p-5 pt-0 sm:p-6 sm:pt-0">
               <div className="-mt-8 flex items-end gap-3">
-                <LogoBadge className="size-16 rounded-2xl border-4 border-card shadow-md" />
+                <LogoBadge size="xl" className="rounded-2xl border-4 border-card shadow-md" />
                 <div className="pb-1">
                   <p className="font-display text-lg leading-tight font-bold">{site.name}</p>
                   <p className="text-sm text-muted-foreground">

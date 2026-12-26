@@ -30,7 +30,10 @@ export async function PortalShell({
             href={localizedPath(locale, root)}
             className="group flex items-center gap-3 rounded-lg focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
           >
-            <LogoMark className="h-9 w-auto shrink-0 motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105" />
+            <LogoMark
+              size="sm"
+              className="motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
+            />
             <span className="flex flex-col leading-tight">
               <span className="font-display text-sm font-semibold tracking-tight sm:text-base">
                 {isAdmin ? t('pannello-admin') : t('area-personale')}

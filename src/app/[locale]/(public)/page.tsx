@@ -378,7 +378,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <Card className="relative overflow-hidden border-border/70 bg-card">
                 <CardContent className="relative space-y-6 p-6 sm:p-8">
                   <div className="flex items-start justify-between gap-4">
-                    <LogoBadge className="size-14 rounded-xl" />
+                    <LogoBadge size="lg" className="rounded-xl" />
                     <Badge variant="outline" className="bg-background/70">
                       {t('freelance-italia')}
                     </Badge>
