@@ -1,9 +1,10 @@
-const CACHE_NAME = 'gb-v7'
+const CACHE_NAME = 'gb-v8'
 
 const STATIC_ASSETS = [
   '/manifest.json',
   '/logo.svg',
   '/icon.svg',
+  '/favicon.svg',
   '/favicon.ico',
   '/opengraph-image.png',
   '/icons/icon-192.png',
@@ -137,7 +138,9 @@ self.addEventListener('fetch', (event) => {
         .catch(async () => {
           const cached = await caches.match(request)
           if (cached) return cached
-          const fallback = await caches.match(url.pathname === '/en' || url.pathname.startsWith('/en/') ? '/en' : '/it')
+          const fallback = await caches.match(
+            url.pathname === '/en' || url.pathname.startsWith('/en/') ? '/en' : '/it',
+          )
           if (fallback) return fallback
           return new Response('Offline', {
             status: 503,

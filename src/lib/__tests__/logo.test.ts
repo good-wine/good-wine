@@ -42,12 +42,23 @@ describe('logo', () => {
   it('mantiene allineati SVG pubblico, icona e geometria React', () => {
     const logo = readProjectFile('public', 'logo.svg')
     const icon = readProjectFile('public', 'icon.svg')
+    const favicon = readProjectFile('public', 'favicon.svg')
     const css = readProjectFile('src', 'app', 'globals.css')
 
     for (const pathData of Object.values(LOGO_PATHS)) {
       expect(logo).toContain(pathData)
       expect(icon).toContain(pathData)
+      expect(favicon).toContain(pathData)
     }
+
+    expect(favicon).toContain('viewBox="42.7 42.7 426.6 426.6"')
+    expect(favicon).toContain(`.l{fill:${colors.light.primary}}`)
+    expect(favicon).toContain(`.a{fill:${colors.light.accent}}`)
+    expect(favicon).toContain(`.h{fill:${colors.light.highlight}}`)
+    expect(favicon).toContain('prefers-color-scheme:dark')
+    expect(favicon).toContain(`.l{fill:${colors.dark.primary}}`)
+    expect(favicon).toContain(`.h{fill:${colors.dark.highlight}}`)
+    expect(favicon).not.toContain('<rect')
 
     expect(logo).toContain('viewBox="0 0 512 512"')
     expect(logo).toContain(`.l{fill:${colors.light.primary}}`)
@@ -79,6 +90,14 @@ describe('logo', () => {
 
     expect(LOGO_VIEWBOX).toBe('48 85 416 342')
     expect(site.logo).toBe('/logo.svg')
+
+    const seo = readProjectFile('src', 'lib', 'seo.ts')
+    expect(seo).toContain("url: '/favicon.svg', type: 'image/svg+xml', sizes: 'any'")
+    expect(seo).toContain("url: '/favicon.ico', type: 'image/x-icon'")
+    expect(seo).not.toContain("url: '/icon.svg', type: 'image/svg+xml'")
+
+    const sw = readProjectFile('public', 'sw.js')
+    expect(sw).toContain("'/favicon.svg'")
   })
 
   it('espone varianti dimensionali fluide per marchio e badge', () => {
@@ -104,7 +123,11 @@ describe('logo', () => {
   })
 
   it('serve SVG minificati, senza risorse esterne né contenuti attivi', () => {
-    const svgs = [readProjectFile('public', 'logo.svg'), readProjectFile('public', 'icon.svg')]
+    const svgs = [
+      readProjectFile('public', 'logo.svg'),
+      readProjectFile('public', 'icon.svg'),
+      readProjectFile('public', 'favicon.svg'),
+    ]
 
     for (const svg of svgs) {
       expect(Buffer.byteLength(svg)).toBeLessThan(1024)

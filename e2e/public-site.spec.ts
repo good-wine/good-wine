@@ -265,6 +265,44 @@ test('logo scales fluidly across screens and resolutions without overflow', asyn
   expect(byWidth.get(5120)!.header).toBeGreaterThan(byWidth.get(3840)!.header)
 })
 
+test('favicon uses the brand logo mark and is served without locale redirects', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/it', { waitUntil: 'domcontentloaded' })
+
+  const icons = await page.locator('link[rel*="icon"]').evaluateAll((links) =>
+    links.map((link) => ({
+      rel: link.getAttribute('rel'),
+      href: link.getAttribute('href'),
+      type: link.getAttribute('type'),
+      sizes: link.getAttribute('sizes'),
+    })),
+  )
+  expect(icons[0]).toEqual({
+    rel: 'icon',
+    href: '/favicon.svg',
+    type: 'image/svg+xml',
+    sizes: 'any',
+  })
+  expect(icons.some((icon) => icon.href === '/favicon.ico')).toBeTruthy()
+
+  const svgResponse = await request.get('/favicon.svg')
+  expect(svgResponse.status()).toBe(200)
+  expect(svgResponse.headers()['content-type']).toContain('image/svg+xml')
+  const svg = await svgResponse.text()
+  expect(svg).toContain('viewBox="42.7 42.7 426.6 426.6"')
+  expect(svg).toContain('#6b2d3c')
+  expect(svg).toContain('prefers-color-scheme:dark')
+  expect(svg).not.toContain('<rect')
+
+  const icoResponse = await request.get('/favicon.ico')
+  expect(icoResponse.status()).toBe(200)
+  const ico = await icoResponse.body()
+  expect(ico.readUInt16LE(2)).toBe(1)
+  expect(ico.readUInt16LE(4)).toBe(3)
+})
+
 test('mobile public navigation keeps 44px targets and fit-safe-area spacing', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/it')
