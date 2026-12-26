@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gb-v5'
+const CACHE_NAME = 'gb-v6'
 
 const STATIC_ASSETS = [
   '/manifest.json',

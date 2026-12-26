@@ -4,8 +4,9 @@ import { LOGO_PATHS, LOGO_VIEWBOX } from '@/lib/logo'
 type LogoMarkTone = 'auto' | 'on-dark' | 'on-primary'
 
 /**
- * Marchio del sito in SVG inline: i colori arrivano dai token CSS
- * (`.logo-mark`) e si adattano ai temi chiaro/scuro senza richieste extra.
+ * Marchio del sito in SVG inline: i colori arrivano dai token del design
+ * system (`@buonvino/tokens`) tramite `.logo-mark` e seguono il tema
+ * chiaro/scuro senza richieste extra.
  */
 export function LogoMark({
   className,
@@ -40,14 +41,14 @@ export function LogoMark({
       {title ? <title>{title}</title> : null}
       <path
         className="logo-mark__primary"
-        fill="currentColor"
+        fill="#6b2d3c"
         fillRule="evenodd"
         d={LOGO_PATHS.primary}
       />
-      <path className="logo-mark__accent" fill="#2262e0" fillRule="evenodd" d={LOGO_PATHS.accent} />
+      <path className="logo-mark__accent" fill="#c9748c" fillRule="evenodd" d={LOGO_PATHS.accent} />
       <path
         className="logo-mark__highlight"
-        fill="#10b2c8"
+        fill="#d4af37"
         fillRule="evenodd"
         d={LOGO_PATHS.highlight}
       />
@@ -56,8 +57,9 @@ export function LogoMark({
 }
 
 /**
- * Variante "app icon" del marchio per avatar e badge: piastrella blu notte
- * con il marchio in versione chiara, coerente sia in tema chiaro sia scuro.
+ * Variante "app icon" del marchio per avatar e badge: piastrella merlot
+ * scuro del design system con il marchio in versione chiara, coerente
+ * sia in tema chiaro sia scuro.
  */
 export function LogoBadge({ className, title }: { className?: string; title?: string }) {
   return (

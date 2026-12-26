@@ -188,8 +188,8 @@
 
 @layer components {
   /*
-   * Marchio del sito: il colore primario e gli accenti seguono il tema
-   * (html.dark) tramite i token, così SVG inline e icone restano coerenti.
+   * Marchio del sito: i colori derivano dai token del design system
+   * (@buonvino/tokens) e seguono tema chiaro/scuro tramite html.dark.
    */
   .logo-mark {
     display: block;
@@ -210,29 +210,30 @@
   }
 
   .logo-mark--on-dark {
-    --logo-primary: #faf7f2;
-    --logo-accent: #7cb7ff;
-    --logo-highlight: #2cd4e6;
+    --logo-primary: var(--wine-cream);
+    --logo-accent: var(--wine-rose-light);
+    --logo-highlight: var(--wine-gold-light);
   }
 
   .logo-mark--on-primary {
-    --logo-primary: currentColor;
-    --logo-accent: #8fb8ff;
-    --logo-highlight: #4be0ec;
+    --logo-primary: var(--primary-foreground);
+    --logo-accent: var(--wine-rose-light);
+    --logo-highlight: var(--wine-gold);
   }
 
   .dark .logo-mark--on-primary {
-    --logo-accent: #1d4ed8;
-    --logo-highlight: #0b6475;
+    --logo-primary: var(--primary-foreground);
+    --logo-accent: var(--wine-burgundy);
+    --logo-highlight: var(--wine-burgundy-light);
   }
 
   .logo-badge {
     display: grid;
     flex-shrink: 0;
     place-items: center;
-    color: #faf7f2;
-    background: #0a1633;
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+    color: var(--wine-cream);
+    background: var(--wine-merlot-dark);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--wine-gold) 25%, transparent);
   }
 
   .logo-badge > .logo-mark {
@@ -243,15 +244,15 @@
 
 @layer base {
   :root {
-    --logo-primary: #0a1633;
-    --logo-accent: #2262e0;
-    --logo-highlight: #10b2c8;
+    --logo-primary: var(--primary);
+    --logo-accent: var(--wine-rose);
+    --logo-highlight: var(--accent);
   }
 
   .dark {
-    --logo-primary: #faf7f2;
-    --logo-accent: #6ea8ff;
-    --logo-highlight: #2cd4e6;
+    --logo-primary: var(--primary);
+    --logo-accent: var(--wine-rose);
+    --logo-highlight: var(--accent);
   }
 }
 
