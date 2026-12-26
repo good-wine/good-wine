@@ -30,6 +30,7 @@ import {
 } from '@buonvino/react'
 import { CardTitle } from '@/components/ui/card-title'
 import { WideContainer as Container } from '@/components/site/wide-container'
+import { LogoBadge } from '@/components/site/logo'
 import { site } from '@/config/site'
 import { getSkillGroups } from '@/config/skills'
 import { isProductionSite } from '@/lib/runtime'
@@ -98,9 +99,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
             </div>
             <div className="space-y-4 p-5 pt-0 sm:p-6 sm:pt-0">
               <div className="-mt-8 flex items-end gap-3">
-                <span className="font-display flex size-16 shrink-0 items-center justify-center rounded-2xl border-4 border-card bg-primary text-xl font-bold text-primary-foreground shadow-md">
-                  {site.monogram}
-                </span>
+                <LogoBadge className="size-16 rounded-2xl border-4 border-card shadow-md" />
                 <div className="pb-1">
                   <p className="font-display text-lg leading-tight font-bold">{site.name}</p>
                   <p className="text-sm text-muted-foreground">

@@ -1,8 +1,8 @@
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
-import { site } from '@/config/site'
 import { getTranslations } from '@/i18n/getTranslations'
 import { localizedPath, resolveLocale } from '@/i18n/routing'
+import { LogoMark } from '@/components/site/logo'
 import { LogoutButton } from './logout-button'
 import { PortalNavigation } from './portal-navigation'
 
@@ -30,13 +30,7 @@ export async function PortalShell({
             href={localizedPath(locale, root)}
             className="group flex items-center gap-3 rounded-lg focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
           >
-            <span className="relative grid size-10 place-items-center overflow-hidden rounded-xl bg-primary font-display text-sm font-bold text-primary-foreground shadow-lg shadow-primary/25 ring-1 ring-primary/20 transition-all duration-500 group-hover:scale-105 group-hover:ring-primary/30">
-              <span
-                className="absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-black/10"
-                aria-hidden
-              />
-              <span className="relative">{site.monogram}</span>
-            </span>
+            <LogoMark className="h-9 w-auto shrink-0 transition-transform duration-500 group-hover:scale-105" />
             <span className="flex flex-col leading-tight">
               <span className="font-display text-sm font-semibold tracking-tight sm:text-base">
                 {isAdmin ? t('pannello-admin') : t('area-personale')}

@@ -9,6 +9,7 @@ import { ArrowRight, CalendarDays, Clock3 } from 'lucide-react'
 import { Badge, Button, Card, CardContent, Section } from '@buonvino/react'
 import { JsonLd } from '@/components/site/json-ld'
 import { WideContainer as Container } from '@/components/site/wide-container'
+import { LogoBadge } from '@/components/site/logo'
 import { formatPostDate, getAllPosts, getPost } from '@/lib/blog'
 import { site } from '@/config/site'
 import { Breadcrumb } from '@/components/marketing/breadcrumb'
@@ -129,9 +130,7 @@ export default async function BlogPostPage({
 
           <Card className="border-border/80 bg-muted/20">
             <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
-              <span className="font-display flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary text-sm font-bold text-primary-foreground">
-                {site.monogram}
-              </span>
+              <LogoBadge className="size-12 rounded-xl" />
               <div className="min-w-0 flex-1">
                 <p className="text-[10px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
                   {t('scritto-da')}

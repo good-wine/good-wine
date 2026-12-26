@@ -1,7 +1,8 @@
-const CACHE_NAME = 'gb-v4'
+const CACHE_NAME = 'gb-v5'
 
 const STATIC_ASSETS = [
   '/manifest.json',
+  '/logo.svg',
   '/icon.svg',
   '/favicon.ico',
   '/opengraph-image.png',

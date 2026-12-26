@@ -1,8 +1,9 @@
 import Link from 'next/link'
 import { ArrowLeft, CalendarCheck2, CreditCard, ShieldCheck, UserRound } from 'lucide-react'
-import { site } from '@/config/site'
 import { getTranslations } from '@/i18n/getTranslations'
 import { localizedPath, resolveLocale } from '@/i18n/routing'
+import { site } from '@/config/site'
+import { LogoMark } from '@/components/site/logo'
 
 const benefitKeys = ['layout-benefit-1', 'layout-benefit-2', 'layout-benefit-3'] as const
 const benefitIcons = {
@@ -45,9 +46,7 @@ export default async function AuthLayout({
               href={homeHref}
               className="inline-flex items-center gap-3 rounded-xl focus-visible:ring-3 focus-visible:ring-primary-foreground/40 focus-visible:outline-none"
             >
-              <span className="grid size-11 place-items-center rounded-xl bg-primary-foreground/10 font-display text-sm font-bold ring-1 ring-primary-foreground/20">
-                {site.monogram}
-              </span>
+              <LogoMark tone="on-primary" className="h-10 w-auto shrink-0" />
               <span className="flex flex-col leading-tight">
                 <span className="font-display text-sm font-semibold">{site.name}</span>
                 <span className="text-xs text-primary-foreground/80">
@@ -105,9 +104,7 @@ export default async function AuthLayout({
               href={homeHref}
               className="flex items-center gap-2.5 rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
-              <span className="grid size-9 place-items-center rounded-lg bg-primary font-display text-xs font-bold text-primary-foreground">
-                {site.monogram}
-              </span>
+              <LogoMark className="h-9 w-auto shrink-0" />
               <span className="flex flex-col leading-tight">
                 <span className="font-display text-sm font-semibold">{site.name}</span>
                 <span className="text-[11px] text-muted-foreground">{site.role}</span>

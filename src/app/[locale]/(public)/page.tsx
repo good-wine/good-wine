@@ -17,6 +17,7 @@ import {
 import { Badge, Button, Card, CardContent, CardHeader, Section, StatusBadge } from '@buonvino/react'
 import { CardTitle } from '@/components/ui/card-title'
 import { WideContainer as Container } from '@/components/site/wide-container'
+import { LogoBadge } from '@/components/site/logo'
 import { locales, resolveLocale } from '@/i18n/routing'
 import { site } from '@/config/site'
 import { getServices } from '@/config/catalog'
@@ -377,9 +378,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <Card className="relative overflow-hidden border-border/70 bg-card">
                 <CardContent className="relative space-y-6 p-6 sm:p-8">
                   <div className="flex items-start justify-between gap-4">
-                    <span className="grid size-14 place-items-center rounded-sm bg-primary font-display text-xl font-semibold text-primary-foreground">
-                      {site.monogram}
-                    </span>
+                    <LogoBadge className="size-14 rounded-xl" />
                     <Badge variant="outline" className="bg-background/70">
                       {t('freelance-italia')}
                     </Badge>

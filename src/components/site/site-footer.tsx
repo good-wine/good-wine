@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { ArrowUpRight, Clock3, MapPin } from 'lucide-react'
 import { GithubIcon, LinkedinIcon } from './brand-icons'
 import { CookieSettingsButton } from './cookie-settings-button'
+import { LogoMark } from './logo'
 import { WideContainer as Container } from '@/components/site/wide-container'
 import { hasPlaceholderVat, site } from '@/config/site'
 import { localizedPath } from '@/i18n/routing'
@@ -50,9 +51,10 @@ export function SiteFooter() {
               href={localizedPath(locale, '/')}
               className="group inline-flex items-center gap-3 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f1d18b] focus-visible:ring-offset-2 focus-visible:ring-offset-[#241017]"
             >
-              <span className="grid size-12 place-items-center rounded-lg bg-[#fff8f0] font-display text-sm font-bold text-[#4a1e2f] transition-transform group-hover:-rotate-3">
-                {site.monogram}
-              </span>
+              <LogoMark
+                tone="on-dark"
+                className="h-12 w-auto shrink-0 transition-transform duration-300 group-hover:-rotate-3"
+              />
               <span className="flex flex-col leading-tight">
                 <span className="font-display text-base font-semibold tracking-tight">
                   {site.name}

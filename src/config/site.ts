@@ -2,7 +2,6 @@
 export const site = {
   name: 'Giuliano Buonvino',
   brand: 'Giuliano Buonvino',
-  monogram: 'GB',
   role: 'Full Stack Developer',
   tagline: 'Sviluppo software e soluzioni digitali su misura, dall’analisi al rilascio.',
   description:
@@ -24,7 +23,7 @@ export const site = {
   country: 'Italia',
   pec: 'giulianobuonvino@spidmail.it',
   domain: 'https://www.goodwine.click',
-  logo: '/icon.svg',
+  logo: '/logo.svg',
   ogImage: '/opengraph-image.png',
   socials: {
     github: 'https://github.com/good-wine',

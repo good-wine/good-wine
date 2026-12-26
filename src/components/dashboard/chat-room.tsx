@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Loader2, Send } from 'lucide-react'
 import { formControlClass } from '@/components/forms/form-styles'
+import { LogoBadge } from '@/components/site/logo'
 import { site } from '@/config/site'
 import { cn } from '@/lib/cn'
 import { useT } from '@/i18n/TProvider'
@@ -81,8 +82,7 @@ export function ChatRoom({
 
   const counterparty =
     viewer === 'admin' ? (conversation.userName ?? t('portal', 'chat-customer')) : site.brand
-  const counterpartyInitial =
-    viewer === 'admin' ? (conversation.userName?.[0] ?? 'C') : site.monogram
+  const counterpartyInitial = viewer === 'admin' ? (conversation.userName?.[0] ?? 'C') : null
   const counterpartyDetail =
     viewer === 'admin' ? (conversation.userEmail ?? '') : t('portal', 'chat-personal-reply')
 
@@ -148,12 +148,16 @@ export function ChatRoom({
             <ArrowLeft className="size-4" aria-hidden />
           </button>
         )}
-        <span
-          className="grid size-9 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-semibold text-primary"
-          aria-hidden
-        >
-          {counterpartyInitial}
-        </span>
+        {viewer === 'admin' ? (
+          <span
+            className="grid size-9 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-semibold text-primary"
+            aria-hidden
+          >
+            {counterpartyInitial}
+          </span>
+        ) : (
+          <LogoBadge className="size-9 rounded-full" />
+        )}
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">{conversation.subject}</p>
           <p className="truncate text-xs text-muted-foreground">
@@ -211,14 +215,18 @@ export function ChatRoom({
                 key={message.id}
                 className={cn('flex w-full gap-2', mine ? 'justify-end' : 'justify-start')}
               >
-                {!mine && !isOptimistic && (
-                  <span
-                    className="mt-5 grid size-7 shrink-0 place-items-center self-start rounded-full bg-primary/10 text-[10px] font-bold text-primary"
-                    aria-hidden
-                  >
-                    {counterpartyInitial}
-                  </span>
-                )}
+                {!mine &&
+                  !isOptimistic &&
+                  (viewer === 'admin' ? (
+                    <span
+                      className="mt-5 grid size-7 shrink-0 place-items-center self-start rounded-full bg-primary/10 text-[10px] font-bold text-primary"
+                      aria-hidden
+                    >
+                      {counterpartyInitial}
+                    </span>
+                  ) : (
+                    <LogoBadge className="mt-5 size-7 self-start rounded-full" />
+                  ))}
                 <div className={cn('max-w-[85%] sm:max-w-[75%]', mine && 'items-end text-right')}>
                   <div
                     className={cn(

@@ -1,13 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
-  <path d="M 179.1 189.2 L 64.0 256.9 L 179.1 324.5 L 179.1 294.7 L 116.7 256.9 L 179.1 219.1 Z" fill="#0A1633" fill-rule="evenodd" />
-  <path d="M 194.1 302.6 L 223.0 285.9 L 223.9 173.4 L 384.7 173.4 L 384.7 144.4 L 194.1 144.4 Z" fill="#0A1633" fill-rule="evenodd" />
-  <path d="M 129.0 144.4 L 129.0 173.4 L 182.6 173.4 L 182.6 144.4 Z" fill="#0A1633" fill-rule="evenodd" />
-  <path d="M 331.1 340.4 L 332.0 368.5 L 384.7 367.6 L 383.9 339.5 Z" fill="#2262E0" fill-rule="evenodd" />
-  <path d="M 319.7 287.6 L 317.1 286.8 L 290.7 303.5 L 290.7 337.7 L 289.0 339.5 L 129.9 339.5 L 129.0 367.6 L 318.8 368.5 Z" fill="#2262E0" fill-rule="evenodd" />
-  <path d="M 224.8 246.3 L 224.8 277.1 L 231.0 280.6 L 256.4 265.7 L 256.4 263.9 Z" fill="#2262E0" fill-rule="evenodd" />
-  <path d="M 335.5 190.1 L 335.5 219.1 L 397.9 256.9 L 336.4 292.9 L 335.5 322.8 L 338.2 322.8 L 446.2 259.5 L 448.0 256.0 Z" fill="#2262E0" fill-rule="evenodd" />
-  <path d="M 319.7 175.2 L 289.8 175.2 L 224.8 212.9 L 224.8 243.7 L 318.8 189.2 Z" fill="#2262E0" fill-rule="evenodd" />
-  <path d="M 291.6 101.3 L 290.7 142.6 L 319.7 142.6 L 319.7 102.2 Z" fill="#2262E0" fill-rule="evenodd" />
-  <path d="M 194.1 369.4 L 194.1 409.8 L 223.0 410.7 L 223.0 369.4 Z" fill="#10B2C8" fill-rule="evenodd" />
-  <path d="M 345.2 256.9 L 286.3 221.7 L 281.0 223.5 L 260.8 236.7 L 293.3 257.8 L 194.1 316.6 L 194.1 337.7 L 223.0 337.7 L 223.0 329.8 Z" fill="#10B2C8" fill-rule="evenodd" />
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none" role="img" aria-labelledby="title">
+  <title id="title">Giuliano Buonvino</title>
+  <style>
+    .l{fill:#0a1633}.a{fill:#2262e0}.h{fill:#10b2c8}
+    @media (prefers-color-scheme:dark){.l{fill:#faf7f2}.a{fill:#6ea8ff}.h{fill:#2cd4e6}}
+  </style>
+  <path class="l" fill="#0a1633" fill-rule="evenodd" d="M179.1 189.2 64 256.9l115.1 67.6v-29.8l-62.4-37.8 62.4-37.8Zm15 113.4 28.9-16.7.9-112.5h160.8v-29H194.1ZM129 144.4v29h53.6v-29Z"/>
+  <path class="a" fill="#2262e0" fill-rule="evenodd" d="m331.1 340.4.9 28.1 52.7-.9-.8-28.1Zm-11.4-52.8-2.6-.8-26.4 16.7v34.2l-1.7 1.8H129.9l-.9 28.1 189.8.9Zm-94.9-41.3v30.8l6.2 3.5 25.4-14.9v-1.8Zm110.7-56.2v29l62.4 37.8-61.5 36-.9 29.9h2.7l108-63.3 1.8-3.5Zm-15.8-14.9h-29.9l-65 37.7v30.8l94-54.5Zm-28.1-73.9-.9 41.3h29v-40.4Z"/>
+  <path class="h" fill="#10b2c8" fill-rule="evenodd" d="M194.1 369.4v40.4l28.9.9v-41.3Zm151.1-112.5-58.9-35.2-5.3 1.8-20.2 13.2 32.5 21.1-99.2 58.8v21.1H223v-7.9Z"/>
 </svg>

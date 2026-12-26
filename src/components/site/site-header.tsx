@@ -21,6 +21,7 @@ import { localizedPath } from '@/i18n/routing'
 import { useT } from '@/i18n/TProvider'
 import { ThemeToggle } from './theme-toggle'
 import { LanguageSwitcher } from './language-switcher'
+import { LogoMark } from './logo'
 
 const navigation = [
   { href: '/servizi', labelKey: 'servizi', group: 'primary' },
@@ -80,9 +81,7 @@ export function SiteHeader() {
           href={hrefFor('/')}
           className="group flex min-w-0 items-center gap-2.5 rounded-sm focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
-          <span className="grid size-10 shrink-0 place-items-center rounded-sm bg-primary font-display text-sm font-semibold text-primary-foreground transition-colors group-hover:bg-primary/90">
-            {site.monogram}
-          </span>
+          <LogoMark className="h-10 w-auto shrink-0 transition-transform duration-300 group-hover:scale-[1.03]" />
           <span className="flex min-w-0 flex-col leading-tight">
             <span className="truncate font-display text-sm font-semibold tracking-tight">
               {site.name}
@@ -185,13 +184,7 @@ export function SiteHeader() {
               {/* Testata mobile */}
               <SheetHeader className="border-b pb-6">
                 <SheetTitle className="flex items-center gap-3">
-                  <span className="relative grid size-10 place-items-center overflow-hidden rounded-xl bg-primary font-display text-sm font-bold text-primary-foreground shadow-sm">
-                    <span
-                      className="absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-black/10"
-                      aria-hidden
-                    />
-                    <span className="relative">{site.monogram}</span>
-                  </span>
+                  <LogoMark className="h-9 w-auto shrink-0" />
                   <span className="flex flex-col text-left leading-tight">
                     {site.name}
                     <span className="text-xs font-normal text-muted-foreground">

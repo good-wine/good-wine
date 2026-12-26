@@ -186,6 +186,75 @@
   }
 }
 
+@layer components {
+  /*
+   * Marchio del sito: il colore primario e gli accenti seguono il tema
+   * (html.dark) tramite i token, così SVG inline e icone restano coerenti.
+   */
+  .logo-mark {
+    display: block;
+    flex-shrink: 0;
+    aspect-ratio: 416 / 342;
+  }
+
+  .logo-mark__primary {
+    fill: var(--logo-primary);
+  }
+
+  .logo-mark__accent {
+    fill: var(--logo-accent);
+  }
+
+  .logo-mark__highlight {
+    fill: var(--logo-highlight);
+  }
+
+  .logo-mark--on-dark {
+    --logo-primary: #faf7f2;
+    --logo-accent: #7cb7ff;
+    --logo-highlight: #2cd4e6;
+  }
+
+  .logo-mark--on-primary {
+    --logo-primary: currentColor;
+    --logo-accent: #8fb8ff;
+    --logo-highlight: #4be0ec;
+  }
+
+  .dark .logo-mark--on-primary {
+    --logo-accent: #1d4ed8;
+    --logo-highlight: #0b6475;
+  }
+
+  .logo-badge {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    color: #faf7f2;
+    background: #0a1633;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  }
+
+  .logo-badge > .logo-mark {
+    width: 68%;
+    height: auto;
+  }
+}
+
+@layer base {
+  :root {
+    --logo-primary: #0a1633;
+    --logo-accent: #2262e0;
+    --logo-highlight: #10b2c8;
+  }
+
+  .dark {
+    --logo-primary: #faf7f2;
+    --logo-accent: #6ea8ff;
+    --logo-highlight: #2cd4e6;
+  }
+}
+
 @layer base {
   /* The design-system Card renders a bare `border`, which otherwise inherits
      `currentColor` and produces near-black outlines. */
