@@ -8,6 +8,20 @@ function readProjectFile(...segments: string[]) {
   return readFileSync(path.join(process.cwd(), ...segments), 'utf8')
 }
 
+function readProjectBinary(...segments: string[]) {
+  return readFileSync(path.join(process.cwd(), ...segments))
+}
+
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+
+function parsePng(buffer: Buffer) {
+  expect(buffer.subarray(0, PNG_SIGNATURE.length).equals(PNG_SIGNATURE)).toBe(true)
+  return {
+    width: buffer.readUInt32BE(16),
+    height: buffer.readUInt32BE(20),
+  }
+}
+
 const colors = {
   light: {
     primary: '#6b2d3c',
@@ -52,5 +66,65 @@ describe('logo', () => {
 
     expect(LOGO_VIEWBOX).toBe('48 85 416 342')
     expect(site.logo).toBe('/logo.svg')
+  })
+
+  it('serve SVG minificati, senza risorse esterne né contenuti attivi', () => {
+    const svgs = [readProjectFile('public', 'logo.svg'), readProjectFile('public', 'icon.svg')]
+
+    for (const svg of svgs) {
+      expect(Buffer.byteLength(svg)).toBeLessThan(1024)
+      expect(svg.trimEnd()).not.toContain('\n')
+      expect(svg).not.toMatch(/<script|<!DOCTYPE|<!ENTITY|javascript:/i)
+      expect(svg).not.toMatch(/\son[a-z]+\s*=/i)
+      expect(svg).not.toMatch(/(?:href|src)=["']https?:|url\(["']?https?:/i)
+    }
+  })
+
+  it('allinea le icone PWA e il favicon ai file ottimizzati', () => {
+    const manifest = JSON.parse(readProjectFile('public', 'manifest.json')) as {
+      icons: Array<{ src: string; sizes: string; type: string; purpose: string }>
+    }
+
+    expect(manifest.icons.map((icon) => icon.purpose)).toContain('any')
+    expect(manifest.icons.map((icon) => icon.purpose)).toContain('maskable')
+
+    for (const icon of manifest.icons) {
+      const file = icon.src.replace(/^\//, '')
+      if (icon.type === 'image/svg+xml') {
+        expect(readProjectFile('public', file)).toContain('viewBox="0 0 64 64"')
+        continue
+      }
+
+      const [width, height] = icon.sizes.split('x').map(Number)
+      expect(parsePng(readProjectBinary('public', file))).toEqual({ width, height })
+    }
+
+    expect(parsePng(readProjectBinary('public', 'icons', 'apple-touch-icon.png'))).toEqual({
+      width: 180,
+      height: 180,
+    })
+
+    const ico = readProjectBinary('public', 'favicon.ico')
+    expect(ico.readUInt16LE(0)).toBe(0)
+    expect(ico.readUInt16LE(2)).toBe(1)
+    expect(ico.length).toBeLessThan(4096)
+
+    const count = ico.readUInt16LE(4)
+    expect(count).toBe(3)
+
+    const sizes: number[] = []
+    for (let index = 0; index < count; index++) {
+      const entry = 6 + index * 16
+      const width = ico.readUInt8(entry)
+      const height = ico.readUInt8(entry + 1)
+      const bytes = ico.readUInt32LE(entry + 8)
+      const offset = ico.readUInt32LE(entry + 12)
+
+      expect(bytes).toBeGreaterThan(0)
+      expect(offset + bytes).toBeLessThanOrEqual(ico.length)
+      expect(parsePng(ico.subarray(offset, offset + bytes))).toEqual({ width, height })
+      sizes.push(width)
+    }
+    expect(sizes).toEqual([16, 32, 48])
   })
 })

@@ -240,6 +240,14 @@
     width: 68%;
     height: auto;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .logo-mark {
+      scale: none !important;
+      rotate: none !important;
+      transition: none !important;
+    }
+  }
 }
 
 @layer base {

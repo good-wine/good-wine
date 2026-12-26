@@ -81,7 +81,7 @@ export function SiteHeader() {
           href={hrefFor('/')}
           className="group flex min-w-0 items-center gap-2.5 rounded-sm focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
-          <LogoMark className="h-10 w-auto shrink-0 transition-transform duration-300 group-hover:scale-[1.03]" />
+          <LogoMark className="h-10 w-auto shrink-0 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.03]" />
           <span className="flex min-w-0 flex-col leading-tight">
             <span className="truncate font-display text-sm font-semibold tracking-tight">
               {site.name}

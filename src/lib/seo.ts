@@ -109,8 +109,8 @@ export async function buildPublicMetadata(input: PublicSEOInput): Promise<Metada
     },
     icons: {
       icon: [
-        { url: '/icon.svg', type: 'image/svg+xml' },
-        { url: '/favicon.ico' },
+        { url: '/icon.svg', type: 'image/svg+xml', sizes: 'any' },
+        { url: '/favicon.ico', type: 'image/x-icon', sizes: '16x16 32x32 48x48' },
         { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
       ],
       apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],

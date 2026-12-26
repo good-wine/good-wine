@@ -53,7 +53,7 @@ export function SiteFooter() {
             >
               <LogoMark
                 tone="on-dark"
-                className="h-12 w-auto shrink-0 transition-transform duration-300 group-hover:-rotate-3"
+                className="h-12 w-auto shrink-0 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:-rotate-3"
               />
               <span className="flex flex-col leading-tight">
                 <span className="font-display text-base font-semibold tracking-tight">
